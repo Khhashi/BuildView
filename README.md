@@ -1,6 +1,6 @@
-<img src="assets/nexform-banner-rounded.svg" width="160" alt="NEXFORM banner with a building and construction crane" />
-
 # NEXFORM
+
+<img src="assets/nexform-banner-rounded.svg" width="160" alt="NEXFORM banner with a building and construction crane" />
 
 ![Next.js](https://img.shields.io/badge/Next.js-planned-000000?logo=nextdotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-planned-3178C6?logo=typescript&logoColor=white)
