@@ -10,7 +10,7 @@
 
 An AI-assisted BIM coordination platform for the construction industry. NEXFORM is being designed to help engineers and project teams inspect 3D building models, detect clashes and understand changes before construction begins.
 
-**[Architecture](docs/ARCHITECTURE.md)** | **[Testing](docs/TESTING.md)** | **[Deployment](docs/DEPLOYMENT.md)** | **[Contributing](CONTRIBUTING.md)**
+**[Roadmap](docs/ROADMAP.md)** | **[Architecture](docs/ARCHITECTURE.md)** | **[Testing](docs/TESTING.md)** | **[Deployment](docs/DEPLOYMENT.md)** | **[Contributing](CONTRIBUTING.md)**
 
 > [!WARNING]
 > **Under active development.** Features, architecture and functionality are subject to change.
@@ -30,6 +30,7 @@ The repository currently contains documentation and branding. Application setup 
 
 ## Resources
 
+- **[Development Roadmap](docs/ROADMAP.md)** – Development phases and implementation checklist
 - **[Architecture](docs/ARCHITECTURE.md)** – System design and technical decisions
 - **[Testing](docs/TESTING.md)** – Test strategy
 - **[Deployment](docs/DEPLOYMENT.md)** – Deployment plan
