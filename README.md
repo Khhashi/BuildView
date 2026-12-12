@@ -1,4 +1,4 @@
-<img src="assets/nexform-banner-rounded.svg" width="240" alt="NEXFORM — Engineering the next dimension, with a modern building and construction crane" />
+<img src="assets/nexform-banner-rounded.svg" width="240" alt="NEXFORM banner with a building and construction crane" />
 
 # NEXFORM
 
@@ -8,35 +8,35 @@
 ![IFC](https://img.shields.io/badge/IFC-openBIM-345B7E)
 [![MIT License](https://img.shields.io/badge/License-MIT-64748B)](LICENSE)
 
-An AI-assisted BIM coordination platform for the construction industry. NEXFORM is being designed to help engineers and project teams inspect 3D building models, detect clashes and understand changes before construction begins.
+NEXFORM is a planned tool for construction teams. It aims to help people view 3D building models, find design clashes and review changes before construction.
 
 **[Roadmap](docs/ROADMAP.md)** | **[Architecture](docs/ARCHITECTURE.md)** | **[Testing](docs/TESTING.md)** | **[Deployment](docs/DEPLOYMENT.md)** | **[Contributing](CONTRIBUTING.md)**
 
 > [!WARNING]
-> **Under active development.** Features, architecture and functionality are subject to change.
+> **Planning stage:** The app is not built yet. Features and plans may change.
 
 ## Planned features
 
-- Interactive 3D BIM workspace with IFC model inspection
-- Automated geometric clash detection across disciplines
-- Model revision comparison and issue management
-- AI-assisted analysis and project reporting
+- View and inspect IFC building models in 3D
+- Find possible clashes between building systems
+- Compare model versions and track issues
+- Use AI to explain findings and draft reports
 
-## Technology
+## Planned technology
 
-Planned stack: Next.js, TypeScript, Tailwind CSS · Three.js, That Open Engine · Python, FastAPI, IfcOpenShell · PostgreSQL · Claude API, MCP · Docker, GitHub Actions.
+Next.js, TypeScript and Tailwind CSS for the web app; Three.js and That Open Engine for 3D viewing; Python, FastAPI and IfcOpenShell for model checks; PostgreSQL for data; Claude API and MCP for AI tools; Docker and GitHub Actions for builds.
 
-The repository currently contains documentation and branding. Application setup and local development instructions will be added with the first implementation.
+This repository currently has documents and branding only. Setup and local run instructions will be added when the app is started.
 
-## Resources
+## Project documents
 
-- **[Development Roadmap](docs/ROADMAP.md)** – Development phases and implementation checklist
-- **[Architecture](docs/ARCHITECTURE.md)** – System design and technical decisions
-- **[Testing](docs/TESTING.md)** – Test strategy
-- **[Deployment](docs/DEPLOYMENT.md)** – Deployment plan
-- **[Contributing](CONTRIBUTING.md)** – Contribution guidelines
-- **[Code of conduct](CODE_OF_CONDUCT.md)** – Community standards
-- **[Security](SECURITY.md)** – Vulnerability reporting
-- **[Changelog](CHANGELOG.md)** – Project history
-- **[MIT License](LICENSE)** – License terms
-- **[Image sources](docs/IMAGE-SOURCES.md)** – Branding and model assets
+- **[Roadmap](docs/ROADMAP.md)** – planned work, step by step
+- **[Architecture](docs/ARCHITECTURE.md)** – planned system design
+- **[Testing](docs/TESTING.md)** – planned test approach
+- **[Deployment](docs/DEPLOYMENT.md)** – planned deployment steps
+- **[Contributing](CONTRIBUTING.md)** – how to contribute
+- **[Code of conduct](CODE_OF_CONDUCT.md)** – how to treat each other
+- **[Security](SECURITY.md)** – how to report security problems
+- **[Changelog](CHANGELOG.md)** – project changes
+- **[MIT License](LICENSE)** – license terms
+- **[Image sources](docs/IMAGE-SOURCES.md)** – where images and models come from
