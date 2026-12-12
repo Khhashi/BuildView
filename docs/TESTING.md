@@ -1,20 +1,20 @@
-# NEXFORM – Testing
+# NEXFORM Testing
 
 **[README](../README.md)** | **[Architecture](ARCHITECTURE.md)** | **[Deployment](DEPLOYMENT.md)**
 
-The following test strategy is planned. There is no application test suite yet.
+This is a test plan. The app and test suite have not been built yet.
 
-## Test coverage
+## Planned tests
 
-- **Vitest:** Frontend state, model filters and formatting.
-- **Playwright:** Model navigation, object selection, issue workflows and responsive layouts.
-- **pytest:** Geometry processing, IFC parsing, revision comparison and API authorization.
-- **Geometry fixtures:** Known intersections, clearances, touching objects, units and coordinate transforms.
+- **Vitest:** Test frontend state, model filters and number formats.
+- **Playwright:** Test model navigation, object selection, issue flows and mobile layouts.
+- **pytest:** Test geometry checks, IFC reading, version comparison and API access rules.
+- **Geometry samples:** Test known clashes, clearances, touching objects, units and coordinate changes.
 
-## Test data
+## Test files
 
-Use synthetic or appropriately licensed models. Do not upload confidential project files or use production credentials in tests.
+Use made-up models or models with a license that allows testing. Do not use private project files or production credentials.
 
 ## Continuous integration
 
-Once the application is initialized, GitHub Actions should run linting, type checks, automated tests, dependency checks and production builds on pull requests. Actual commands will be documented when the test suite exists.
+When the app is ready, GitHub Actions should run code checks, type checks, tests, dependency checks and production builds on every pull request. We will add exact commands once the test suite exists.
