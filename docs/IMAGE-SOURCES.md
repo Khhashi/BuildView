@@ -1,11 +1,11 @@
 # Image and Model Sources
 
-| Asset | Source |
+| File | Source |
 | --- | --- |
-| `assets/nexform-logo.svg` | Original NEXFORM project artwork |
-| `assets/nexform-banner.webp` | AI-generated NEXFORM banner artwork |
-| `assets/nexform-banner-rounded.svg` | Rounded presentation of the NEXFORM banner |
+| `assets/nexform-logo.svg` | Original NEXFORM artwork |
+| `assets/nexform-banner.webp` | AI-made NEXFORM banner |
+| `assets/nexform-banner-rounded.svg` | Rounded version of the NEXFORM banner |
 
-No third-party images or IFC models are included at this stage.
+No outside images or IFC models are included yet.
 
-Before adding sample models, record their source, license, attribution requirements and permitted use. Do not publish confidential construction models without authorization.
+Before adding a sample model, record where it came from, its license, any credit needed and how it may be used. Do not publish a private building model without permission.
