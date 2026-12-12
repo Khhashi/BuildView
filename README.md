@@ -1,4 +1,4 @@
-<img src="assets/nexform-banner-rounded.svg" width="240" alt="NEXFORM banner with a building and construction crane" />
+<img src="assets/nexform-banner-rounded.svg" width="160" alt="NEXFORM banner with a building and construction crane" />
 
 # NEXFORM
 
