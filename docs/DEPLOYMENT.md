@@ -1,23 +1,23 @@
-# NEXFORM – Deployment
+# NEXFORM Deployment
 
 **[README](../README.md)** | **[Architecture](ARCHITECTURE.md)** | **[Testing](TESTING.md)**
 
-NEXFORM does not have a deployed application yet.
+NEXFORM does not have a live app yet.
 
-## Planned infrastructure
+## Planned services
 
-- Next.js frontend and FastAPI backend.
-- Separate geometry analysis workers for large IFC files.
-- PostgreSQL and access-controlled object storage.
-- Containerized services and automated builds.
+- A Next.js website and a FastAPI service.
+- Separate workers for large model checks.
+- PostgreSQL and private file storage.
+- Containers and automatic builds.
 
-## Before deployment
+## Before launch
 
-1. Configure authentication and project-level permissions.
-2. Set secrets through environment variables or a secret manager.
-3. Validate file uploads, resource limits and storage access.
-4. Run migrations, automated tests and security checks.
-5. Verify health checks, backups, monitoring and rollback procedures.
-6. Review AI provider data handling before enabling external requests.
+1. Set up sign-in and access rules for each project.
+2. Store secrets in environment variables or a secret manager.
+3. Check file upload rules, size limits and storage access.
+4. Run database changes, tests and security checks.
+5. Check health checks, backups, monitoring and rollback steps.
+6. Review how the AI provider handles data before sending it any information.
 
-Environment-specific configuration and deployment commands will be documented when the infrastructure is implemented.
+We will add setup instructions and commands when the services are built.
