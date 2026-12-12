@@ -1,51 +1,51 @@
-# NEXFORM – Architecture
+# NEXFORM Architecture
 
 **[README](../README.md)** | **[Testing](TESTING.md)** | **[Deployment](DEPLOYMENT.md)**
 
-This document describes the proposed architecture. No application components have been implemented yet.
+This is a proposed design. The app has not been built yet.
 
-## 1. Context and goals
+## 1. Goal
 
-NEXFORM aims to help construction teams identify coordination issues before construction. The first milestone is an interactive IFC model workspace for inspecting disciplines, floors and individual objects.
+NEXFORM aims to help construction teams find design conflicts before construction. The first goal is a 3D workspace where users can inspect IFC models, floors, building systems and individual objects.
 
-## 2. System context
+## 2. Planned system
 
 ```mermaid
 flowchart LR
     User[Project team] --> Web[Next.js workspace]
     Web --> Viewer[IFC viewer]
     Web --> API[FastAPI]
-    API --> Geometry[IfcOpenShell analysis]
+    API --> Geometry[IfcOpenShell checks]
     API --> DB[(PostgreSQL)]
     API --> Files[(Model storage)]
     API --> Agent[AI assistant]
-    Agent --> Tools[Validated analysis tools]
+    Agent --> Tools[Checked analysis tools]
     Tools --> Geometry
 ```
 
-## 3. Components
+## 3. Planned parts
 
-| Component | Responsibility |
+| Part | What it does |
 | --- | --- |
-| Web application | Model visualization, navigation and issue workflows |
-| Geometry engine | IFC parsing, coordinate normalization and clash analysis |
-| API | Project access, model versions, analysis jobs and findings |
-| AI assistant | Explain structured findings and draft reports |
-| Storage | Authorized model files, metadata and issue history |
+| Web app | Shows models and lets teams review issues |
+| Geometry engine | Reads IFC files, aligns units and coordinates, checks for clashes |
+| API | Manages project access, model versions, analysis jobs and findings |
+| AI assistant | Explains verified findings and drafts reports |
+| Storage | Keeps model files, project details and issue history |
 
-## 4. Design decisions
+## 4. Design rules
 
-- Prefer open IFC standards and preserve stable model identifiers.
-- Use deterministic geometry checks for clash findings, with explicit tolerances.
-- Separate bounding-box screening from precise intersection checks.
-- Keep AI interpretation traceable to verified analysis results.
-- Require human review before engineering decisions or changes.
-- Isolate project data and treat uploaded models as untrusted input.
+- Use open IFC formats and keep model object IDs where possible.
+- Use repeatable geometry checks with clear tolerances.
+- First screen for possible clashes with simple bounds, then check them more closely.
+- Link AI explanations to checked analysis results.
+- Have qualified people review engineering decisions and changes.
+- Keep project data separate. Treat uploaded models as untrusted files.
 
-## 5. Implementation order
+## 5. Planned build order
 
-1. Next.js workspace and licensed IFC sample model.
-2. Model inspection, navigation and discipline filters.
-3. Geometry checks and revision comparison.
-4. Issue management and persistent storage.
-5. AI-assisted explanations, reporting and secure deployment.
+1. Build the Next.js workspace and add a licensed IFC sample.
+2. Add model viewing, navigation and filters for floors and building systems.
+3. Add geometry checks and model version comparison.
+4. Add issue tracking and data storage.
+5. Add AI explanations and secure deployment.
