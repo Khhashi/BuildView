@@ -1,84 +1,41 @@
-<p align="center">
-  <img src="assets/nexform-logo.svg" alt="NEXFORM" width="540" />
-</p>
+<img src="assets/nexform-logo.svg" width="72" alt="NEXFORM logo: a geometric building model on a light blue background" />
 
-<h3 align="center">Engineering the next dimension.</h3>
+# NEXFORM
 
-<p align="center">
-  AI-assisted BIM coordination for the architecture, engineering and construction industry.
-</p>
+![Next.js](https://img.shields.io/badge/Next.js-planned-000000?logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-planned-3178C6?logo=typescript&logoColor=white)
+![Python](https://img.shields.io/badge/Python-planned-3776AB?logo=python&logoColor=white)
+![IFC](https://img.shields.io/badge/IFC-openBIM-345B7E)
+[![MIT License](https://img.shields.io/badge/License-MIT-64748B)](LICENSE)
 
-<p align="center">
-  <img src="https://img.shields.io/badge/status-under%20development-D97706" alt="Under development" />
-  <img src="https://img.shields.io/badge/focus-openBIM-334155" alt="openBIM" />
-</p>
+An AI-assisted BIM coordination platform for the construction industry. NEXFORM is being designed to help engineers and project teams inspect 3D building models, detect clashes and understand changes before construction begins.
+
+**[Architecture](docs/ARCHITECTURE.md)** | **[Testing](docs/TESTING.md)** | **[Deployment](docs/DEPLOYMENT.md)** | **[Contributing](CONTRIBUTING.md)**
 
 > [!WARNING]
-> **Under active development.** NEXFORM is an early-stage project and is not ready for production use. Planned features are not yet implemented. Engineering findings and AI-generated recommendations must be independently verified by qualified professionals.
+> **Under active development.** Features, architecture and functionality are subject to change.
 
-## Overview
+## Planned features
 
-NEXFORM aims to simplify multidisciplinary building coordination by combining interactive 3D building models, deterministic geometry analysis and AI-assisted workflows.
+- Interactive 3D BIM workspace with IFC model inspection
+- Automated geometric clash detection across disciplines
+- Model revision comparison and issue management
+- AI-assisted analysis and project reporting
 
-The initial focus is the Norwegian construction industry, with an architecture designed around open standards and international interoperability.
+## Technology
 
-## Planned capabilities
+Planned stack: Next.js, TypeScript, Tailwind CSS · Three.js, That Open Engine · Python, FastAPI, IfcOpenShell · PostgreSQL · Claude API, MCP · Docker, GitHub Actions.
 
-- **BIM workspace:** Import IFC models, navigate floors, inspect objects and toggle discipline visibility.
-- **Clash detection:** Identify geometric conflicts between structural, architectural and technical systems.
-- **Revision tracking:** Compare model versions and identify added, removed or modified elements.
-- **Issue management:** Assign coordination issues, track resolution and preserve model references.
-- **AI assistant:** Explain verified model findings, suggest follow-up actions and generate draft reports.
-- **Reporting:** Summarize coordination findings and support project communication.
+The repository currently contains documentation and branding. Application setup and local development instructions will be added with the first implementation.
 
-## Proposed technology stack
+## Resources
 
-| Layer | Technology |
-| --- | --- |
-| Frontend | Next.js, TypeScript, Tailwind CSS, shadcn/ui |
-| 3D visualization | Three.js, That Open Engine |
-| BIM analysis | IfcOpenShell, Python |
-| Backend | FastAPI |
-| AI integration | Claude API, Model Context Protocol (MCP) |
-| Data | PostgreSQL, object storage |
-| Testing | Playwright, Vitest, pytest |
-| Infrastructure | Docker, GitHub Actions |
-
-## Architecture
-
-```mermaid
-flowchart LR
-    UI[Next.js workspace] --> API[FastAPI]
-    UI --> Viewer[IFC model viewer]
-    API --> Engine[Geometry analysis]
-    API --> DB[(PostgreSQL)]
-    API --> Storage[(Model storage)]
-    API --> Agent[AI assistant]
-    Agent --> Tools[Validated analysis tools]
-    Tools --> Engine
-```
-
-Geometry analysis will be performed by dedicated engineering software rather than a language model. AI will interpret structured findings and support human decision-making, not independently approve engineering designs.
-
-## Roadmap
-
-- [ ] Initialize the Next.js application and design system
-- [ ] Integrate a licensed IFC sample model and interactive 3D viewer
-- [ ] Implement model inspection and discipline filtering
-- [ ] Build and validate geometric clash detection
-- [ ] Implement revision comparison and issue management
-- [ ] Connect AI-assisted analysis and reporting
-- [ ] Add authentication, project isolation and secure storage
-- [ ] Establish automated testing and deployment pipelines
-
-## Development status
-
-This repository currently contains project documentation and branding. Application code, installation instructions and deployment details will be added as the implementation progresses.
-
-## Engineering and data safety
-
-NEXFORM is intended as a decision-support tool, not a substitute for engineering judgment. Model uploads must be authorized, and confidential construction data must not be sent to external AI services without appropriate approval and safeguards.
-
----
-
-<p align="center">NEXFORM · Built for the future of engineering.</p>
+- **[Architecture](docs/ARCHITECTURE.md)** – System design and technical decisions
+- **[Testing](docs/TESTING.md)** – Test strategy
+- **[Deployment](docs/DEPLOYMENT.md)** – Deployment plan
+- **[Contributing](CONTRIBUTING.md)** – Contribution guidelines
+- **[Code of conduct](CODE_OF_CONDUCT.md)** – Community standards
+- **[Security](SECURITY.md)** – Vulnerability reporting
+- **[Changelog](CHANGELOG.md)** – Project history
+- **[MIT License](LICENSE)** – License terms
+- **[Image sources](docs/IMAGE-SOURCES.md)** – Branding and model assets

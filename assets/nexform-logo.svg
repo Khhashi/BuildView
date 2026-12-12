@@ -1,11 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="700" height="174" viewBox="0 0 700 174" role="img" aria-labelledby="title desc">
-<title id="title">NEXFORM</title>
-<desc id="desc">NEXFORM wordmark with an angular geometric N, in white on deep navy.</desc>
-<rect width="700" height="174" rx="12" fill="#111C2B"/>
-<g transform="translate(48 42)" fill="none" stroke-linecap="square" stroke-linejoin="miter" stroke-width="7">
-<path d="M6 84V6L49 46V84M49 6L92 46V84L49 44V6" stroke="#F4F7FA"/>
-<path d="M6 6L49 46L92 84" stroke="#79B6F2"/>
-</g>
-<text x="172" y="108" fill="#F4F7FA" font-family="Arial, Helvetica, sans-serif" font-size="65" font-weight="700" letter-spacing="6">NEXFORM</text>
-<path d="M172 128H637" stroke="#35465B" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-label="NEXFORM">
+  <rect width="72" height="72" rx="18" fill="#DCEAF7"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 23 36 11 58 23 36 36Z" fill="#F5FAFF" stroke="#254B72" stroke-width="2.5"/>
+    <path d="M14 23v26l22 12V36Z" fill="#A8C4DE" stroke="#254B72" stroke-width="2.5"/>
+    <path d="M36 36 58 23v26L36 61Z" fill="#739BC0" stroke="#254B72" stroke-width="2.5"/>
+    <path d="m14 36 22 12 22-12M25 17l22 12v26M25 29v26" stroke="#254B72" stroke-width="2"/>
+    <path d="m36 11 22 12-22 13" stroke="#254B72" stroke-width="2.5"/>
+  </g>
 </svg>

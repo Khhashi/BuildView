@@ -1,0 +1,4 @@
+* text=auto
+*.svg text eol=lf
+*.ifc text eol=lf
+*.ifczip binary
