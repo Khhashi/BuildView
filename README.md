@@ -1,4 +1,4 @@
-<img src="assets/nexform-banner.webp" width="100%" alt="NEXFORM — Engineering the next dimension, with a modern building and construction crane" />
+<img src="assets/nexform-banner.webp" width="72" alt="NEXFORM — Engineering the next dimension, with a modern building and construction crane" />
 
 # NEXFORM
 
