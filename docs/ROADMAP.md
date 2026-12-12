@@ -1,77 +1,77 @@
-# NEXFORM – Development Roadmap
+# NEXFORM Roadmap
 
-> Status: Planning. This roadmap describes proposed work, not implemented features. Dates will be set after the initial technical validation.
+> **Status: Planning.** This document lists possible work. Nothing below has been built yet. We will set dates after the first technical checks.
 
 ## Goal
 
-Help construction teams inspect building models, identify design conflicts and review changes before construction.
+Help construction teams view building models, find design conflicts and review changes before construction.
 
-## Phase 1 – Project foundation
+## Phase 1 – Project setup
 
 - [ ] Set up Next.js, TypeScript and Tailwind CSS.
-- [ ] Build the application shell, project navigation and empty states.
-- [ ] Set up linting, tests and GitHub Actions.
-- [ ] Select a licensed IFC sample model and document its source.
+- [ ] Build the main app layout, project navigation and empty screens.
+- [ ] Set up code checks, tests and GitHub Actions.
+- [ ] Choose a licensed IFC sample and record its source.
 
-**Exit criteria:** The application runs locally and CI passes.
+**Done when:** The app runs locally and checks pass.
 
-## Phase 2 – BIM model viewer
+## Phase 2 – 3D model viewer
 
-- [ ] Integrate Three.js and That Open Engine.
-- [ ] Load and display an IFC model.
-- [ ] Add orbit, zoom, selection and object properties.
-- [ ] Add floor and discipline filters.
+- [ ] Add Three.js and That Open Engine.
+- [ ] Load and show an IFC model.
+- [ ] Let users rotate, zoom, select objects and view their details.
+- [ ] Add filters for floors and building systems.
 
-**Exit criteria:** A user can inspect and navigate a sample building model.
+**Done when:** A user can inspect a sample building model.
 
-## Phase 3 – Model analysis
+## Phase 3 – Model checks
 
-- [ ] Set up FastAPI and IfcOpenShell.
-- [ ] Normalize model coordinates and units.
-- [ ] Implement broad-phase screening and precise clash checks with configurable tolerances.
-- [ ] Compare model revisions and highlight added, removed and modified elements.
-- [ ] Validate results against known sample cases.
+- [ ] Add FastAPI and IfcOpenShell.
+- [ ] Align model units and coordinates.
+- [ ] Find possible clashes using clear, adjustable tolerances.
+- [ ] Compare model versions and show added, removed and changed parts.
+- [ ] Check results against sample cases with known answers.
 
-**Exit criteria:** Clash and revision findings are reproducible and traceable to model objects.
+**Done when:** Results can be repeated and linked to model objects.
 
-## Phase 4 – Coordination workspace
+## Phase 4 – Team workspace
 
-- [ ] Add PostgreSQL, model storage and project-level authorization.
+- [ ] Add PostgreSQL, model storage and access rules for each project.
 - [ ] Support model uploads and version history.
-- [ ] Create issues from findings with priorities, comments and status.
-- [ ] Link findings to objects in the 3D viewer.
+- [ ] Let teams create issues from findings and add priority, comments and status.
+- [ ] Link each finding to objects in the 3D viewer.
 
-**Exit criteria:** Project members can review and track findings across sessions.
+**Done when:** Team members can review and track findings over time.
 
 ## Phase 5 – AI assistant
 
-- [ ] Connect the AI assistant to validated analysis tools.
-- [ ] Explain clashes and revision findings using structured evidence.
-- [ ] Draft coordination reports with references to affected objects.
-- [ ] Require human review of engineering recommendations.
-- [ ] Test tool permissions, untrusted input and unsupported claims.
+- [ ] Connect AI to checked analysis tools.
+- [ ] Explain findings using evidence from the model checks.
+- [ ] Draft reports that link to the affected objects.
+- [ ] Require a qualified person to review engineering advice.
+- [ ] Test access rules, untrusted input and claims without evidence.
 
-**Exit criteria:** AI outputs can be traced to verified model data and do not silently alter models.
+**Done when:** AI output links to checked model data and cannot change models on its own.
 
-## Phase 6 – MVP release
+## Phase 6 – First release
 
-- [ ] Test the complete upload-to-report workflow.
-- [ ] Validate access controls, upload limits and project isolation.
-- [ ] Evaluate viewer and analysis performance on representative models.
-- [ ] Deploy a demo with licensed sample data.
-- [ ] Publish setup instructions and known limitations.
+- [ ] Test the full process, from upload to report.
+- [ ] Check access rules, upload limits and separation between projects.
+- [ ] Test speed with realistic building models.
+- [ ] Launch a demo with licensed sample data.
+- [ ] Publish setup steps and known limits.
 
-**Exit criteria:** A working demo is available with documented limitations.
+**Done when:** A working demo is available and its limits are clear.
 
-## Scope boundaries
+## Outside the first release
 
-The first release focuses on IFC inspection and coordination. Automated engineering approval, autonomous model editing and proprietary CAD integrations are outside the initial MVP.
+The first release will focus on IFC viewing and coordination. It will not approve engineering work, edit models on its own or connect to proprietary CAD tools.
 
-## Workflow
+## How we work
 
-Track implementation tasks in GitHub Issues, group them by phase using milestones, and review changes through pull requests. Update this roadmap as milestones are completed.
+Track work in GitHub Issues, group it by phase and review changes through pull requests. Update this roadmap as work is done.
 
-## References
+## Related documents
 
 - [Architecture](ARCHITECTURE.md)
 - [Testing](TESTING.md)
