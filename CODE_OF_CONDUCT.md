@@ -1,19 +1,19 @@
 # Code of Conduct
 
-Everyone should be able to participate in NEXFORM without harassment or discrimination.
+Everyone should feel safe taking part in NEXFORM. Harassment and discrimination are not allowed.
 
 ## Expected behavior
 
-- Use respectful and inclusive language.
-- Respect different opinions and experiences.
-- Give and receive constructive feedback.
+- Use respectful, inclusive language.
+- Respect other people's views and experiences.
+- Give useful feedback and accept feedback kindly.
 
 ## Unacceptable behavior
 
 - Harassment, threats or discrimination.
-- Personal attacks and insulting comments.
-- Sharing private information without consent.
+- Personal attacks or insults.
+- Sharing someone's private information without consent.
 
-## Reporting
+## Report a problem
 
-Contact the [project maintainer](https://github.com/Khhashi) to report inappropriate behavior. Violations may result in warnings, removal of content or exclusion from the project.
+Contact the [project maintainer](https://github.com/Khhashi) to report harmful behavior. Depending on the situation, the maintainer may give a warning, remove content or ask someone to leave the project.
