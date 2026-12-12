@@ -1,4 +1,4 @@
-<img src="assets/nexform-banner-rounded.svg" width="320" alt="NEXFORM — Engineering the next dimension, with a modern building and construction crane" />
+<img src="assets/nexform-banner-rounded.svg" width="240" alt="NEXFORM — Engineering the next dimension, with a modern building and construction crane" />
 
 # NEXFORM
 
