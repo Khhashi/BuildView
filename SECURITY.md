@@ -1,25 +1,25 @@
 # Security Policy
 
-## Reporting a vulnerability
+## Report a security problem
 
-Do not publish vulnerability details in a public issue.
+Do not post details about a security problem in a public issue.
 
-1. Use **Report a vulnerability** on the [Security page](https://github.com/Khhashi/nexform/security), if available.
-2. Otherwise, open an issue requesting a private contact channel without disclosing sensitive details.
+1. If available, use **Report a vulnerability** on the [Security page](https://github.com/Khhashi/nexform/security).
+2. If that option is not available, open an issue asking for a private way to contact the maintainer. Do not include sensitive details.
 
-Include the impact, reproduction steps and a proposed fix if available.
+If you can, include the possible impact, steps to reproduce the problem and a suggested fix.
 
-## Planned security controls
+## Planned security measures
 
-- Project-level authorization and isolated model storage.
-- File size, format and parser validation for IFC uploads.
-- Secrets stored in environment variables or a secret manager.
-- Dependency scanning, secure HTTP headers and restricted service access.
-- Explicit authorization before transmitting confidential model data to AI providers.
-- Validated analysis tools, audit trails and human review for engineering decisions.
+These are plans, not features that are in place today:
 
-These controls are design requirements, not implemented guarantees.
+- Limit project access and keep each project's models separate.
+- Check IFC uploads for file size, type and parser safety.
+- Store secrets in environment variables or a secret manager.
+- Check dependencies and use secure web settings.
+- Get permission before sending private model data to an AI provider.
+- Use checked analysis tools, keep records and require human review for engineering decisions.
 
 ## Supported versions
 
-NEXFORM is under active development. There is no production release or supported release branch yet.
+NEXFORM is still being developed. There is no production release or supported release branch yet.
