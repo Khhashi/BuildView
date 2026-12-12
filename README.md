@@ -1,4 +1,4 @@
-<img src="assets/nexform-logo.svg" width="72" alt="NEXFORM logo: a geometric building model on a light blue background" />
+<img src="assets/nexform-banner.webp" width="100%" alt="NEXFORM — Engineering the next dimension, with a modern building and construction crane" />
 
 # NEXFORM
 
