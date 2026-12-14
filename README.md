@@ -10,7 +10,7 @@
 
 BuildView is a planned tool for construction teams. It aims to help people view 3D building models, find design clashes and review changes before construction.
 
-**[Roadmap](docs/ROADMAP.md)** | **[Architecture](docs/ARCHITECTURE.md)** | **[Testing](docs/TESTING.md)** | **[Deployment](docs/DEPLOYMENT.md)** | **[Contributing](CONTRIBUTING.md)**
+**[Wiki](https://github.com/Khhashi/BuildView/wiki)** | **[Roadmap](docs/ROADMAP.md)** | **[Architecture](docs/ARCHITECTURE.md)** | **[Testing](docs/TESTING.md)** | **[Deployment](docs/DEPLOYMENT.md)** | **[Contributing](CONTRIBUTING.md)**
 
 > [!WARNING]
 > **Planning stage:** The app is not built yet. Features and plans may change.
@@ -30,6 +30,7 @@ This repository currently has documents and branding only. Setup and local run i
 
 ## Project documents
 
+- **[Wiki](https://github.com/Khhashi/BuildView/wiki)** – overview and guides
 - **[Roadmap](docs/ROADMAP.md)** – planned work, step by step
 - **[Architecture](docs/ARCHITECTURE.md)** – planned system design
 - **[Testing](docs/TESTING.md)** – planned test approach
