@@ -17,7 +17,7 @@ The app has not been built yet. We will add local setup steps to the [README](RE
 ## Open a pull request
 
 1. Find or create an issue for your change.
-2. Keep each pull request focused on one issue. When possible, keep it under 300 changed lines.
+2. Keep each pull request focused on one issue, with about 150–200 lines of code. If an issue needs more, split it into smaller sub-issues first.
 3. Add tests when app code is available.
 4. Explain what you changed and why. Update any affected documents.
 5. Run the checks that apply before asking for review.
