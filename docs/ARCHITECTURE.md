@@ -1,4 +1,4 @@
-# NEXFORM Architecture
+# BuildView Architecture
 
 **[README](../README.md)** | **[Testing](TESTING.md)** | **[Deployment](DEPLOYMENT.md)**
 
@@ -6,7 +6,7 @@ This is a proposed design. The app has not been built yet.
 
 ## 1. Goal
 
-NEXFORM aims to help construction teams find design conflicts before construction. The first goal is a 3D workspace where users can inspect IFC models, floors, building systems and individual objects.
+BuildView aims to help construction teams find design conflicts before construction. The first goal is a 3D workspace where users can inspect IFC models, floors, building systems and individual objects.
 
 ## 2. Planned system
 

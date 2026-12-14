@@ -4,7 +4,7 @@
 
 Do not post details about a security problem in a public issue.
 
-1. If available, use **Report a vulnerability** on the [Security page](https://github.com/Khhashi/nexform/security).
+1. If available, use **Report a vulnerability** on the [Security page](https://github.com/Khhashi/BuildView/security).
 2. If that option is not available, open an issue asking for a private way to contact the maintainer. Do not include sensitive details.
 
 If you can, include the possible impact, steps to reproduce the problem and a suggested fix.
@@ -22,4 +22,4 @@ These are plans, not features that are in place today:
 
 ## Supported versions
 
-NEXFORM is still being developed. There is no production release or supported release branch yet.
+BuildView is still being developed. There is no production release or supported release branch yet.

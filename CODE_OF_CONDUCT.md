@@ -1,6 +1,6 @@
 # Code of Conduct
 
-Everyone should feel safe taking part in NEXFORM. Harassment and discrimination are not allowed.
+Everyone should feel safe taking part in BuildView. Harassment and discrimination are not allowed.
 
 ## Expected behavior
 

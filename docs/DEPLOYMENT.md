@@ -1,8 +1,8 @@
-# NEXFORM Deployment
+# BuildView Deployment
 
 **[README](../README.md)** | **[Architecture](ARCHITECTURE.md)** | **[Testing](TESTING.md)**
 
-NEXFORM does not have a live app yet.
+BuildView does not have a live app yet.
 
 ## Planned services
 

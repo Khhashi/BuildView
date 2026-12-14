@@ -1,14 +1,14 @@
-# Contributing to NEXFORM
+# Contributing to BuildView
 
-Thanks for your interest in NEXFORM.
+Thanks for your interest in BuildView.
 
 ## Get started
 
 Fork the repository, clone your fork and make a branch:
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/nexform.git
-cd nexform
+git clone https://github.com/YOUR-USERNAME/BuildView.git
+cd BuildView
 git checkout -b feature/short-description
 ```
 

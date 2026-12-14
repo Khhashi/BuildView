@@ -1,6 +1,6 @@
-<img src="assets/nexform-banner-rounded.svg" width="160" alt="NEXFORM banner with a building and construction crane" />
+<img src="assets/buildview-logo.svg" width="72" alt="BuildView-logo" />
 
-# NEXFORM
+# BuildView
 
 ![Next.js](https://img.shields.io/badge/Next.js-planned-000000?logo=nextdotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-planned-3178C6?logo=typescript&logoColor=white)
@@ -8,7 +8,7 @@
 ![IFC](https://img.shields.io/badge/IFC-openBIM-345B7E)
 [![MIT License](https://img.shields.io/badge/License-MIT-64748B)](LICENSE)
 
-NEXFORM is a planned tool for construction teams. It aims to help people view 3D building models, find design clashes and review changes before construction.
+BuildView is a planned tool for construction teams. It aims to help people view 3D building models, find design clashes and review changes before construction.
 
 **[Roadmap](docs/ROADMAP.md)** | **[Architecture](docs/ARCHITECTURE.md)** | **[Testing](docs/TESTING.md)** | **[Deployment](docs/DEPLOYMENT.md)** | **[Contributing](CONTRIBUTING.md)**
 

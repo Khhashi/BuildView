@@ -2,9 +2,9 @@
 
 | File | Source |
 | --- | --- |
-| `assets/nexform-logo.svg` | Original NEXFORM artwork |
-| `assets/nexform-banner.webp` | AI-made NEXFORM banner |
-| `assets/nexform-banner-rounded.svg` | Rounded version of the NEXFORM banner |
+| `assets/buildview-logo.svg` | Original BuildView artwork |
+| `assets/buildview-banner.webp` | AI-made BuildView banner |
+| `assets/buildview-banner-rounded.svg` | Rounded version of the BuildView banner |
 
 No outside images or IFC models are included yet.
 
