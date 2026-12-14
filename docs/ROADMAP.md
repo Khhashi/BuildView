@@ -36,7 +36,7 @@ Help construction teams view building models, find design conflicts and review c
 
 ## Phase 4 – Team workspace
 
-- [ ] Add PostgreSQL, model storage and access rules for each project.
+- [ ] Add PostgreSQL (Neon), model storage (Cloudflare R2) and access rules for each project.
 - [ ] Support model uploads and version history.
 - [ ] Let teams create issues from findings and add priority, comments and status.
 - [ ] Link each finding to objects in the 3D viewer.

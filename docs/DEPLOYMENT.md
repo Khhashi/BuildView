@@ -2,22 +2,78 @@
 
 **[README](../README.md)** | **[Architecture](ARCHITECTURE.md)** | **[Testing](TESTING.md)**
 
-BuildView does not have a live app yet.
+> [!WARNING]
+> BuildView does not have a live app yet. This page describes the plan. Commands and links will be added when the services are built.
 
-## Planned services
+## Chosen services
 
-- A Next.js website and a FastAPI service.
-- Separate workers for large model checks.
-- PostgreSQL and private file storage.
-- Containers and automatic builds.
+| Part | Service | Why |
+|---|---|---|
+| Web app (Next.js) | [Render](https://render.com) web service | Deploys on every push to `main`. Same setup as our other projects. |
+| API (FastAPI + IfcOpenShell) | Render web service with Docker | IfcOpenShell needs system libraries, so a Docker image keeps builds the same everywhere. |
+| Database | [Neon](https://neon.com) PostgreSQL | Standard PostgreSQL. The free plan scales to zero instead of expiring, and `pgvector` is available for AI search later. |
+| Model files (IFC, GLB, JSON) | [Cloudflare R2](https://developers.cloudflare.com/r2/) | Building models are large and the 3D viewer downloads them often. R2 has no egress fees and uses the S3 API, so we can move later without rewriting code. |
+| AI | Claude API | Explains findings using checked model data. |
+| Builds and tests | GitHub Actions | Runs checks and tests before every deploy. |
+
+All services run in an **EU region** (for example Frankfurt), because model files can contain customer data.
+
+### Why not only Render?
+
+- A free Render PostgreSQL database expires 30 days after it is created and is deleted after a short grace period.
+- Free Render web services lose all uploaded files when they restart or redeploy, so model files must live in object storage.
+- Free Render web services sleep after 15 minutes without traffic and take about a minute to wake up.
+
+### Costs
+
+Development can run on free plans. Before showing BuildView to anyone, move the **API service to a paid Render instance**. This removes the slow first load, and IfcOpenShell needs more memory for large models. Check the current prices before upgrading.
+
+## Overview
+
+```mermaid
+flowchart LR
+    User[Browser] --> Web[Next.js on Render]
+    Web --> API[FastAPI on Render]
+    API --> DB[(Neon PostgreSQL)]
+    API --> R2[(Cloudflare R2)]
+    User -- signed links --> R2
+    API --> AI[Claude API]
+    GH[GitHub Actions] -- deploy after tests --> Web
+    GH -- deploy after tests --> API
+```
+
+The browser downloads model files straight from R2 using short-lived signed links. The API never streams large files itself.
+
+## Order of setup
+
+We only add a service when a feature needs it.
+
+1. **Sprint 1:** GitHub Actions only. Nothing is hosted.
+2. **Demo:** Next.js on Render. The sample model (GLB) and its clash results (JSON) are prepared ahead of time and stored in R2. No database.
+3. **Team workspace:** FastAPI on Render and Neon PostgreSQL, for uploads, status, owners and comments.
+4. **Sign-in:** Auth.js in Next.js, added when people other than the team use the app.
+
+## Environment variables
+
+Keep secrets in Render's environment settings or GitHub secrets. Never commit them. `.env.example` lists the names without values.
+
+| Name | Used by | Purpose |
+|---|---|---|
+| `DATABASE_URL` | API | Neon connection string (pooled) |
+| `R2_ACCOUNT_ID` | API | Cloudflare account for R2 |
+| `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | API | R2 access keys, limited to the BuildView bucket |
+| `R2_BUCKET` | API | Bucket name |
+| `ANTHROPIC_API_KEY` | API | Claude API key |
+| `NEXT_PUBLIC_API_URL` | Web | Address of the API |
+| `AUTH_SECRET` | Web | Sign-in secret, added with Auth.js |
 
 ## Before launch
 
 1. Set up sign-in and access rules for each project.
-2. Store secrets in environment variables or a secret manager.
-3. Check file upload rules, size limits and storage access.
-4. Run database changes, tests and security checks.
-5. Check health checks, backups, monitoring and rollback steps.
-6. Review how the AI provider handles data before sending it any information.
-
-We will add setup instructions and commands when the services are built.
+2. Check upload rules: allowed file types, size limits and virus scanning.
+3. Keep the R2 bucket private. Only share files through signed links that expire.
+4. Run database migrations, tests and security checks in GitHub Actions before each deploy.
+5. Add a health check endpoint and turn on Render health checks.
+6. Turn on database backups and test a restore.
+7. Make sure a failed deploy can be rolled back on Render.
+8. Review how the AI provider handles data before sending it any model information.

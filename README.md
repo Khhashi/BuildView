@@ -24,7 +24,7 @@ BuildView is a planned tool for construction teams. It aims to help people view 
 
 ## Planned technology
 
-Next.js, TypeScript and Tailwind CSS for the web app; Three.js and That Open Engine for 3D viewing; Python, FastAPI and IfcOpenShell for model checks; PostgreSQL for data; Claude API and MCP for AI tools; Docker and GitHub Actions for builds.
+Next.js, TypeScript and Tailwind CSS for the web app; Three.js and That Open Engine for 3D viewing; Python, FastAPI and IfcOpenShell for model checks; PostgreSQL for data; Claude API and MCP for AI tools; Docker and GitHub Actions for builds; Render, Neon PostgreSQL and Cloudflare R2 for hosting.
 
 This repository currently has documents and branding only. Setup and local run instructions will be added when the app is started.
 
