@@ -16,6 +16,8 @@ uvicorn buildview_api.main:app --reload
 
 Open http://localhost:8000/docs to see and try the endpoints.
 
+Settings come from environment variables (see [`.env.example`](../.env.example)). To use a file, copy `.env.example` to `api/.env` and add `--env-file .env` to the `uvicorn` command.
+
 ## Endpoints
 
 | Method and path | What it does |

@@ -55,10 +55,11 @@ We only add a service when a feature needs it.
 
 ## Environment variables
 
-Keep secrets in Render's environment settings or GitHub secrets. Never commit them. `.env.example` lists the names without values.
+Keep secrets in Render's environment settings or GitHub secrets. Never commit them. [`.env.example`](../.env.example) lists the names without values. For local work, copy it to `web/.env.local` (Next.js reads it by itself) and to `api/.env` (start the API with `uvicorn buildview_api.main:app --reload --env-file .env`). Empty values count as not set. A feature that needs a missing setting stops with a message that names it.
 
 | Name | Used by | Purpose |
 |---|---|---|
+| `ALLOWED_ORIGINS` | API | Web addresses that may call the API, separated by commas. Default `http://localhost:3000` |
 | `DATABASE_URL` | API | Neon connection string (pooled) |
 | `R2_ACCOUNT_ID` | API | Cloudflare account for R2 |
 | `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | API | R2 access keys, limited to the BuildView bucket |
