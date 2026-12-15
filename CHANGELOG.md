@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Open files page: view IFC files from your own computer by choosing or dropping them. The files are not uploaded.
 - Loading progress for each model in the 3D viewer, and clear error messages with a Try again button.
 - 3D viewer with Three.js and That Open Engine. It loads IFC files in the browser and shows the buildingSMART sample house.
 - Three small buildingSMART sample IFC models (CC BY 4.0) in `web/public/samples/`.

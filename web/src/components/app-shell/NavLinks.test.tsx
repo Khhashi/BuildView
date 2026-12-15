@@ -27,7 +27,7 @@ describe("NavLinks", () => {
   it("marks no link before the URL is known", () => {
     render(<NavLinksFallback />);
 
-    expect(screen.getAllByRole("link")).toHaveLength(2);
+    expect(screen.getAllByRole("link")).toHaveLength(3);
     expect(screen.queryByRole("link", { current: "page" })).toBeNull();
   });
 });

@@ -6,6 +6,7 @@ export type NavItem = {
 export const navItems: NavItem[] = [
   { href: "/", label: "Overview" },
   { href: "/projects", label: "Projects" },
+  { href: "/viewer", label: "Open files" },
 ];
 
 /** A link is active on its own page and on pages below it. */
