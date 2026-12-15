@@ -36,4 +36,4 @@ GitHub Actions runs [`.github/workflows/web.yml`](../.github/workflows/web.yml) 
 3. `npm audit --omit=dev --audit-level=high` – fails on serious known security problems in the packages the app ships
 4. `npm run build`
 
-Checks for the Python API will be added with the API (#41).
+[`.github/workflows/api.yml`](../.github/workflows/api.yml) runs `ruff check`, `ruff format --check` and `pytest` for every change in `api/`.
