@@ -6,6 +6,16 @@
 | `assets/buildview-banner.webp` | AI-made BuildView banner |
 | `assets/buildview-banner-rounded.svg` | Rounded version of the BuildView banner |
 
-No outside images or IFC models are included yet.
+## Sample models in the web app
+
+`web/public/samples/` holds three small IFC4 models of the same house from the buildingSMART [Sample-Test-Files](https://github.com/buildingSMART/Sample-Test-Files) repository (`IFC 4.0.2.1 (IFC 4 ADD2 TC1)/Simple-Scene/`, commit `5030f65`). They are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit: © buildingSMART International Ltd. The license text is in `web/public/samples/LICENSE.txt`.
+
+| File in BuildView | Original file | Contents |
+| --- | --- | --- |
+| `building-architecture.ifc` | `Building-Architecture.ifc` | Architecture and site |
+| `building-structural.ifc` | `Building-Structural.ifc` | Structure |
+| `building-hvac.ifc` | `Building-Hvac.ifc` | Heating and ventilation |
+
+The files are not changed, only renamed.
 
 Before adding a sample model, record where it came from, its license, any credit needed and how it may be used. Do not publish a private building model without permission.
