@@ -33,3 +33,6 @@ __pycache__/
 # OS and editor files
 .DS_Store
 *.log
+
+# Viewer files copied from node_modules by web/scripts/copy-viewer-assets.mjs
+/web/public/vendor/

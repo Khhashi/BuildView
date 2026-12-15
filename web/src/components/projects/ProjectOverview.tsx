@@ -5,7 +5,7 @@ const sections = [
   {
     id: "model",
     title: "3D model",
-    empty: "No model yet. The 3D viewer is coming next.",
+    empty: "No model yet.",
   },
   {
     id: "clashes",
@@ -49,7 +49,16 @@ export function ProjectOverview({ project }: { project: Project }) {
             <h2 id={`section-${section.id}`} className="font-semibold">
               {section.title}
             </h2>
-            <p className="mt-2 text-sm opacity-70">{section.empty}</p>
+            {section.id === "model" && project.models.length > 0 ? (
+              <Link
+                href={`/projects/${project.id}/model`}
+                className="mt-3 inline-block rounded-md bg-brand-900 px-3 py-2 text-sm font-medium text-white hover:bg-brand-900/90"
+              >
+                Open 3D model
+              </Link>
+            ) : (
+              <p className="mt-2 text-sm opacity-70">{section.empty}</p>
+            )}
           </section>
         ))}
       </div>
