@@ -1,7 +1,7 @@
 import { describeProgress, overallPercent, type Status } from "./progress";
 
 const boxClass =
-  "absolute inset-x-4 top-4 rounded-md bg-white/95 px-3 py-2 text-sm shadow-sm sm:right-auto sm:w-80 dark:bg-slate-900/95";
+  "absolute inset-x-4 top-4 z-10 rounded-md bg-white/95 px-3 py-2 text-sm shadow-sm sm:right-auto sm:w-80 dark:bg-slate-900/95";
 
 /** Progress bar while models load, or an error with a way to try again. */
 export function LoadStatus({
