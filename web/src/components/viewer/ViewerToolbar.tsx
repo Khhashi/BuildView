@@ -1,0 +1,72 @@
+import { useState } from "react";
+import type { Viewer } from "./engine";
+import { viewNames, views, type Projection } from "./views";
+
+const buttonClass =
+  "rounded px-2 py-1 text-xs font-medium sm:px-2.5 sm:py-1.5 sm:text-sm hover:bg-brand-100 aria-pressed:bg-brand-900 aria-pressed:text-white dark:hover:bg-brand-900/60";
+
+type Controls = Pick<Viewer, "fitAll" | "setView" | "setProjection">;
+
+/** Buttons to fit the model, jump to a fixed view and change the projection. */
+export function ViewerToolbar({ viewer }: { viewer: Controls }) {
+  const [projection, setProjection] = useState<Projection>("Perspective");
+
+  function changeProjection(next: Projection) {
+    setProjection(next);
+    void viewer.setProjection(next);
+  }
+
+  return (
+    <>
+      <div
+        role="toolbar"
+        aria-label="Camera"
+        className="absolute top-2 right-2 flex flex-wrap justify-end gap-1 rounded-md bg-white/95 p-1 shadow-sm dark:bg-slate-900/95"
+      >
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() => void viewer.fitAll(true)}
+        >
+          Fit model
+        </button>
+        <span
+          aria-hidden
+          className="mx-1 w-px bg-brand-100 dark:bg-brand-900"
+        />
+        {viewNames.map((name) => (
+          <button
+            key={name}
+            type="button"
+            className={buttonClass}
+            aria-label={`${views[name].label} view`}
+            onClick={() => void viewer.setView(name)}
+          >
+            {views[name].label}
+          </button>
+        ))}
+        <span
+          aria-hidden
+          className="mx-1 w-px bg-brand-100 dark:bg-brand-900"
+        />
+        <button
+          type="button"
+          className={buttonClass}
+          aria-label="Orthographic"
+          aria-pressed={projection === "Orthographic"}
+          onClick={() =>
+            changeProjection(
+              projection === "Perspective" ? "Orthographic" : "Perspective",
+            )
+          }
+        >
+          <span className="sm:hidden">Ortho</span>
+          <span className="hidden sm:inline">Orthographic</span>
+        </button>
+      </div>
+      <p className="absolute right-2 bottom-2 hidden rounded-md bg-white/90 px-2 py-1 text-xs opacity-80 lg:block dark:bg-slate-900/90">
+        Drag to rotate · Right-drag to pan · Scroll to zoom
+      </p>
+    </>
+  );
+}

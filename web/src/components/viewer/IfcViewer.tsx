@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { createViewer, type ModelSource } from "./engine";
+import { createViewer, type ModelSource, type Viewer } from "./engine";
 import { LoadStatus } from "./LoadStatus";
 import { describeLoadError, type Status } from "./progress";
+import { ViewerToolbar } from "./ViewerToolbar";
 
 /** Shows one or more IFC models from the same project in 3D. */
 export default function IfcViewer({ models }: { models: ModelSource[] }) {
@@ -13,6 +14,7 @@ export default function IfcViewer({ models }: { models: ModelSource[] }) {
     progress: null,
   });
   const [attempt, setAttempt] = useState(0);
+  const [viewer, setViewer] = useState<Viewer | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -40,8 +42,10 @@ export default function IfcViewer({ models }: { models: ModelSource[] }) {
         });
         if (cancelled) return;
       }
-      await viewer.fitAll();
-      if (!cancelled) setStatus({ state: "ready" });
+      await viewer.setView("3d");
+      if (cancelled) return;
+      setStatus({ state: "ready" });
+      setViewer(viewer);
     })().catch((error: unknown) => {
       console.error(error);
       if (!cancelled)
@@ -50,6 +54,7 @@ export default function IfcViewer({ models }: { models: ModelSource[] }) {
 
     return () => {
       cancelled = true;
+      setViewer(null);
       dispose?.();
     };
   }, [models, attempt]);
@@ -68,6 +73,7 @@ export default function IfcViewer({ models }: { models: ModelSource[] }) {
         role="img"
       />
       <LoadStatus status={status} onRetry={retry} />
+      {viewer && <ViewerToolbar viewer={viewer} />}
     </div>
   );
 }

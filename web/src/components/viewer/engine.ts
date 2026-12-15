@@ -1,6 +1,7 @@
 import * as OBC from "@thatopen/components";
 import * as THREE from "three";
 import { ModelLoadError, type LoadStage } from "./progress";
+import { views, type Projection, type ViewName } from "./views";
 
 /** Files copied into public/vendor/ by scripts/copy-viewer-assets.mjs. */
 const WORKER_URL = "/vendor/thatopen/worker.mjs";
@@ -17,7 +18,10 @@ export type Viewer = {
   /** Downloads an IFC file and adds it to the scene. */
   loadIfc: (source: ModelSource, onStage?: StageCallback) => Promise<void>;
   /** Moves the camera so every loaded model is in view. */
-  fitAll: () => Promise<void>;
+  fitAll: (animate?: boolean) => Promise<void>;
+  /** Looks at the models from a fixed direction, e.g. from above. */
+  setView: (view: ViewName) => Promise<void>;
+  setProjection: (projection: Projection) => Promise<void>;
   dispose: () => void;
 };
 
@@ -49,6 +53,14 @@ export async function createViewer(container: HTMLElement): Promise<Viewer> {
     void fragments.core.update(true);
   });
 
+  // Models draw with the active camera, which changes with the projection.
+  world.camera.projection.onChanged.add(
+    (camera: THREE.PerspectiveCamera | THREE.OrthographicCamera) => {
+      for (const model of fragments.list.values()) model.useCamera(camera);
+      void fragments.core.update(true);
+    },
+  );
+
   fragments.list.onItemSet.add(({ value: model }) => {
     model.useCamera(world.camera.three);
     world.scene.three.add(model.object);
@@ -75,23 +87,34 @@ export async function createViewer(container: HTMLElement): Promise<Viewer> {
     });
   }
 
-  async function fitAll() {
+  function modelsBox() {
     const box = new THREE.Box3();
-    for (const model of fragments.list.values()) {
-      box.union(model.box);
-    }
-    if (box.isEmpty()) {
-      return;
-    }
-    // Look from a corner and from above, then zoom to fit.
-    await world.camera.controls.rotateTo(Math.PI / 4, Math.PI / 3, false);
+    for (const model of fragments.list.values()) box.union(model.box);
+    return box;
+  }
+
+  async function fitAll(animate = false) {
+    const box = modelsBox();
+    if (box.isEmpty()) return;
     const sphere = box.getBoundingSphere(new THREE.Sphere());
-    await world.camera.controls.fitToSphere(sphere, false);
+    await world.camera.controls.fitToSphere(sphere, animate);
+  }
+
+  async function setView(view: ViewName) {
+    const { azimuth, polar } = views[view].angles;
+    await world.camera.controls.rotateTo(azimuth, polar, true);
+    await fitAll(true);
+  }
+
+  async function setProjection(projection: Projection) {
+    await world.camera.projection.set(projection);
   }
 
   return {
     loadIfc,
     fitAll,
+    setView,
+    setProjection,
     dispose: () => components.dispose(),
   };
 }
