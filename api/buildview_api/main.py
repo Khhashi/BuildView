@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from buildview_api import __version__
+from buildview_api.clashes_router import router as clashes_router
 from buildview_api.models_router import router as models_router
 from buildview_api.settings import load_settings
 
@@ -23,6 +24,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(models_router)
+app.include_router(clashes_router)
 
 
 class ServiceInfo(BaseModel):

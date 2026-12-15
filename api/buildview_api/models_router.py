@@ -6,13 +6,10 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, UploadFile, status
 from pydantic import BaseModel
 
+from buildview_api import uploads
 from buildview_api.ifc_reader import IfcReadError, summarize_file
 
 router = APIRouter(prefix="/models", tags=["models"])
-
-#: Largest IFC file the summary endpoint accepts. Same limit as the web app.
-MAX_UPLOAD_BYTES = 200 * 1024 * 1024
-CHUNK_BYTES = 1024 * 1024
 
 
 class StoreyOut(BaseModel):
@@ -42,7 +39,7 @@ async def model_summary(file: UploadFile) -> ModelSummaryOut:
 
     with tempfile.TemporaryDirectory(prefix="buildview-") as folder:
         path = Path(folder) / "model.ifc"
-        await _save_with_limit(file, path)
+        await uploads.save_with_limit(file, path)
         try:
             summary = summarize_file(path)
         except IfcReadError as error:
@@ -59,19 +56,3 @@ async def model_summary(file: UploadFile) -> ModelSummaryOut:
         element_counts=summary.element_counts,
         element_total=summary.element_total,
     )
-
-
-async def _save_with_limit(file: UploadFile, path: Path) -> None:
-    """Copies the upload to disk and stops as soon as it is too big."""
-    written = 0
-    with path.open("wb") as out:
-        while chunk := await file.read(CHUNK_BYTES):
-            written += len(chunk)
-            if written > MAX_UPLOAD_BYTES:
-                raise HTTPException(
-                    status.HTTP_413_CONTENT_TOO_LARGE,
-                    f"Files must be {MAX_UPLOAD_BYTES // (1024 * 1024)} MB or smaller.",
-                )
-            out.write(chunk)
-    if written == 0:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "The file is empty.")

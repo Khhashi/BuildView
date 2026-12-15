@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- `POST /clashes/boxes` in the API: upload one IFC file per building system and get the clashes, with a tolerance from 0 to 500 mm.
 - Bounding-box clash check between building systems in the API, with a tolerance and a fast sweep.
 - `.env.example` and settings from environment variables in the web app and the API, with clear messages for missing settings. The API only accepts browser calls from `ALLOWED_ORIGINS`.
 - Dockerfile for the API that runs as a non-root user, built and tested in GitHub Actions.
