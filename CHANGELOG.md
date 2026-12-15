@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Project list and project page with empty screens for the model, clashes, versions and findings.
 - App shell with a header, side navigation (a top bar on small screens) and a skip link.
 - Next.js web app in `web/` with TypeScript, Tailwind CSS and a start page.
 - ESLint, Prettier (with Tailwind class sorting) and strict TypeScript checks, run together with `npm run check`.
