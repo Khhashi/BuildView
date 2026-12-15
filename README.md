@@ -26,7 +26,19 @@ BuildView is a planned tool for construction teams. It aims to help people view 
 
 Next.js, TypeScript and Tailwind CSS for the web app; Three.js and That Open Engine for 3D viewing; Python, FastAPI and IfcOpenShell for model checks; PostgreSQL for data; Claude API and MCP for AI tools; Docker and GitHub Actions for builds; Render, Neon PostgreSQL and Cloudflare R2 for hosting.
 
-This repository currently has documents and branding only. Setup and local run instructions will be added when the app is started.
+## Run the web app locally
+
+You need Node.js 20.9 or newer.
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. Other commands: `npm run lint`, `npm run typecheck` and `npm run build`.
+
+The web app is only a start page so far. The 3D viewer and model checks are not built yet.
 
 ## Project documents
 

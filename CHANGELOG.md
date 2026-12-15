@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Next.js web app in `web/` with TypeScript, Tailwind CSS and a start page.
 - Project documents and BuildView branding.
 - MIT license, contribution guide, code of conduct and security policy.
 - First plans for the architecture, tests and deployment.

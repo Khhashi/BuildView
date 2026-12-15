@@ -12,7 +12,7 @@ cd BuildView
 git checkout -b feature/short-description
 ```
 
-The app has not been built yet. We will add local setup steps to the [README](README.md) when code is ready.
+See the [README](README.md) for how to run the web app locally.
 
 ## Open a pull request
 
