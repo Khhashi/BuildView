@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- `render.yaml` Blueprint for the web app and the API in Frankfurt, deploying only after the GitHub Actions checks pass.
 - Tests that check the clash results of the library and the API against the known answers.
 - Small IFC clash cases with known answers in `api/tests/cases/`: crossing, touching, within tolerance, inside, apart and millimetre units.
 - Clash list in the 3D viewer. Choosing a clash highlights both objects in their own colours and zooms to them.
