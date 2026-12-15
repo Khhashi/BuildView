@@ -34,6 +34,20 @@ Try it with a sample model:
 curl -F "file=@../web/public/samples/building-hvac.ifc" http://localhost:8000/models/summary
 ```
 
+## Database
+
+The API uses PostgreSQL (Neon in production) through SQLAlchemy, and Alembic for migrations. Tables are defined in `buildview_api/models.py`. The app never creates tables by itself.
+
+```bash
+export DATABASE_URL=postgresql://user:password@localhost:5432/buildview
+alembic upgrade head       # create or update the tables
+alembic downgrade -1       # undo the last migration
+```
+
+After changing `models.py`, make a migration with `alembic revision --autogenerate -m "what changed"` and read the new file in `migrations/versions/` before committing it. A test fails if the models and migrations do not match.
+
+The database tests need an empty PostgreSQL database in `TEST_DATABASE_URL`. Without it they are skipped. GitHub Actions starts PostgreSQL 16 for them.
+
 ## Docker
 
 The `Dockerfile` builds a small image with IfcOpenShell that runs as a normal user (not root). Render uses it (#75).

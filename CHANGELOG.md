@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- PostgreSQL in the API with SQLAlchemy and Alembic migrations, starting with a `projects` table. Database tests run against PostgreSQL 16 in GitHub Actions.
 - Exact clash check in the API (`exact=true`): keeps only objects whose shapes cross or lie inside each other. In the sample house, 27 box clashes become 1 real clash.
 - When a clash or a change is shown, the rest of the model turns faint, so objects inside others can be seen.
 - `/health` in the API also checks that the database and R2 storage can be reached, and answers 503 if a configured one cannot.
