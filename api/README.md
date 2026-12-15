@@ -16,6 +16,20 @@ uvicorn buildview_api.main:app --reload
 
 Open http://localhost:8000/docs to see and try the endpoints.
 
+## Endpoints
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /` | Name and version of the service. |
+| `GET /health` | Says that the service is running. |
+| `POST /models/summary` | Upload an `.ifc` file (form field `file`, at most 200 MB). Returns the schema, project name, length unit, floors with heights in metres, and object counts per IFC class. The file is deleted after it is read. |
+
+Try it with a sample model:
+
+```bash
+curl -F "file=@../web/public/samples/building-hvac.ifc" http://localhost:8000/models/summary
+```
+
 ## Checks
 
 | Command | What it does |

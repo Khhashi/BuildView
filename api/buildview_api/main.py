@@ -4,12 +4,15 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from buildview_api import __version__
+from buildview_api.models_router import router as models_router
 
 app = FastAPI(
     title="BuildView API",
     version=__version__,
     description="Reads IFC models and runs model checks for BuildView.",
 )
+
+app.include_router(models_router)
 
 
 class ServiceInfo(BaseModel):
