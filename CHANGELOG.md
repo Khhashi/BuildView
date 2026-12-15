@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Findings remember which model objects they are about (system and IFC GlobalId), so the viewer can show them.
 - Priority, status and comments on findings, with checks on the allowed values and who may change them.
 - Findings table in the API, with numbers that count up per project and access checks for creating and listing them.
 - Signed links to model files that expire after 5 minutes: only for project members with the right role, kept inside each project's folder, and a public link endpoint for the demo files.

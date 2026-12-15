@@ -92,3 +92,34 @@ def test_only_known_values_and_editors_may_change_a_finding(migrated):
             add_comment(session, finding.id, "stranger@example.com", "Hi")
         with pytest.raises(NotAllowedError):
             update_finding(session, uuid.uuid4(), "editor@example.com", status="closed")
+
+
+DUCT = ("HVAC", "0DUCT00000000000000000", "IfcDuctSegment")
+WALL = ("Structure", "0WALL000000000000000AA", "IfcWall")
+
+
+@needs_database
+def test_a_finding_keeps_its_model_objects(migrated):
+    with Session(migrated) as session:
+        house = add_project(session, "house", MEMBERS)
+        finding = create_finding(
+            session, house.id, "editor@example.com", "Duct through wall", objects=[DUCT, WALL, DUCT]
+        )
+        session.commit()
+        session.expire_all()
+
+        saved = session.get(type(finding), finding.id)
+        assert sorted((o.system, o.guid, o.ifc_class) for o in saved.objects) == sorted(
+            [DUCT, WALL]
+        )
+
+
+@needs_database
+def test_object_ids_must_be_ifc_globalids(migrated):
+    with Session(migrated) as session:
+        house = add_project(session, "house", MEMBERS)
+
+        with pytest.raises(ValueError, match="Not an IFC GlobalId"):
+            create_finding(
+                session, house.id, "editor@example.com", "Clash", objects=[("HVAC", "123", "")]
+            )
