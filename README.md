@@ -28,7 +28,7 @@ Next.js, TypeScript and Tailwind CSS for the web app; Three.js and That Open Eng
 
 ## Run the web app locally
 
-You need Node.js 20.9 or newer.
+You need Node.js 20.19 or newer.
 
 ```bash
 cd web
@@ -40,7 +40,8 @@ Open http://localhost:3000.
 
 | Command | What it does |
 | --- | --- |
-| `npm run check` | Runs lint, type checks and the format check. Run this before a pull request. |
+| `npm run check` | Runs lint, type checks, the format check and tests. Run this before a pull request. |
+| `npm test` | Runs the unit tests with Vitest. Use `npm run test:watch` while you work. |
 | `npm run lint` | ESLint. Fails on any warning. |
 | `npm run typecheck` | TypeScript in strict mode. |
 | `npm run format` | Formats the code with Prettier and sorts Tailwind classes. |
