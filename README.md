@@ -36,7 +36,15 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Other commands: `npm run lint`, `npm run typecheck` and `npm run build`.
+Open http://localhost:3000.
+
+| Command | What it does |
+| --- | --- |
+| `npm run check` | Runs lint, type checks and the format check. Run this before a pull request. |
+| `npm run lint` | ESLint. Fails on any warning. |
+| `npm run typecheck` | TypeScript in strict mode. |
+| `npm run format` | Formats the code with Prettier and sorts Tailwind classes. |
+| `npm run build` | Production build. |
 
 The web app is only a start page so far. The 3D viewer and model checks are not built yet.
 
