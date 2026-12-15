@@ -30,6 +30,18 @@ Try it with a sample model:
 curl -F "file=@../web/public/samples/building-hvac.ifc" http://localhost:8000/models/summary
 ```
 
+## Docker
+
+The `Dockerfile` builds a small image with IfcOpenShell that runs as a normal user (not root). Render uses it (#75).
+
+```bash
+cd api
+docker build -t buildview-api .
+docker run -p 8000:8000 buildview-api
+```
+
+The port can be changed with the `PORT` environment variable, which Render sets. GitHub Actions builds the image on every pull request, starts it and reads a sample model in it.
+
 ## Checks
 
 | Command | What it does |
