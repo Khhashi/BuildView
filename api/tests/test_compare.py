@@ -1,5 +1,13 @@
 from buildview_api.clashes import Box
-from buildview_api.compare import ModelObject, match_objects, model_objects, same_place
+from buildview_api.compare import (
+    Match,
+    ModelObject,
+    describe_changes,
+    diff_versions,
+    match_objects,
+    model_objects,
+    same_place,
+)
 from tests.cases.make_cases import add_box, new_model
 
 
@@ -66,3 +74,42 @@ def test_two_versions_of_a_real_ifc_model():
     assert sorted((m.old.name, m.by) for m in result.matches) == [("S1", "shape"), ("W1", "guid")]
     assert [o.name for o in result.only_old] == ["D1"]
     assert [o.name for o in result.only_new] == ["N1"]
+
+
+def test_describes_moves_size_changes_renames_and_type_changes():
+    old = obj("A", (0, 0, 0), (4, 0.2, 3), name="Wall A")
+    moved = obj("A", (2.5, 0, 0), (6.5, 0.2, 3), name="Wall A")
+    longer = obj("A", (0, 0, 0), (5, 0.2, 3), name="Wall A")
+    renamed = obj("A", (0, 0, 0), (4, 0.2, 3), name="Wall B", ifc_class="IfcCurtainWall")
+
+    assert describe_changes(Match(old, moved, "guid")) == ["Moved 2.5 m"]
+    assert describe_changes(Match(old, longer, "guid")) == [
+        "Moved 0.5 m",
+        "Size changed from 4 × 0.2 × 3 m to 5 × 0.2 × 3 m",
+    ]
+    assert describe_changes(Match(old, renamed, "guid")) == [
+        "Type changed from IfcWall to IfcCurtainWall",
+        "Renamed from Wall A",
+    ]
+    assert (
+        describe_changes(
+            Match(old, obj("A", (0.005, 0, 0), (4.005, 0.2, 3), name="Wall A"), "guid")
+        )
+        == []
+    )
+
+
+def test_diff_of_two_versions_counts_added_removed_changed_and_unchanged():
+    old = [obj("KEEP"), obj("MOVE", name="M"), obj("GONE", name="G")]
+    new = [
+        obj("KEEP"),
+        obj("MOVE", (1, 0, 0), (2, 1, 1), name="M"),
+        obj("NEW", (9, 9, 9), (10, 10, 10)),
+    ]
+
+    diff = diff_versions(old, new)
+
+    assert [o.guid for o in diff.added] == ["NEW"]
+    assert [o.guid for o in diff.removed] == ["GONE"]
+    assert [(c.match.new.guid, c.changes) for c in diff.changed] == [("MOVE", ["Moved 1 m"])]
+    assert diff.unchanged == 1

@@ -92,3 +92,73 @@ def match_objects(
             new_left.remove(twin)
 
     return MatchResult(matches=matches, only_old=only_old, only_new=new_left)
+
+
+@dataclass(frozen=True)
+class Change:
+    match: Match
+    #: What changed, in plain words, e.g. ["Moved 2.5 m", "Renamed from Wall A"].
+    changes: list[str]
+
+
+@dataclass(frozen=True)
+class VersionDiff:
+    added: list[ModelObject]
+    removed: list[ModelObject]
+    changed: list[Change]
+    unchanged: int
+
+
+def describe_changes(match: Match, tolerance_m: float = DEFAULT_TOLERANCE_M) -> list[str]:
+    """Lists what is different between the old and new version of one object."""
+    old, new = match.old, match.new
+    changes = []
+    if old.ifc_class != new.ifc_class:
+        changes.append(f"Type changed from {old.ifc_class} to {new.ifc_class}")
+    if old.name != new.name:
+        changes.append(f"Renamed from {old.name or 'no name'}")
+
+    moved = _distance(_center(old.box), _center(new.box))
+    if moved > tolerance_m:
+        changes.append(f"Moved {_metres(moved)}")
+    old_size, new_size = _size(old.box), _size(new.box)
+    if any(abs(a - b) > tolerance_m for a, b in zip(old_size, new_size, strict=True)):
+        changes.append(f"Size changed from {_dimensions(old_size)} to {_dimensions(new_size)}")
+    return changes
+
+
+def diff_versions(
+    old: list[ModelObject], new: list[ModelObject], tolerance_m: float = DEFAULT_TOLERANCE_M
+) -> VersionDiff:
+    """Objects added, removed and changed between two versions of a model."""
+    result = match_objects(old, new, tolerance_m)
+    changed, unchanged = [], 0
+    for match in result.matches:
+        changes = describe_changes(match, tolerance_m)
+        if changes:
+            changed.append(Change(match=match, changes=changes))
+        else:
+            unchanged += 1
+    return VersionDiff(
+        added=result.only_new, removed=result.only_old, changed=changed, unchanged=unchanged
+    )
+
+
+def _center(box: Box) -> tuple[float, float, float]:
+    return tuple((low + high) / 2 for low, high in zip(box.min, box.max, strict=True))
+
+
+def _size(box: Box) -> tuple[float, float, float]:
+    return tuple(high - low for low, high in zip(box.min, box.max, strict=True))
+
+
+def _distance(a, b) -> float:
+    return sum((x - y) ** 2 for x, y in zip(a, b, strict=True)) ** 0.5
+
+
+def _metres(value: float) -> str:
+    return f"{value:.2f}".rstrip("0").rstrip(".") + " m"
+
+
+def _dimensions(size) -> str:
+    return " × ".join(f"{value:.2f}".rstrip("0").rstrip(".") for value in size) + " m"

@@ -7,7 +7,8 @@ from fastapi import APIRouter, HTTPException, UploadFile, status
 from pydantic import BaseModel
 
 from buildview_api import uploads
-from buildview_api.ifc_reader import IfcReadError, summarize_file
+from buildview_api.compare import ModelObject, diff_versions, model_objects
+from buildview_api.ifc_reader import IfcReadError, open_ifc, summarize_file
 
 router = APIRouter(prefix="/models", tags=["models"])
 
@@ -56,3 +57,66 @@ async def model_summary(file: UploadFile) -> ModelSummaryOut:
         element_counts=summary.element_counts,
         element_total=summary.element_total,
     )
+
+
+class ObjectOut(BaseModel):
+    guid: str
+    ifc_class: str
+    name: str | None
+
+
+class ChangedOut(BaseModel):
+    old_guid: str
+    new_guid: str
+    #: "guid" or "shape": how the old and new object were paired.
+    matched_by: str
+    ifc_class: str
+    name: str | None
+    changes: list[str]
+
+
+class VersionDiffOut(BaseModel):
+    added: list[ObjectOut]
+    removed: list[ObjectOut]
+    changed: list[ChangedOut]
+    unchanged: int
+
+
+@router.post("/compare", response_model=VersionDiffOut)
+async def compare_versions(old: UploadFile, new: UploadFile) -> VersionDiffOut:
+    """Compares two versions of one model: which objects were added, removed or
+    changed (moved, resized, renamed or given another type)."""
+    versions = []
+    with tempfile.TemporaryDirectory(prefix="buildview-") as folder:
+        for label, file in (("old", old), ("new", new)):
+            file_name = uploads.ifc_file_name(file)
+            path = Path(folder) / f"{label}.ifc"
+            await uploads.save_with_limit(file, path)
+            try:
+                versions.append(model_objects(open_ifc(path)))
+            except IfcReadError as error:
+                raise HTTPException(
+                    status.HTTP_422_UNPROCESSABLE_CONTENT, f"{file_name} is not a valid IFC file."
+                ) from error
+
+    diff = diff_versions(*versions)
+    return VersionDiffOut(
+        added=[_object_out(item) for item in diff.added],
+        removed=[_object_out(item) for item in diff.removed],
+        changed=[
+            ChangedOut(
+                old_guid=change.match.old.guid,
+                new_guid=change.match.new.guid,
+                matched_by=change.match.by,
+                ifc_class=change.match.new.ifc_class,
+                name=change.match.new.name,
+                changes=change.changes,
+            )
+            for change in diff.changed
+        ],
+        unchanged=diff.unchanged,
+    )
+
+
+def _object_out(item: ModelObject) -> ObjectOut:
+    return ObjectOut(guid=item.guid, ifc_class=item.ifc_class, name=item.name)

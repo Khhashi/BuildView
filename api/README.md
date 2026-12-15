@@ -25,6 +25,7 @@ Settings come from environment variables (see [`.env.example`](../.env.example))
 | `GET /` | Name and version of the service. |
 | `GET /health` | Says that the service is running. |
 | `POST /clashes/boxes` | Upload 2–5 `.ifc` files, one per building system (form field `files`, named after the system, e.g. `HVAC.ifc`), and optionally `tolerance_mm` (0–500, default 10). Returns pairs of objects from different systems whose bounding boxes overlap by more than the tolerance, largest overlap first. |
+| `POST /models/compare` | Upload two versions of one model (form fields `old` and `new`). Returns the objects that were added, removed or changed. Changes are described in words, e.g. "Moved 0.5 m", "Size changed from 4 × 0.2 × 3 m to 5 × 0.2 × 3 m" or "Renamed from Wall A". |
 | `POST /models/summary` | Upload an `.ifc` file (form field `file`, at most 200 MB). Returns the schema, project name, length unit, floors with heights in metres, and object counts per IFC class. The file is deleted after it is read. |
 
 Try it with a sample model:
