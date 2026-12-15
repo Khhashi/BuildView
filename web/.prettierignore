@@ -8,3 +8,5 @@ next-env.d.ts
 AGENTS.md
 public/vendor/
 public/samples/
+playwright-report/
+test-results/

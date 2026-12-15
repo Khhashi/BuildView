@@ -14,7 +14,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "predev": "node scripts/copy-viewer-assets.mjs",
-    "prebuild": "node scripts/copy-viewer-assets.mjs"
+    "prebuild": "node scripts/copy-viewer-assets.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@thatopen/components": "3.6",
@@ -27,6 +28,7 @@
     "web-ifc": "^0.0.81"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
