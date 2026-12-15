@@ -1,11 +1,12 @@
 """FastAPI app. Start it with `uvicorn buildview_api.main:app --reload`."""
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from buildview_api import __version__
 from buildview_api.clashes_router import router as clashes_router
+from buildview_api.health import CheckResult, run_checks
 from buildview_api.models_router import router as models_router
 from buildview_api.settings import load_settings
 
@@ -33,7 +34,9 @@ class ServiceInfo(BaseModel):
 
 
 class Health(BaseModel):
+    #: "ok", or "degraded" when a configured service cannot be reached.
     status: str
+    checks: dict[str, CheckResult]
 
 
 @app.get("/", response_model=ServiceInfo)
@@ -43,6 +46,14 @@ def service_info() -> ServiceInfo:
 
 
 @app.get("/health", response_model=Health)
-def health() -> Health:
-    """Says that the service is running. Database and storage checks come with #76."""
-    return Health(status="ok")
+def health(response: Response) -> Health:
+    """Says whether the API runs and can reach the database and file storage.
+
+    Answers 503 if a configured service cannot be reached, so Render does not
+    send traffic to a broken deploy. Services that are not set up yet are fine.
+    """
+    checks = run_checks(settings)
+    if "unreachable" in checks.values():
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+        return Health(status="degraded", checks=checks)
+    return Health(status="ok", checks=checks)
