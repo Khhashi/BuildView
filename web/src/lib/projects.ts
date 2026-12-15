@@ -8,6 +8,8 @@ export type Project = {
   models: ModelSource[];
   /** Clash results from the API's POST /clashes/boxes, prepared ahead of time. */
   clashesUrl?: string;
+  /** Comparison with the previous version, from the API's POST /models/compare. */
+  changesUrl?: string;
 };
 
 /**
@@ -26,6 +28,18 @@ const projects: Project[] = [
       { name: "HVAC", url: "/samples/building-hvac.ifc" },
     ],
     clashesUrl: "/samples/clashes.json",
+  },
+  {
+    id: "sample-building-v2",
+    name: "Sample building, version 2",
+    description:
+      "The same house after a design change: the kitchen moved, the plumbing wall removed and a garden wall added. Shows what changed since version 1.",
+    models: [
+      { name: "Architecture", url: "/samples/building-architecture-v2.ifc" },
+      { name: "Structure", url: "/samples/building-structural.ifc" },
+      { name: "HVAC", url: "/samples/building-hvac.ifc" },
+    ],
+    changesUrl: "/samples/changes.json",
   },
   {
     id: "duplex-demo",

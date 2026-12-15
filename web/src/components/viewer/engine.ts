@@ -27,6 +27,12 @@ const OTHER_STYLE: FRAGS.MaterialDefinition = {
   color: new THREE.Color("#2563eb"),
 };
 
+/** Colours for objects in a model comparison. */
+const CHANGE_STYLES: Record<"added" | "changed", FRAGS.MaterialDefinition> = {
+  added: { ...SELECTED_STYLE, color: new THREE.Color("#16a34a") },
+  changed: { ...SELECTED_STYLE, color: new THREE.Color("#d97706") },
+};
+
 /** An object named by its model and IFC GlobalId, as in clash results. */
 export type ObjectRef = { system: string; guid: string };
 
@@ -61,6 +67,8 @@ export type Viewer = {
   setSystemVisible: (system: string, visible: boolean) => Promise<void>;
   /** Highlights the two objects of a clash and zooms to them. False if not found. */
   showClash: (a: ObjectRef, b: ObjectRef) => Promise<boolean>;
+  /** Highlights an added or changed object and zooms to it. False if not found. */
+  showChange: (ref: ObjectRef, kind: "added" | "changed") => Promise<boolean>;
   /** Attributes, type, property sets and quantities of one object. */
   getItemData: (selection: Selection) => Promise<FRAGS.ItemData | null>;
   dispose: () => void;
@@ -202,24 +210,39 @@ export async function createViewer(
     return ids && ids.size > 0 ? { [system]: ids } : null;
   }
 
-  async function showClash(a: ObjectRef, b: ObjectRef) {
-    const [mapA, mapB] = await Promise.all([findObject(a), findObject(b)]);
+  /** Highlights each group of objects in its own style and zooms to all of them. */
+  async function focus(
+    parts: {
+      map: Record<string, Set<number>>;
+      style: FRAGS.MaterialDefinition;
+    }[],
+  ) {
     await fragments.resetHighlight();
-    if (!mapA || !mapB) {
-      await fragments.core.update(true);
-      return false;
-    }
-    await fragments.highlight(CLASH_FIRST_STYLE, mapA);
-    await fragments.highlight(OTHER_STYLE, mapB);
-
     const box = new THREE.Box3();
-    for (const map of [mapA, mapB]) {
+    for (const { map, style } of parts) {
+      await fragments.highlight(style, map);
       for (const part of await fragments.getBBoxes(map)) box.union(part);
     }
     const sphere = box.getBoundingSphere(new THREE.Sphere());
     sphere.radius *= 1.5;
     await world.camera.controls.fitToSphere(sphere, true);
     await fragments.core.update(true);
+  }
+
+  async function showClash(a: ObjectRef, b: ObjectRef) {
+    const [mapA, mapB] = await Promise.all([findObject(a), findObject(b)]);
+    if (!mapA || !mapB) return false;
+    await focus([
+      { map: mapA, style: CLASH_FIRST_STYLE },
+      { map: mapB, style: OTHER_STYLE },
+    ]);
+    return true;
+  }
+
+  async function showChange(ref: ObjectRef, kind: "added" | "changed") {
+    const map = await findObject(ref);
+    if (!map) return false;
+    await focus([{ map, style: CHANGE_STYLES[kind] }]);
     return true;
   }
 
@@ -289,6 +312,7 @@ export async function createViewer(
     listSystems,
     setSystemVisible,
     showClash,
+    showChange,
     getItemData,
     dispose: () => {
       canvas.removeEventListener("pointerdown", onPointerDown);

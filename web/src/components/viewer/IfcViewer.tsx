@@ -8,6 +8,8 @@ import { ObjectDetailsPanel } from "./ObjectDetailsPanel";
 import type { Selection } from "./selection";
 import { parseClashReport, type Clash, type ClashReport } from "./clash-report";
 import { ClashPanel } from "./ClashPanel";
+import { parseChangeReport, type ChangeReport } from "./change-report";
+import { ChangesPanel } from "./ChangesPanel";
 import { ViewerFilters } from "./ViewerFilters";
 import { ViewerToolbar } from "./ViewerToolbar";
 
@@ -15,9 +17,11 @@ import { ViewerToolbar } from "./ViewerToolbar";
 export default function IfcViewer({
   models,
   clashesUrl,
+  changesUrl,
 }: {
   models: ModelSource[];
   clashesUrl?: string;
+  changesUrl?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<Status>({
@@ -28,6 +32,21 @@ export default function IfcViewer({
   const [viewer, setViewer] = useState<Viewer | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [clashes, setClashes] = useState<ClashReport | null>(null);
+  const [changes, setChanges] = useState<ChangeReport | null>(null);
+
+  useEffect(() => {
+    if (!viewer || !changesUrl) return;
+    let current = true;
+    fetch(changesUrl)
+      .then((response) =>
+        response.ok ? response.json() : Promise.reject(response.status),
+      )
+      .then((data) => current && setChanges(parseChangeReport(data)))
+      .catch((error: unknown) => console.warn("No model comparison:", error));
+    return () => {
+      current = false;
+    };
+  }, [viewer, changesUrl]);
 
   // Clash results are a small JSON file. A missing file just means no list.
   useEffect(() => {
@@ -110,6 +129,12 @@ export default function IfcViewer({
     return viewer ? viewer.showClash(clash.a, clash.b) : false;
   }
 
+  async function showChange(guid: string, kind: "added" | "changed") {
+    setSelection(null);
+    if (!viewer || !changes) return false;
+    return viewer.showChange({ system: changes.system, guid }, kind);
+  }
+
   function retry() {
     setStatus({ state: "loading", progress: null });
     setAttempt((n) => n + 1);
@@ -129,6 +154,7 @@ export default function IfcViewer({
         <div className="absolute top-2 left-2 z-10 flex w-72 max-w-[calc(100%-1rem)] flex-col gap-2 max-sm:top-14">
           <ViewerFilters viewer={viewer} />
           {clashes && <ClashPanel report={clashes} onShow={showClash} />}
+          {changes && <ChangesPanel report={changes} onShow={showChange} />}
         </div>
       )}
       {viewer && selection && (

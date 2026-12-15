@@ -6,6 +6,7 @@ import {
   type Clash,
   type ClashReport,
 } from "./clash-report";
+import { isWide } from "./screen";
 
 type Props = {
   report: ClashReport;
@@ -15,12 +16,8 @@ type Props = {
 
 /** List of clashes. Choosing one highlights its two objects and zooms to them. */
 export function ClashPanel({ report, onShow }: Props) {
-  // Start folded on phones, where the list would cover the model.
-  const [open, setOpen] = useState(
-    () =>
-      typeof window.matchMedia !== "function" ||
-      window.matchMedia("(min-width: 640px)").matches,
-  );
+  // Folded on phones at first, and again after choosing, so the model stays visible.
+  const [open, setOpen] = useState(isWide);
   const [active, setActive] = useState<number | null>(null);
   const [missing, setMissing] = useState(false);
 
@@ -86,12 +83,5 @@ export function ClashPanel({ report, onShow }: Props) {
         </>
       )}
     </section>
-  );
-}
-
-function isWide(): boolean {
-  return (
-    typeof window.matchMedia !== "function" ||
-    window.matchMedia("(min-width: 640px)").matches
   );
 }

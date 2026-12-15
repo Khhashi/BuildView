@@ -28,7 +28,7 @@ BuildView is a tool for construction teams. It helps people view 3D building mod
 | Camera views, object selection and object details (properties and quantities) | Works |
 | Floor and building system filters | Works |
 | Clash check between building systems with an adjustable tolerance (bounding boxes) | Works, in the API and as a list in the viewer |
-| Compare two model versions: added, removed and changed objects | Works in the API. Not shown in the viewer yet |
+| Compare two model versions: added, removed and changed objects | Works, in the API and as a list in the viewer |
 | Exact geometry clash check | Planned (#45) |
 | Team workspace: projects, uploads, findings, comments | Planned (phase 4) |
 | AI explanations and report drafts | Planned (phase 5) |
