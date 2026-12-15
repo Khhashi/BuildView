@@ -43,7 +43,7 @@ export function ViewerFilters({ viewer }: Props) {
   }
 
   return (
-    <div className="absolute top-2 left-2 z-10 flex max-w-[calc(100%-1rem)] flex-col gap-2 rounded-md bg-white/95 px-2 py-1.5 text-sm shadow-sm max-sm:top-14 dark:bg-slate-900/95">
+    <div className="flex flex-col gap-2 rounded-md bg-white/95 px-2 py-1.5 text-sm shadow-sm dark:bg-slate-900/95">
       {floors.length > 0 && (
         <div className="flex items-center gap-2">
           <label htmlFor={floorId} className="font-medium">

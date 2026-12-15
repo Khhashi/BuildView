@@ -18,4 +18,14 @@
 
 The files are not changed, only renamed.
 
+`web/public/samples/clashes.json` holds the clash results for these three models. It was made with the API's `POST /clashes/boxes` (tolerance 10 mm):
+
+```bash
+cd web/public/samples
+curl -F "files=@building-architecture.ifc;filename=Architecture.ifc" \
+     -F "files=@building-structural.ifc;filename=Structure.ifc" \
+     -F "files=@building-hvac.ifc;filename=HVAC.ifc" \
+     -F tolerance_mm=10 http://localhost:8000/clashes/boxes > clashes.json
+```
+
 Before adding a sample model, record where it came from, its license, any credit needed and how it may be used. Do not publish a private building model without permission.

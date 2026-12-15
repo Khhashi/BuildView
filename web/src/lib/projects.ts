@@ -6,6 +6,8 @@ export type Project = {
   description: string;
   /** IFC models shown together in the 3D viewer. */
   models: ModelSource[];
+  /** Clash results from the API's POST /clashes/boxes, prepared ahead of time. */
+  clashesUrl?: string;
 };
 
 /**
@@ -23,6 +25,7 @@ const projects: Project[] = [
       { name: "Structure", url: "/samples/building-structural.ifc" },
       { name: "HVAC", url: "/samples/building-hvac.ifc" },
     ],
+    clashesUrl: "/samples/clashes.json",
   },
   {
     id: "duplex-demo",

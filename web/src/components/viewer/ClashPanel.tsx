@@ -1,0 +1,97 @@
+import { useState } from "react";
+import {
+  clashSystems,
+  clashTitle,
+  formatOverlap,
+  type Clash,
+  type ClashReport,
+} from "./clash-report";
+
+type Props = {
+  report: ClashReport;
+  /** Shows a clash in 3D. Resolves to false if its objects are not in the models. */
+  onShow: (clash: Clash) => Promise<boolean>;
+};
+
+/** List of clashes. Choosing one highlights its two objects and zooms to them. */
+export function ClashPanel({ report, onShow }: Props) {
+  // Start folded on phones, where the list would cover the model.
+  const [open, setOpen] = useState(
+    () =>
+      typeof window.matchMedia !== "function" ||
+      window.matchMedia("(min-width: 640px)").matches,
+  );
+  const [active, setActive] = useState<number | null>(null);
+  const [missing, setMissing] = useState(false);
+
+  async function show(index: number) {
+    setActive(index);
+    if (!isWide()) setOpen(false);
+    setMissing(!(await onShow(report.clashes[index]!)));
+  }
+
+  return (
+    <section
+      aria-label="Clashes"
+      className="flex max-h-72 flex-col overflow-hidden rounded-md bg-white/95 text-sm shadow-sm sm:max-h-96 dark:bg-slate-900/95"
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="flex items-center justify-between gap-2 px-3 py-2 font-medium"
+      >
+        Clashes ({report.clashes.length})
+        <span aria-hidden>{open ? "▴" : "▾"}</span>
+      </button>
+
+      {open && (
+        <>
+          <ol className="overflow-y-auto border-t border-brand-100 dark:border-brand-900">
+            {report.clashes.map((clash, index) => (
+              <li key={`${clash.a.guid}-${clash.b.guid}`}>
+                <button
+                  type="button"
+                  aria-current={active === index ? "true" : undefined}
+                  onClick={() => void show(index)}
+                  className="flex w-full items-baseline justify-between gap-2 px-3 py-1.5 text-left hover:bg-brand-50 aria-[current]:bg-brand-100 dark:hover:bg-brand-900/40 dark:aria-[current]:bg-brand-900/70"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate">{clashTitle(clash)}</span>
+                    <span className="block truncate text-xs opacity-70">
+                      {clashSystems(clash)}
+                    </span>
+                  </span>
+                  <span className="shrink-0 tabular-nums">
+                    {formatOverlap(clash.overlap_mm)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          {missing && (
+            <p
+              role="alert"
+              className="border-t border-brand-100 px-3 py-2 dark:border-brand-900"
+            >
+              These objects were not found in the loaded models.
+            </p>
+          )}
+          <p className="border-t border-brand-100 px-3 py-1.5 text-xs opacity-70 dark:border-brand-900">
+            Overlapping bounding boxes, more than {report.tolerance_mm} mm.{" "}
+            <span className="text-fuchsia-700 dark:text-fuchsia-400">■</span>{" "}
+            first object,{" "}
+            <span className="text-blue-600 dark:text-blue-400">■</span> second.
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+
+function isWide(): boolean {
+  return (
+    typeof window.matchMedia !== "function" ||
+    window.matchMedia("(min-width: 640px)").matches
+  );
+}

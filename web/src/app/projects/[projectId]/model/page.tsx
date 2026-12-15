@@ -44,7 +44,7 @@ export default async function ModelPage(
           {project.models.map((model) => model.name).join(", ")}
         </p>
       </div>
-      <ModelViewer models={project.models} />
+      <ModelViewer models={project.models} clashesUrl={project.clashesUrl} />
     </div>
   );
 }
