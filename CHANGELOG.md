@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Floor filter in the 3D viewer that shows one floor (IfcBuildingStorey) at a time.
 - Click an object in the 3D viewer to select and highlight it, and see its attributes, type, property sets and quantities in a side panel. Escape or Close removes the selection.
 - Camera toolbar in the 3D viewer: fit the model, jump to 3D, top, front or side view, and switch to an orthographic camera.
 - Open files page: view IFC files from your own computer by choosing or dropping them. The files are not uploaded.
