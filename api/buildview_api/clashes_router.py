@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from buildview_api import uploads
 from buildview_api.clashes import DEFAULT_TOLERANCE_M, clashes_between_systems, element_boxes
+from buildview_api.exact import solids_clash, triangles
 from buildview_api.ifc_reader import IfcReadError, open_ifc
 
 router = APIRouter(prefix="/clashes", tags=["clashes"])
@@ -37,6 +38,8 @@ class SystemOut(BaseModel):
 
 class BoxClashReport(BaseModel):
     tolerance_mm: float
+    #: "boxes" for the quick check, "exact" when the shapes were also checked.
+    method: str
     systems: list[SystemOut]
     clashes: list[ClashOut]
 
@@ -45,6 +48,7 @@ class BoxClashReport(BaseModel):
 async def box_clashes(
     files: list[UploadFile],
     tolerance_mm: Annotated[float, Form(ge=0, le=MAX_TOLERANCE_MM)] = DEFAULT_TOLERANCE_M * 1000,
+    exact: Annotated[bool, Form()] = False,
 ) -> BoxClashReport:
     """Finds objects from different files whose bounding boxes overlap by more than
     `tolerance_mm` (0–500 mm, default 10 mm). Upload one IFC file per building
@@ -55,7 +59,7 @@ async def box_clashes(
             f"Upload between 2 and {MAX_FILES} IFC files, one per building system.",
         )
 
-    boxes = {}
+    boxes, models = {}, {}
     with tempfile.TemporaryDirectory(prefix="buildview-") as folder:
         for index, file in enumerate(files):
             file_name = uploads.ifc_file_name(file)
@@ -67,15 +71,26 @@ async def box_clashes(
             path = Path(folder) / f"{index}.ifc"
             await uploads.save_with_limit(file, path)
             try:
-                boxes[system] = element_boxes(open_ifc(path), system)
+                models[system] = open_ifc(path)
+                boxes[system] = element_boxes(models[system], system)
             except IfcReadError as error:
                 raise HTTPException(
                     status.HTTP_422_UNPROCESSABLE_CONTENT, f"{file_name} is not a valid IFC file."
                 ) from error
 
     found = clashes_between_systems(boxes, tolerance_m=tolerance_mm / 1000)
+    if exact:
+        found = [
+            clash
+            for clash in found
+            if solids_clash(
+                triangles(models[clash.a.system], clash.a.guid),
+                triangles(models[clash.b.system], clash.b.guid),
+            )
+        ]
     return BoxClashReport(
         tolerance_mm=tolerance_mm,
+        method="exact" if exact else "boxes",
         systems=[SystemOut(name=name, objects=len(items)) for name, items in boxes.items()],
         clashes=[
             ClashOut(
