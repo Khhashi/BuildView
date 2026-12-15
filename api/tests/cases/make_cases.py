@@ -34,7 +34,8 @@ CASES = {
 }
 
 
-def _model(unit: str):
+def new_model(unit: str = "m"):
+    """An empty IFC4 project with one storey. Returns (model, body context, storey)."""
     model = ifcopenshell.api.project.create_file(version="IFC4")
     project = ifcopenshell.api.root.create_entity(model, ifc_class="IfcProject", name="Clash case")
     prefix = "MILLI" if unit == "mm" else None
@@ -55,11 +56,11 @@ def _model(unit: str):
     return model, body, storey
 
 
-def _box(model, body, storey, ifc_class, guid, low, size):
+def add_box(model, body, storey, ifc_class, guid, low, size, name=None):
     """A box with its lower corner at `low`, sized `size`, both in metres.
     IfcOpenShell converts metres to the file's unit, so a millimetre file gets the
     same box written in millimetres."""
-    element = ifcopenshell.api.root.create_entity(model, ifc_class=ifc_class)
+    element = ifcopenshell.api.root.create_entity(model, ifc_class=ifc_class, name=name)
     element.GlobalId = guid
     matrix = np.eye(4)
     matrix[:3, 3] = low
@@ -74,15 +75,15 @@ def _box(model, body, storey, ifc_class, guid, low, size):
 
 
 def main() -> None:
-    model, body, storey = _model("m")
-    _box(model, body, storey, "IfcWall", WALL["guid"], WALL["min"], WALL["size"])
+    model, body, storey = new_model("m")
+    add_box(model, body, storey, "IfcWall", WALL["guid"], WALL["min"], WALL["size"])
     model.write(str(HERE / "structure.ifc"))
 
     expected = {}
     for number, (name, case) in enumerate(CASES.items()):
-        model, body, storey = _model(case.get("unit", "m"))
+        model, body, storey = new_model(case.get("unit", "m"))
         guid = f"0DUCT{number:02d}".ljust(22, "0")
-        _box(model, body, storey, "IfcDuctSegment", guid, case["min"], case["size"])
+        add_box(model, body, storey, "IfcDuctSegment", guid, case["min"], case["size"])
         model.write(str(HERE / f"hvac-{name}.ifc"))
         expected[name] = (
             []
