@@ -1,7 +1,17 @@
 import * as OBC from "@thatopen/components";
+import * as FRAGS from "@thatopen/fragments";
 import * as THREE from "three";
 import { ModelLoadError, type LoadStage } from "./progress";
+import { isClick, toModelIdMap, type Selection } from "./selection";
 import { views, type Projection, type ViewName } from "./views";
+
+/** Colour for the selected object. */
+const SELECTED_STYLE: FRAGS.MaterialDefinition = {
+  color: new THREE.Color("#c026d3"),
+  renderedFaces: FRAGS.RenderedFaces.TWO,
+  opacity: 1,
+  transparent: false,
+};
 
 /** Files copied into public/vendor/ by scripts/copy-viewer-assets.mjs. */
 const WORKER_URL = "/vendor/thatopen/worker.mjs";
@@ -22,6 +32,8 @@ export type Viewer = {
   /** Looks at the models from a fixed direction, e.g. from above. */
   setView: (view: ViewName) => Promise<void>;
   setProjection: (projection: Projection) => Promise<void>;
+  /** Highlights one object, or clears the highlight with `null`. */
+  select: (selection: Selection | null) => Promise<void>;
   dispose: () => void;
 };
 
@@ -32,7 +44,10 @@ type World = OBC.SimpleWorld<
 >;
 
 /** Creates a 3D scene inside `container`. Runs only in the browser. */
-export async function createViewer(container: HTMLElement): Promise<Viewer> {
+export async function createViewer(
+  container: HTMLElement,
+  options: { onSelect?: (selection: Selection | null) => void } = {},
+): Promise<Viewer> {
   const components = new OBC.Components();
   const world: World = components.get(OBC.Worlds).create();
 
@@ -110,12 +125,52 @@ export async function createViewer(container: HTMLElement): Promise<Viewer> {
     await world.camera.projection.set(projection);
   }
 
+  async function select(selection: Selection | null) {
+    await fragments.resetHighlight();
+    if (selection)
+      await fragments.highlight(SELECTED_STYLE, toModelIdMap(selection));
+    await fragments.core.update(true);
+  }
+
+  // Select the object under the pointer on click, but not after a drag,
+  // because dragging moves the camera.
+  const canvas = world.renderer.three.domElement;
+  let down = { x: 0, y: 0 };
+  const onPointerDown = (event: PointerEvent) => {
+    down = { x: event.clientX, y: event.clientY };
+  };
+  const onPointerUp = async (event: PointerEvent) => {
+    if (
+      event.button !== 0 ||
+      !isClick(down, { x: event.clientX, y: event.clientY })
+    ) {
+      return;
+    }
+    const hit = await fragments.raycast({
+      camera: world.camera.three,
+      mouse: new THREE.Vector2(event.clientX, event.clientY),
+      dom: canvas,
+    });
+    const selection = hit
+      ? { modelId: hit.fragments.modelId, localId: hit.localId }
+      : null;
+    await select(selection);
+    options.onSelect?.(selection);
+  };
+  canvas.addEventListener("pointerdown", onPointerDown);
+  canvas.addEventListener("pointerup", onPointerUp);
+
   return {
     loadIfc,
     fitAll,
     setView,
     setProjection,
-    dispose: () => components.dispose(),
+    select,
+    dispose: () => {
+      canvas.removeEventListener("pointerdown", onPointerDown);
+      canvas.removeEventListener("pointerup", onPointerUp);
+      components.dispose();
+    },
   };
 }
 
