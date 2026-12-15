@@ -1,8 +1,10 @@
+import uuid
+
 import pytest
 from sqlalchemy.orm import Session
 
 from buildview_api.access import NotAllowedError, Role
-from buildview_api.findings import create_finding, list_findings
+from buildview_api.findings import add_comment, create_finding, list_findings, update_finding
 from tests.conftest import needs_database
 from tests.test_access import add_project
 
@@ -47,3 +49,46 @@ def test_a_finding_needs_a_title(migrated):
         for title in ["", "   ", "x" * 201]:
             with pytest.raises(ValueError, match="needs a title"):
                 create_finding(session, house.id, "editor@example.com", title)
+
+
+@needs_database
+def test_editors_change_priority_and_status_and_comment(migrated):
+    with Session(migrated) as session:
+        house = add_project(session, "house", MEMBERS)
+        finding = create_finding(session, house.id, "editor@example.com", "Duct through beam")
+        session.commit()
+        assert (finding.priority, finding.status) == ("medium", "open")
+
+        update_finding(session, finding.id, "editor@example.com", priority="high")
+        update_finding(session, finding.id, "editor@example.com", status="in_progress")
+        add_comment(session, finding.id, "Editor@example.com", " Moving the duct 20 cm up. ")
+        add_comment(session, finding.id, "editor@example.com", "Done.")
+        session.commit()
+        session.expire_all()
+
+        saved = session.get(type(finding), finding.id)
+        assert (saved.priority, saved.status) == ("high", "in_progress")
+        assert [(c.author, c.body) for c in saved.comments] == [
+            ("editor@example.com", "Moving the duct 20 cm up."),
+            ("editor@example.com", "Done."),
+        ]
+
+
+@needs_database
+def test_only_known_values_and_editors_may_change_a_finding(migrated):
+    with Session(migrated) as session:
+        house = add_project(session, "house", MEMBERS)
+        finding = create_finding(session, house.id, "editor@example.com", "Clash")
+
+        with pytest.raises(ValueError, match="Priority must be one of"):
+            update_finding(session, finding.id, "editor@example.com", priority="urgent")
+        with pytest.raises(ValueError, match="Status must be one of"):
+            update_finding(session, finding.id, "editor@example.com", status="done")
+        with pytest.raises(ValueError, match="cannot be empty"):
+            add_comment(session, finding.id, "editor@example.com", "  ")
+        with pytest.raises(NotAllowedError):
+            update_finding(session, finding.id, "viewer@example.com", status="closed")
+        with pytest.raises(NotAllowedError):
+            add_comment(session, finding.id, "stranger@example.com", "Hi")
+        with pytest.raises(NotAllowedError):
+            update_finding(session, uuid.uuid4(), "editor@example.com", status="closed")
