@@ -49,3 +49,27 @@ class Member(Base):
     added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     project: Mapped[Project] = relationship(back_populates="members")
+
+
+class Finding(Base):
+    """Something in a project that the team needs to look at, e.g. a clash.
+    Priority, status and comments come with #61, linked model objects with #62."""
+
+    __tablename__ = "findings"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    project_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), index=True
+    )
+    #: Counts up per project, so people can say "finding 12" (unique per project).
+    number: Mapped[int]
+    title: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str] = mapped_column(Text, default="", server_default="")
+    #: Email of the member who made it.
+    created_by: Mapped[str] = mapped_column(String(320))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("project_id", "number", name="findings_number_per_project"),
+        CheckConstraint("length(trim(title)) > 0", name="findings_title_not_empty"),
+    )

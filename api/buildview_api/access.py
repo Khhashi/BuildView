@@ -10,6 +10,10 @@ from sqlalchemy.orm import Session
 from buildview_api.models import Member
 
 
+class NotAllowedError(Exception):
+    """The person may not do this. Shown as 404, so it does not reveal what exists."""
+
+
 class Role(StrEnum):
     VIEWER = "viewer"
     EDITOR = "editor"

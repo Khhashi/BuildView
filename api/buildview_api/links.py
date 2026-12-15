@@ -6,7 +6,7 @@ import uuid
 
 from sqlalchemy.orm import Session
 
-from buildview_api.access import Action, can
+from buildview_api.access import Action, NotAllowedError, can
 from buildview_api.storage import ModelStorage
 
 #: How long a link works, in seconds.
@@ -23,11 +23,9 @@ UPLOAD_TYPES = {
 DEMO_PREFIX = "demo/duplex"
 DEMO_FILES = {"model.glb", "clashes.json"}
 
+__all__ = ["NotAllowedError", "demo_link", "download_link", "project_key", "upload_link"]
+
 _SAFE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]{0,199}$")
-
-
-class NotAllowedError(Exception):
-    """The person may not do this. Shown as 404, so it does not reveal what exists."""
 
 
 def project_key(project_id: uuid.UUID, file_name: str) -> str:

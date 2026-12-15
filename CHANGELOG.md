@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Findings table in the API, with numbers that count up per project and access checks for creating and listing them.
 - Signed links to model files that expire after 5 minutes: only for project members with the right role, kept inside each project's folder, and a public link endpoint for the demo files.
 - Model file storage in the API behind a small interface, with Cloudflare R2 and an in-memory version for tests.
 - Project members with roles (viewer, editor, owner) and access rules in the API, kept apart per project.
