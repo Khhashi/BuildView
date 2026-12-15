@@ -9,9 +9,12 @@ RUN python -m venv /venv
 ENV PATH="/venv/bin:$PATH"
 # Install dependencies first, so this layer is reused when only code changes.
 COPY pyproject.toml README.md ./
+# The empty package is only there so pip can install the dependencies. Remove it
+# and its build folder, or setuptools may reuse the empty files below.
 RUN mkdir buildview_api && touch buildview_api/__init__.py \
     && pip install . \
-    && pip uninstall -y buildview-api
+    && pip uninstall -y buildview-api \
+    && rm -rf build buildview_api *.egg-info
 COPY buildview_api ./buildview_api
 RUN pip install --no-deps .
 
