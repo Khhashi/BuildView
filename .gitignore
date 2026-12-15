@@ -30,6 +30,7 @@ __pycache__/
 *.ifczip
 !samples/*.ifc
 !/web/public/samples/*.ifc
+!/api/tests/cases/*.ifc
 
 # OS and editor files
 .DS_Store
