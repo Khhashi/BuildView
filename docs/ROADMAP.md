@@ -1,6 +1,6 @@
 # BuildView Roadmap
 
-> **Status: Planning.** This document lists possible work. Nothing below has been built yet. We will set dates after the first technical checks.
+> **Status: Early development.** Ticked items are done in pull requests #82–#109 (waiting for review). The rest is planned. We will set dates after the first demo.
 
 ## Goal
 
@@ -8,29 +8,29 @@ Help construction teams view building models, find design conflicts and review c
 
 ## Phase 1 – Project setup
 
-- [ ] Set up Next.js, TypeScript and Tailwind CSS.
-- [ ] Build the main app layout, project navigation and empty screens.
-- [ ] Set up code checks, tests and GitHub Actions.
-- [ ] Choose a licensed IFC sample and record its source.
+- [x] Set up Next.js, TypeScript and Tailwind CSS.
+- [x] Build the main app layout, project navigation and empty screens.
+- [x] Set up code checks, tests and GitHub Actions.
+- [x] Choose a licensed IFC sample and record its source.
 
 **Done when:** The app runs locally and checks pass.
 
 ## Phase 2 – 3D model viewer
 
-- [ ] Add Three.js and That Open Engine.
-- [ ] Load and show an IFC model.
-- [ ] Let users rotate, zoom, select objects and view their details.
-- [ ] Add filters for floors and building systems.
+- [x] Add Three.js and That Open Engine.
+- [x] Load and show an IFC model.
+- [x] Let users rotate, zoom, select objects and view their details.
+- [x] Add filters for floors and building systems.
 
 **Done when:** A user can inspect a sample building model.
 
 ## Phase 3 – Model checks
 
-- [ ] Add FastAPI and IfcOpenShell.
-- [ ] Align model units and coordinates.
-- [ ] Find possible clashes using clear, adjustable tolerances.
-- [ ] Compare model versions and show added, removed and changed parts.
-- [ ] Check results against sample cases with known answers.
+- [x] Add FastAPI and IfcOpenShell.
+- [ ] Align model units and coordinates. *Units are read and boxes are in metres; coordinates of different models are lined up in the viewer.*
+- [ ] Find possible clashes using clear, adjustable tolerances. *Box check, tolerance and clash list done; exact geometry check (#45) still open.*
+- [ ] Compare model versions and show added, removed and changed parts. *Comparison done in the API; showing it in the viewer (#50) still open.*
+- [ ] Check results against sample cases with known answers. *Done for clashes (#51, #52).*
 
 **Done when:** Results can be repeated and linked to model objects.
 
