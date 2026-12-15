@@ -1,0 +1,98 @@
+"""Storage for model files. The app only uses the ModelStorage interface, so the
+provider can change later. Production uses a private Cloudflare R2 bucket in the EU."""
+
+from typing import Protocol
+
+import boto3
+from botocore.config import Config
+
+from buildview_api.settings import Settings, require
+
+
+class ModelStorage(Protocol):
+    def put(self, key: str, data: bytes, content_type: str) -> None:
+        """Stores a file under `key`, replacing any file already there."""
+
+    def get(self, key: str) -> bytes:
+        """Reads a file. Raises KeyError if there is none."""
+
+    def delete(self, key: str) -> None:
+        """Removes a file. Does nothing if there is none."""
+
+    def download_url(self, key: str, expires_s: int) -> str:
+        """A link that lets anyone holding it download the file until it expires."""
+
+    def upload_url(self, key: str, content_type: str, expires_s: int) -> str:
+        """A link that lets anyone holding it upload this one file until it expires."""
+
+
+class R2Storage:
+    """Cloudflare R2 through its S3-compatible API. The bucket stays private: files
+    are only reached through signed links that expire."""
+
+    def __init__(self, account_id: str, access_key_id: str, secret_access_key: str, bucket: str):
+        self.bucket = bucket
+        self.client = boto3.client(
+            "s3",
+            endpoint_url=f"https://{account_id}.r2.cloudflarestorage.com",
+            aws_access_key_id=access_key_id,
+            aws_secret_access_key=secret_access_key,
+            region_name="auto",
+            config=Config(signature_version="s3v4"),
+        )
+
+    @classmethod
+    def from_settings(cls, settings: Settings) -> "R2Storage":
+        return cls(
+            account_id=require(settings.r2_account_id, "R2_ACCOUNT_ID"),
+            access_key_id=require(settings.r2_access_key_id, "R2_ACCESS_KEY_ID"),
+            secret_access_key=require(settings.r2_secret_access_key, "R2_SECRET_ACCESS_KEY"),
+            bucket=require(settings.r2_bucket, "R2_BUCKET"),
+        )
+
+    def put(self, key: str, data: bytes, content_type: str) -> None:
+        self.client.put_object(Bucket=self.bucket, Key=key, Body=data, ContentType=content_type)
+
+    def get(self, key: str) -> bytes:
+        try:
+            return self.client.get_object(Bucket=self.bucket, Key=key)["Body"].read()
+        except self.client.exceptions.NoSuchKey as error:
+            raise KeyError(key) from error
+
+    def delete(self, key: str) -> None:
+        self.client.delete_object(Bucket=self.bucket, Key=key)
+
+    def download_url(self, key: str, expires_s: int) -> str:
+        return self.client.generate_presigned_url(
+            "get_object", Params={"Bucket": self.bucket, "Key": key}, ExpiresIn=expires_s
+        )
+
+    def upload_url(self, key: str, content_type: str, expires_s: int) -> str:
+        # The content type is part of the signature, so the upload must send the same one.
+        return self.client.generate_presigned_url(
+            "put_object",
+            Params={"Bucket": self.bucket, "Key": key, "ContentType": content_type},
+            ExpiresIn=expires_s,
+        )
+
+
+class MemoryStorage:
+    """Keeps files in memory. For tests and local work without R2."""
+
+    def __init__(self) -> None:
+        self.files: dict[str, tuple[bytes, str]] = {}
+
+    def put(self, key: str, data: bytes, content_type: str) -> None:
+        self.files[key] = (data, content_type)
+
+    def get(self, key: str) -> bytes:
+        return self.files[key][0]
+
+    def delete(self, key: str) -> None:
+        self.files.pop(key, None)
+
+    def download_url(self, key: str, expires_s: int) -> str:
+        return f"memory://{key}?expires={expires_s}"
+
+    def upload_url(self, key: str, content_type: str, expires_s: int) -> str:
+        return f"memory://{key}?upload&type={content_type}&expires={expires_s}"
