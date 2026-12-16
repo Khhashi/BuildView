@@ -9,6 +9,7 @@ import {
   type ModelVersion,
 } from "@/lib/findings-api";
 import { useApi } from "@/lib/use-api";
+import { DeleteProject } from "./DeleteProject";
 import { ModelVersions } from "./ModelVersions";
 
 /** A project made in BuildView (not a built-in sample), loaded from the API. */
@@ -121,6 +122,7 @@ export function TeamProjectPage({ slug }: { slug: string }) {
             </Link>
           </section>
           <TeamSection slug={slug} api={api} />
+          {project.role === "owner" && <DeleteProject slug={slug} api={api} />}
         </div>
       )}
     </div>

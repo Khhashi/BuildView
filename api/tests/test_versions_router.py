@@ -176,3 +176,25 @@ def test_clashes_and_changes_use_the_stored_versions(team):
     assert stranger.get("/projects/house/clashes").status_code == 404
     assert stranger.get("/projects/house/models/HVAC/changes").status_code == 404
     assert viewer.get("/projects/house/clashes?tolerance_mm=9999").status_code == 422
+
+
+@needs_database
+def test_owners_delete_a_project_with_its_files(team, ifc_bytes, storage):
+    owner, viewer, _ = team
+    upload(owner, ifc_bytes)
+    owner.post("/projects/house/findings", json={"title": "Pipe in wall"})
+    owner.put("/projects/house/members", json={"email": "editor@example.com", "role": "editor"})
+    editor = TestClient(app, headers={"X-Test-User": "editor@example.com"})
+    assert any(storage.folder.rglob("*.ifc"))
+
+    assert viewer.delete("/projects/house?confirm=house").status_code == 404
+    assert editor.delete("/projects/house?confirm=house").status_code == 404
+    assert owner.delete("/projects/house?confirm=wrong").status_code == 422
+    assert owner.delete("/projects/house").status_code == 422
+
+    assert owner.delete("/projects/house?confirm=house").status_code == 204
+    assert owner.get("/projects/house").status_code == 404
+    assert viewer.get("/projects").json() == []
+    assert not any(storage.folder.rglob("*.ifc"))
+    # The address can be used again.
+    assert owner.post("/projects", json={"name": "House", "slug": "house"}).status_code == 201
