@@ -4,6 +4,10 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ## [Unreleased]
 
+### Changed
+
+- The web app is hosted on Vercel (Frankfurt) instead of Render. The API stays on Render.
+
 ### Added
 
 - Findings can be made from a clash or a model change, with a readable title and both objects linked.
