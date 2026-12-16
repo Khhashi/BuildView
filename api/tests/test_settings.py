@@ -43,3 +43,17 @@ def test_other_sites_may_not_call_the_api():
     response = TestClient(app).get("/health", headers={"Origin": "https://evil.example"})
 
     assert "access-control-allow-origin" not in response.headers
+
+
+@pytest.mark.parametrize("method", ["GET", "POST", "PUT", "PATCH", "DELETE"])
+def test_the_web_app_may_use_every_method_the_projects_endpoints_need(method):
+    response = TestClient(app).options(
+        "/projects/house/members",
+        headers={
+            "Origin": "http://localhost:3000",
+            "Access-Control-Request-Method": method,
+            "Access-Control-Request-Headers": "authorization, content-type",
+        },
+    )
+
+    assert response.status_code == 200

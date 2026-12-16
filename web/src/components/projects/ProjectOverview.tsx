@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Project } from "@/lib/projects";
+import { TeamSection } from "./TeamSection";
 
 const sections = [
   {
@@ -25,7 +26,14 @@ const sections = [
   },
 ];
 
-export function ProjectOverview({ project }: { project: Project }) {
+export function ProjectOverview({
+  project,
+  showTeam = false,
+}: {
+  project: Project;
+  /** Shows the team, from the API. Only when sign-in is set up. */
+  showTeam?: boolean;
+}) {
   return (
     <div className="flex flex-col gap-6 p-6">
       <div>
@@ -61,6 +69,7 @@ export function ProjectOverview({ project }: { project: Project }) {
             )}
           </section>
         ))}
+        {showTeam && <TeamSection slug={project.id} />}
       </div>
     </div>
   );

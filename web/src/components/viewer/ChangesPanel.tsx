@@ -18,13 +18,20 @@ type Props = {
     kind: "added" | "changed",
     item: ComparedObject | ChangedObject,
   ) => Promise<number>;
+  /** The finding already made for an object (by GlobalId), if any. */
+  findingFor?: (guid: string) => number | undefined;
 };
 
 const rowClass =
   "flex w-full flex-col px-3 py-1.5 text-left hover:bg-brand-50 aria-[current]:bg-brand-100 dark:hover:bg-brand-900/40 dark:aria-[current]:bg-brand-900/70";
 
 /** What changed since the previous version: added, changed and removed objects. */
-export function ChangesPanel({ report, onShow, onMakeFinding }: Props) {
+export function ChangesPanel({
+  report,
+  onShow,
+  onMakeFinding,
+  findingFor,
+}: Props) {
   // Folded on phones at first, and again after choosing, so the model stays visible.
   const [open, setOpen] = useState(isWide);
   const [active, setActive] = useState<string | null>(null);
@@ -115,6 +122,7 @@ export function ChangesPanel({ report, onShow, onMakeFinding }: Props) {
             <MakeFindingButton
               key={active}
               onMake={() => onMakeFinding(activeItem.kind, activeItem.item)}
+              existing={active ? findingFor?.(active) : undefined}
             />
           )}
           {missing && (

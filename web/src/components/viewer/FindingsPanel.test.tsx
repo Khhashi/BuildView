@@ -37,6 +37,9 @@ function fakeApi(overrides: Partial<FindingsApi> = {}): FindingsApi {
       role: "editor" as const,
     })),
     createProject: vi.fn(),
+    members: vi.fn(),
+    setMember: vi.fn(),
+    removeMember: vi.fn(),
     list: vi.fn(async () => [finding(1), finding(2, { priority: "high" })]),
     get: vi.fn(async (_slug: string, number: number) => ({
       ...finding(number),
