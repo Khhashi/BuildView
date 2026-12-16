@@ -37,5 +37,5 @@ target-version = "py312"
 select = ["E", "F", "I", "B", "UP", "S", "N"]
 
 [tool.ruff.lint.per-file-ignores]
-# Plain asserts are how pytest checks results.
-"tests/**" = ["S101"]
+# Plain asserts are how pytest checks results. Tests may use non-crypto randomness.
+"tests/**" = ["S101", "S311"]

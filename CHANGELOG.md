@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Bounding-box clash check between building systems in the API, with a tolerance and a fast sweep.
 - `.env.example` and settings from environment variables in the web app and the API, with clear messages for missing settings. The API only accepts browser calls from `ALLOWED_ORIGINS`.
 - Dockerfile for the API that runs as a non-root user, built and tested in GitHub Actions.
 - `POST /models/summary` in the API: upload an IFC file and get its floors, units and object counts.
