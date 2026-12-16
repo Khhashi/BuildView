@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Three small buildingSMART sample IFC models (CC BY 4.0) in `web/public/samples/`.
 - Project list and project page with empty screens for the model, clashes, versions and findings.
 - App shell with a header, side navigation (a top bar on small screens) and a skip link.
 - Next.js web app in `web/` with TypeScript, Tailwind CSS and a start page.

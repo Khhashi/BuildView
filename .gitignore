@@ -28,6 +28,7 @@ __pycache__/
 *.ifc
 *.ifczip
 !samples/*.ifc
+!/web/public/samples/*.ifc
 
 # OS and editor files
 .DS_Store
