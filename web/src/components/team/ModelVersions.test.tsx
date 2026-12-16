@@ -66,7 +66,9 @@ describe("ModelVersions", () => {
       target: { value: " HVAC " },
     });
     const file = choose("hvac-2.ifc");
-    fireEvent.submit(screen.getByRole("button", { name: "Upload" }).closest("form")!);
+    fireEvent.submit(
+      screen.getByRole("button", { name: "Upload" }).closest("form")!,
+    );
 
     await waitFor(() => expect(api.upload).toHaveBeenCalled());
     expect(api.upload.mock.calls[0]?.slice(0, 3)).toEqual([
@@ -92,7 +94,9 @@ describe("ModelVersions", () => {
       target: { value: "HVAC" },
     });
     choose("plan.pdf");
-    fireEvent.submit(screen.getByRole("button", { name: "Upload" }).closest("form")!);
+    fireEvent.submit(
+      screen.getByRole("button", { name: "Upload" }).closest("form")!,
+    );
 
     expect((await screen.findByRole("alert")).textContent).toBe(
       "Choose an .ifc file.",
@@ -110,7 +114,9 @@ describe("ModelVersions", () => {
       target: { value: "HVAC" },
     });
     choose("fake.ifc");
-    fireEvent.submit(screen.getByRole("button", { name: "Upload" }).closest("form")!);
+    fireEvent.submit(
+      screen.getByRole("button", { name: "Upload" }).closest("form")!,
+    );
 
     expect((await screen.findByRole("alert")).textContent).toBe(
       "fake.ifc is not a valid IFC file.",
