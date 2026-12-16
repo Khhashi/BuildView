@@ -53,7 +53,7 @@ class Member(Base):
 
 class Finding(Base):
     """Something in a project that the team needs to look at, e.g. a clash.
-    Priority, status and comments come with #61, linked model objects with #62."""
+    Linked model objects come with #62."""
 
     __tablename__ = "findings"
 
@@ -65,6 +65,10 @@ class Finding(Base):
     number: Mapped[int]
     title: Mapped[str] = mapped_column(String(200))
     description: Mapped[str] = mapped_column(Text, default="", server_default="")
+    #: low, medium or high.
+    priority: Mapped[str] = mapped_column(String(10), default="medium", server_default="medium")
+    #: open, in_progress, resolved or closed.
+    status: Mapped[str] = mapped_column(String(12), default="open", server_default="open")
     #: Email of the member who made it.
     created_by: Mapped[str] = mapped_column(String(320))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -72,4 +76,35 @@ class Finding(Base):
     __table_args__ = (
         UniqueConstraint("project_id", "number", name="findings_number_per_project"),
         CheckConstraint("length(trim(title)) > 0", name="findings_title_not_empty"),
+        CheckConstraint("priority IN ('low', 'medium', 'high')", name="findings_known_priority"),
+        CheckConstraint(
+            "status IN ('open', 'in_progress', 'resolved', 'closed')", name="findings_known_status"
+        ),
     )
+
+    comments: Mapped[list["Comment"]] = relationship(
+        back_populates="finding",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="Comment.created_at",
+    )
+
+
+class Comment(Base):
+    """A comment on a finding."""
+
+    __tablename__ = "finding_comments"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    finding_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("findings.id", ondelete="CASCADE"), index=True
+    )
+    author: Mapped[str] = mapped_column(String(320))
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        CheckConstraint("length(trim(body)) > 0", name="finding_comments_body_not_empty"),
+    )
+
+    finding: Mapped[Finding] = relationship(back_populates="comments")
