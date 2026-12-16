@@ -1,0 +1,44 @@
+"""Settings from environment variables. Names and uses are in /.env.example."""
+
+import os
+from dataclasses import dataclass
+
+
+class MissingSettingError(RuntimeError):
+    """A feature needs a setting that is not set."""
+
+
+@dataclass(frozen=True)
+class Settings:
+    #: Web addresses that may call the API from a browser.
+    allowed_origins: list[str]
+    database_url: str | None
+    r2_bucket: str | None
+    anthropic_api_key: str | None
+
+
+def load_settings(env: dict[str, str] | None = None) -> Settings:
+    """Reads the settings. Empty values count as not set."""
+    env = dict(os.environ) if env is None else env
+
+    def get(name: str) -> str | None:
+        value = env.get(name, "").strip()
+        return value or None
+
+    origins = get("ALLOWED_ORIGINS") or "http://localhost:3000"
+    return Settings(
+        allowed_origins=[origin.strip() for origin in origins.split(",") if origin.strip()],
+        database_url=get("DATABASE_URL"),
+        r2_bucket=get("R2_BUCKET"),
+        anthropic_api_key=get("ANTHROPIC_API_KEY"),
+    )
+
+
+def require(value: str | None, name: str) -> str:
+    """Returns a setting a feature cannot work without, or explains what is missing."""
+    if value is None:
+        raise MissingSettingError(
+            f"The setting {name} is not set. Add it to your .env file or to the "
+            "environment settings on Render. See .env.example."
+        )
+    return value
