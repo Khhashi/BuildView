@@ -15,7 +15,7 @@ BuildView is a tool for construction teams. It helps people view 3D building mod
 **[Wiki](https://github.com/Khhashi/BuildView/wiki)** | **[Roadmap](docs/ROADMAP.md)** | **[Architecture](docs/ARCHITECTURE.md)** | **[Testing](docs/TESTING.md)** | **[Deployment](docs/DEPLOYMENT.md)** | **[Contributing](CONTRIBUTING.md)**
 
 > [!NOTE]
-> **Early development:** The 3D viewer and the first model checks work. Team workspace, storage and AI are not built yet. Nothing is hosted yet.
+> **Early development:** The 3D viewer, model checks and the team workspace work. The demo runs at **[buildview-ashy.vercel.app](https://buildview-ashy.vercel.app)** (web) and **[buildview-api.onrender.com](https://buildview-api.onrender.com/health)** (API). Sign-in, uploads and findings turn on there once the database, R2 and sign-in keys are added. AI is not built yet.
 
 ![The BuildView 3D viewer with floor and system filters, a clash list and a roof slab clashing with the chimney](assets/screenshot-viewer.webp)
 
@@ -30,7 +30,11 @@ BuildView is a tool for construction teams. It helps people view 3D building mod
 | Clash check between building systems with an adjustable tolerance (bounding boxes) | Works, in the API and as a list in the viewer |
 | Compare two model versions: added, removed and changed objects | Works, in the API and as a list in the viewer |
 | Exact geometry clash check | Works in the API (`exact=true`) |
-| Team workspace: projects, uploads, findings, comments | Planned (phase 4) |
+| Sign-in with Microsoft or Google | Works (Better Auth), turned on by settings |
+| Team projects with members and roles (viewer, editor, owner) | Works |
+| Upload model versions per building system, with progress | Works |
+| Clash and change lists for uploaded versions | Works |
+| Findings from clashes and changes, with priority, status and comments, shown in 3D | Works |
 | AI explanations and report drafts | Planned (phase 5) |
 
 The sample project uses a small house from buildingSMART (CC BY 4.0, see [image and model sources](docs/IMAGE-SOURCES.md)).
@@ -39,7 +43,9 @@ The sample project uses a small house from buildingSMART (CC BY 4.0, see [image 
 
 **In use:** Next.js 16, React 19, TypeScript and Tailwind CSS 4 for the web app; Three.js and That Open Engine for 3D viewing; Python 3.12, FastAPI and IfcOpenShell for model checks; Vitest and pytest for tests; Docker and GitHub Actions for builds.
 
-**Planned:** PostgreSQL (Neon) for data, Cloudflare R2 for model files, Claude API and MCP for AI tools, Vercel for the web app and Render for the API (`web/vercel.json` and `render.yaml` are ready).
+**Also in use:** Better Auth for sign-in, PostgreSQL (Neon) with SQLAlchemy and Alembic for data, Cloudflare R2 for model files, Vercel for the web app and Render for the API.
+
+**Planned:** Claude API and MCP for AI tools.
 
 ## Run the web app locally
 
@@ -65,6 +71,24 @@ Open http://localhost:3000.
 ## Run the API locally
 
 The API is a Python service in `api/`. See the [API README](api/README.md).
+
+## Run everything locally, with sign-in
+
+1. Start PostgreSQL 16 and make a database, e.g. `createdb buildview`.
+2. API: copy `.env.example` to `api/.env`, set `DATABASE_URL`, `WEB_APP_URL=http://localhost:3000` and `LOCAL_STORAGE_DIR` (any empty folder, instead of R2). Run `alembic upgrade head`, then `uvicorn buildview_api.main:app --reload --env-file .env`.
+3. Web: copy `.env.example` to `web/.env.local`, set `DATABASE_URL` (the same database), `BETTER_AUTH_SECRET` (`openssl rand -base64 32`) and the Google or Microsoft client id and secret (redirect address `http://localhost:3000/api/auth/callback/google` or `/microsoft`). Run `npm run auth:migrate`, then `npm run dev`.
+4. Open http://localhost:3000, sign in, start a project under **Projects** and upload IFC files.
+
+Setting up the hosted services is described in [Deployment](docs/DEPLOYMENT.md).
+
+## Known limits
+
+- **Model size:** uploads are limited to 200 MB, and the free Render plan has 512 MB of memory, so very large models may fail to check. Clash checks and comparisons run while you wait; there is no queue yet.
+- **Clash check:** the default check compares bounding boxes, so it can list objects that only come close. Use `exact=true` in the API for the real shapes; the viewer does not offer it yet.
+- **Comparison:** the 3D view shows the newest version of each system only, so removed objects are listed but cannot be shown.
+- **Sign-in:** members are found by email, so people must sign in with an account whose email the provider has verified. Some Microsoft work accounts need extra settings (see Deployment).
+- **Free hosting:** the API on Render's free plan sleeps after 15 minutes without traffic, so the first request after a pause can take about a minute. Vercel's Hobby plan is for non-commercial use.
+- **No AI yet:** explanations and report drafts are planned (phase 5).
 
 ## Project documents
 
