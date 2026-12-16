@@ -60,6 +60,12 @@ export default function IfcViewer({
   const [canMakeFindings, setCanMakeFindings] = useState(false);
   const [findingsVersion, setFindingsVersion] = useState(0);
   const [findings, setFindings] = useState<Finding[]>([]);
+  // A link like …/model?finding=3 opens that finding.
+  const [initialFinding] = useState(
+    () =>
+      Number(new URLSearchParams(window.location.search).get("finding")) ||
+      undefined,
+  );
   const api = useMemo(
     () =>
       project ? findingsApi({ baseUrl: apiUrl(), getToken: apiToken }) : null,
@@ -163,10 +169,14 @@ export default function IfcViewer({
     return viewer.showChange({ system: changes.system, guid }, kind);
   }
 
-  async function showFinding(objects: FindingObject[]) {
-    setSelection(null);
-    return viewer ? viewer.showObjects(objects) : false;
-  }
+  // Stable, because the findings panel loads again when its callbacks change.
+  const showFinding = useCallback(
+    async (objects: FindingObject[]) => {
+      setSelection(null);
+      return viewer ? viewer.showObjects(objects) : false;
+    },
+    [viewer],
+  );
 
   const makeFinding = useCallback(
     async (save: () => Promise<{ number: number }>) => {
@@ -221,6 +231,7 @@ export default function IfcViewer({
               version={findingsVersion}
               onAccess={setCanMakeFindings}
               onFindings={setFindings}
+              initialFinding={initialFinding}
             />
           )}
           {clashes && (

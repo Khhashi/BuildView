@@ -14,6 +14,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- A findings report for each project: choose statuses, print or save as PDF, or download a CSV for spreadsheets. Every finding links to the 3D viewer (`…/model?finding=3`), which opens it and zooms to its objects.
 - Setup steps for running everything locally with sign-in, a list of known limits, and how deploys wait for the checks.
 - Tests that keep projects apart and that send broken and hostile model files.
 - Team projects check their own models: the 3D viewer lists clashes between the newest versions of each system and what changed in the latest upload, straight from the stored files (`GET /projects/{slug}/clashes` and `GET /projects/{slug}/models/{system}/changes`).

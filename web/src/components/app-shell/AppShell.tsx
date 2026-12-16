@@ -15,7 +15,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to main content
       </a>
 
-      <header className="flex h-14 shrink-0 items-center border-b border-brand-100 px-4 dark:border-brand-900">
+      <header className="flex h-14 shrink-0 items-center border-b border-brand-100 px-4 dark:border-brand-900 print:hidden">
         <Link
           href="/"
           className="flex items-center gap-2 font-semibold text-brand-900 dark:text-brand-100"
@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex flex-1 flex-col md:flex-row">
         <nav
           aria-label="Main"
-          className="shrink-0 overflow-x-auto border-b border-brand-100 p-2 md:w-56 md:border-r md:border-b-0 dark:border-brand-900"
+          className="shrink-0 overflow-x-auto border-b border-brand-100 p-2 md:w-56 md:border-r md:border-b-0 dark:border-brand-900 print:hidden"
         >
           <Suspense fallback={<NavLinksFallback />}>
             <NavLinks />

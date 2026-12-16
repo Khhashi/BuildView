@@ -103,6 +103,23 @@ export function TeamProjectPage({ slug }: { slug: string }) {
             canUpload={project.role !== "viewer"}
             onChange={onVersions}
           />
+          <section
+            aria-labelledby="section-findings"
+            className="rounded-lg border border-brand-100 p-4 dark:border-brand-900"
+          >
+            <h2 id="section-findings" className="font-semibold">
+              Findings
+            </h2>
+            <p className="mt-2 text-sm opacity-70">
+              Make findings from clashes and changes in the 3D model.
+            </p>
+            <Link
+              href={`/projects/${slug}/report`}
+              className="mt-3 inline-block text-sm underline underline-offset-4"
+            >
+              Findings report
+            </Link>
+          </section>
           <TeamSection slug={slug} api={api} />
         </div>
       )}
