@@ -70,6 +70,7 @@ The browser downloads model files straight from R2 using short-lived signed link
 
 ## When deploys happen
 
+- **Database tables:** when `DATABASE_URL` is set, the API container runs `alembic upgrade head` before it starts (Render's free plan has no pre-deploy step). If that fails, the new version does not start and Render keeps the old one.
 - **API (Render):** `render.yaml` sets `autoDeployTrigger: checksPass`, so Render deploys a commit on `main` only after every GitHub Actions check on it has passed (lint, types, tests, the Docker build). A failing check stops the deploy; Render keeps running the last good version. `/health` must answer before Render sends traffic to a new version.
 - **Web (Vercel):** Vercel builds every push. Production follows `main`, and pull requests get preview links. Vercel's own build runs `next build`, so a commit that does not build is never published.
 
