@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- 3D viewer with Three.js and That Open Engine. It loads IFC files in the browser and shows the buildingSMART sample house.
 - Three small buildingSMART sample IFC models (CC BY 4.0) in `web/public/samples/`.
 - Project list and project page with empty screens for the model, clashes, versions and findings.
 - App shell with a header, side navigation (a top bar on small screens) and a skip link.

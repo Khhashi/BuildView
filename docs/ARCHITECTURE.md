@@ -42,7 +42,15 @@ flowchart LR
 - Have qualified people review engineering decisions and changes.
 - Keep project data separate. Treat uploaded models as untrusted files.
 
-## 5. Planned build order
+## 5. 3D viewer
+
+The viewer uses That Open Engine (`@thatopen/components` and `@thatopen/fragments`) on top of Three.js. IFC files are turned into Fragments in the browser by web-ifc (WebAssembly).
+
+- The viewer code is in `web/src/components/viewer/`. `engine.ts` holds the 3D logic and does not depend on React.
+- The Fragments worker and the web-ifc WASM files are copied from `node_modules` to `web/public/vendor/` before every `dev` and `build` run, so they are served by BuildView and not by a CDN.
+- Models from the same project are loaded with coordination turned on, so architecture, structure and services line up.
+
+## 6. Planned build order
 
 1. Build the Next.js workspace and add a licensed IFC sample.
 2. Add model viewing, navigation and filters for floors and building systems.

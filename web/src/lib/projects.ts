@@ -1,19 +1,35 @@
+import type { ModelSource } from "@/components/viewer/engine";
+
 export type Project = {
   id: string;
   name: string;
   description: string;
+  /** IFC models shown together in the 3D viewer. */
+  models: ModelSource[];
 };
 
 /**
  * Projects are kept in code until the database is added (#53, #54).
- * The demo uses the Duplex sample model (see docs/IMAGE-SOURCES.md).
+ * Sample models and their licences are listed in docs/IMAGE-SOURCES.md.
  */
 const projects: Project[] = [
+  {
+    id: "sample-building",
+    name: "Sample building",
+    description:
+      "A small buildingSMART sample with architecture, structure and HVAC models. Loads straight from this app.",
+    models: [
+      { name: "Architecture", url: "/samples/building-architecture.ifc" },
+      { name: "Structure", url: "/samples/building-structural.ifc" },
+      { name: "HVAC", url: "/samples/building-hvac.ifc" },
+    ],
+  },
   {
     id: "duplex-demo",
     name: "Duplex demo",
     description:
-      "A two-family house with architecture, structure and building services. Used to try out BuildView.",
+      "A two-family house with architecture, structure and building services. Its prepared model and clash results will load from cloud storage (#78).",
+    models: [],
   },
 ];
 

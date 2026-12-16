@@ -6,7 +6,12 @@ import { ProjectOverview } from "./ProjectOverview";
 
 afterEach(cleanup);
 
-const demo = { id: "demo", name: "Demo", description: "A test project." };
+const demo = {
+  id: "demo",
+  name: "Demo",
+  description: "A test project.",
+  models: [],
+};
 
 describe("projects data", () => {
   it("finds a project by id", () => {
@@ -46,5 +51,14 @@ describe("ProjectOverview", () => {
     for (const name of ["3D model", "Clashes", "Model versions", "Findings"]) {
       expect(screen.getByRole("region", { name })).toBeDefined();
     }
+    expect(screen.queryByRole("link", { name: "Open 3D model" })).toBeNull();
+  });
+
+  it("links to the 3D viewer when the project has models", () => {
+    const models = [{ name: "Architecture", url: "/a.ifc" }];
+    render(<ProjectOverview project={{ ...demo, models }} />);
+
+    const link = screen.getByRole("link", { name: "Open 3D model" });
+    expect(link.getAttribute("href")).toBe("/projects/demo/model");
   });
 });
