@@ -39,6 +39,10 @@ export type Viewer = {
   listFloors: () => Promise<string[]>;
   /** Shows only one floor, or every floor with `null`. */
   showFloor: (floor: string | null) => Promise<void>;
+  /** Names of the loaded models, which are the building systems here. */
+  listSystems: () => string[];
+  /** Shows or hides a whole model. Works together with the floor filter. */
+  setSystemVisible: (system: string, visible: boolean) => Promise<void>;
   /** Attributes, type, property sets and quantities of one object. */
   getItemData: (selection: Selection) => Promise<FRAGS.ItemData | null>;
   dispose: () => void;
@@ -161,6 +165,19 @@ export async function createViewer(
     await fragments.core.update(true);
   }
 
+  function listSystems() {
+    return [...fragments.list.keys()];
+  }
+
+  // Hiding the model's 3D object, instead of its items, keeps this
+  // independent of the floor filter, which hides items.
+  async function setSystemVisible(system: string, visible: boolean) {
+    const model = fragments.list.get(system);
+    if (!model) return;
+    model.object.visible = visible;
+    await fragments.core.update(true);
+  }
+
   async function getItemData(selection: Selection) {
     const data = await fragments.getData(toModelIdMap(selection), {
       attributesDefault: true,
@@ -172,6 +189,22 @@ export async function createViewer(
       relationsDefault: { attributes: false, relations: false },
     });
     return data[selection.modelId]?.[0] ?? null;
+  }
+
+  // FragmentsManager.raycast also hits hidden models, so only ask the
+  // visible ones and keep the closest hit.
+  async function raycastVisible(mouse: THREE.Vector2) {
+    let closest: FRAGS.RaycastResult | undefined;
+    for (const model of fragments.list.values()) {
+      if (!model.object.visible) continue;
+      const hit = await model.raycast({
+        camera: world.camera.three,
+        mouse,
+        dom: canvas,
+      });
+      if (hit && (!closest || hit.distance < closest.distance)) closest = hit;
+    }
+    return closest;
   }
 
   // Select the object under the pointer on click, but not after a drag,
@@ -188,11 +221,9 @@ export async function createViewer(
     ) {
       return;
     }
-    const hit = await fragments.raycast({
-      camera: world.camera.three,
-      mouse: new THREE.Vector2(event.clientX, event.clientY),
-      dom: canvas,
-    });
+    const hit = await raycastVisible(
+      new THREE.Vector2(event.clientX, event.clientY),
+    );
     const selection = hit
       ? { modelId: hit.fragments.modelId, localId: hit.localId }
       : null;
@@ -210,6 +241,8 @@ export async function createViewer(
     select,
     listFloors,
     showFloor,
+    listSystems,
+    setSystemVisible,
     getItemData,
     dispose: () => {
       canvas.removeEventListener("pointerdown", onPointerDown);
