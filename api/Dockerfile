@@ -26,8 +26,11 @@ ENV PATH="/venv/bin:$PATH" \
 # Run as a normal user, not root.
 RUN useradd --create-home --uid 10001 buildview
 COPY --from=build /venv /venv
-USER buildview
 WORKDIR /home/buildview
+# Migrations, so a deploy can run `alembic upgrade head` in this image.
+COPY alembic.ini ./
+COPY migrations ./migrations
+USER buildview
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/health', timeout=4)"
