@@ -185,6 +185,10 @@ export function findingsApi({
       call<void>(`${base(slug)}/members/${encodeURIComponent(email)}`, {
         method: "DELETE",
       }),
+    deleteProject: (slug: string) =>
+      call<void>(`${base(slug)}?confirm=${encodeURIComponent(slug)}`, {
+        method: "DELETE",
+      }),
     myProjects: () => call<ApiProject[]>("/projects"),
     createNamedProject: (name: string) =>
       call<ApiProject>("/projects", { method: "POST", body: json({ name }) }),
