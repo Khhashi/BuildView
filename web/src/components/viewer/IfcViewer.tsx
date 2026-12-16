@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { createViewer, type ModelSource, type Viewer } from "./engine";
 import { LoadStatus } from "./LoadStatus";
 import { describeLoadError, type Status } from "./progress";
+import { SelectionBadge } from "./SelectionBadge";
+import type { Selection } from "./selection";
 import { ViewerToolbar } from "./ViewerToolbar";
 
 /** Shows one or more IFC models from the same project in 3D. */
@@ -15,6 +17,7 @@ export default function IfcViewer({ models }: { models: ModelSource[] }) {
   });
   const [attempt, setAttempt] = useState(0);
   const [viewer, setViewer] = useState<Viewer | null>(null);
+  const [selection, setSelection] = useState<Selection | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -24,7 +27,7 @@ export default function IfcViewer({ models }: { models: ModelSource[] }) {
     let dispose: (() => void) | undefined;
 
     (async () => {
-      const viewer = await createViewer(container);
+      const viewer = await createViewer(container, { onSelect: setSelection });
       dispose = viewer.dispose;
       if (cancelled) return viewer.dispose();
 
@@ -55,9 +58,27 @@ export default function IfcViewer({ models }: { models: ModelSource[] }) {
     return () => {
       cancelled = true;
       setViewer(null);
+      setSelection(null);
       dispose?.();
     };
   }, [models, attempt]);
+
+  // Escape clears the selection.
+  useEffect(() => {
+    if (!viewer) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setSelection(null);
+      void viewer.select(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [viewer]);
+
+  function clearSelection() {
+    setSelection(null);
+    void viewer?.select(null);
+  }
 
   function retry() {
     setStatus({ state: "loading", progress: null });
@@ -74,6 +95,9 @@ export default function IfcViewer({ models }: { models: ModelSource[] }) {
       />
       <LoadStatus status={status} onRetry={retry} />
       {viewer && <ViewerToolbar viewer={viewer} />}
+      {selection && (
+        <SelectionBadge selection={selection} onClear={clearSelection} />
+      )}
     </div>
   );
 }
