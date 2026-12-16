@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Tests that check the clash results of the library and the API against the known answers.
 - Small IFC clash cases with known answers in `api/tests/cases/`: crossing, touching, within tolerance, inside, apart and millimetre units.
 - Clash list in the 3D viewer. Choosing a clash highlights both objects in their own colours and zooms to them.
 - `POST /clashes/boxes` in the API: upload one IFC file per building system and get the clashes, with a tolerance from 0 to 500 mm.

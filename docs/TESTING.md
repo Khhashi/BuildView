@@ -21,7 +21,7 @@ Put unit tests next to the code they test and name them `*.test.ts` or `*.test.t
 - **Vitest and React Testing Library:** Test frontend state, model filters and number formats. Set up.
 - **Playwright:** Test model navigation, object selection, issue flows and mobile layouts.
 - **pytest:** Test geometry checks, IFC reading, version comparison and API access rules.
-- **Geometry samples:** Test known clashes, clearances, touching objects, units and coordinate changes.
+- **Geometry samples:** Test known clashes, clearances, touching objects, units and coordinate changes. The first cases are in [`api/tests/cases/`](../api/tests/cases/README.md) and run with `pytest`.
 
 ## Test files
 
