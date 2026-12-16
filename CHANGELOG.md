@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- `/health` in the API also checks that the database and R2 storage can be reached, and answers 503 if a configured one cannot.
 - Playwright end-to-end tests for the viewer, the clash and change lists and local files, run in GitHub Actions.
 - Model changes in the 3D viewer: a list of added, changed and removed objects, with added objects in green and changed ones in amber. A second version of the sample house shows it.
 - `POST /models/compare` in the API: added, removed and changed objects between two model versions, with the changes in plain words.

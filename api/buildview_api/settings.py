@@ -13,6 +13,7 @@ class Settings:
     #: Web addresses that may call the API from a browser.
     allowed_origins: list[str]
     database_url: str | None
+    r2_account_id: str | None
     r2_bucket: str | None
     anthropic_api_key: str | None
 
@@ -29,6 +30,7 @@ def load_settings(env: dict[str, str] | None = None) -> Settings:
     return Settings(
         allowed_origins=[origin.strip() for origin in origins.split(",") if origin.strip()],
         database_url=get("DATABASE_URL"),
+        r2_account_id=get("R2_ACCOUNT_ID"),
         r2_bucket=get("R2_BUCKET"),
         anthropic_api_key=get("ANTHROPIC_API_KEY"),
     )
