@@ -8,8 +8,13 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 - The web app is hosted on Vercel (Frankfurt) instead of Render. The API stays on Render.
 
+### Fixed
+
+- Text the database cannot store (such as a NUL character) in a web address, email or comment is refused with 422 instead of failing with 500.
+
 ### Added
 
+- Tests that keep projects apart and that send broken and hostile model files.
 - Team projects check their own models: the 3D viewer lists clashes between the newest versions of each system and what changed in the latest upload, straight from the stored files (`GET /projects/{slug}/clashes` and `GET /projects/{slug}/models/{system}/changes`).
 - Team projects in the web app: start a project from the Projects page, upload one IFC file per building system with a progress bar, see every version, and open the newest versions together in the 3D viewer with findings.
 - Model versions: editors upload IFC files per building system (checked for type, size and that they open as IFC), versions count up per system, and members get 5-minute download links. Without R2, a local folder can stand in during development.

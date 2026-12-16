@@ -21,6 +21,7 @@ Put unit tests next to the code they test and name them `*.test.ts` or `*.test.t
 - **Vitest and React Testing Library:** Test frontend state, model filters and number formats. Set up.
 - **Playwright:** Test model navigation, object selection, issue flows and mobile layouts. The first tests are in `web/e2e/` and run with `npm run e2e`. They start the app, open the sample projects in Chromium and check the viewer, the clash and change lists, and opening local files. To use a Chromium that is already installed, set `PW_CHROMIUM_PATH`.
 - **pytest:** Test geometry checks, IFC reading, version comparison and API access rules.
+- **Security:** `api/tests/test_project_separation.py` checks that members of one project get 404 for every read and change in another (also for findings with the same number, signed file links pointed at another file, and odd slugs), and that missing and forbidden projects answer the same. `api/tests/test_auth.py` checks sign-in tokens (expired, wrong audience or issuer, unsigned, unverified email). `api/tests/test_untrusted_models.py` sends broken and hostile files (random bytes, zip, cut-off, deeply nested, UTF-16, HTML, very long names, odd file names) and checks they are refused cleanly or read as plain data, and that the size limit stops reading early.
 - **Geometry samples:** Test known clashes, clearances, touching objects, units and coordinate changes. The first cases are in [`api/tests/cases/`](../api/tests/cases/README.md) and run with `pytest`.
 
 ## Test files

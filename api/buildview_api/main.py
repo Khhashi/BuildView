@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from sqlalchemy.exc import DataError
 
 from buildview_api import __version__
 from buildview_api.clashes_router import router as clashes_router
@@ -35,6 +36,16 @@ app.add_middleware(
 def missing_setting(_request: Request, error: MissingSettingError) -> JSONResponse:
     """A feature that is not set up on this server answers 503 and says what is missing."""
     return JSONResponse({"detail": str(error)}, status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+
+@app.exception_handler(DataError)
+def bad_data(_request: Request, _error: DataError) -> JSONResponse:
+    """Input the database cannot store, e.g. a NUL character, is refused instead of
+    failing with 500."""
+    return JSONResponse(
+        {"detail": "Some of the input cannot be stored."},
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+    )
 
 
 app.include_router(models_router)
