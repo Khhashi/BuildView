@@ -10,6 +10,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Sign-in with Microsoft or Google accounts (Better Auth). It stays off until it is set up, and the API gets a short signed token it can check with the web app's public keys.
 - Findings can be made from a clash or a model change, with a readable title and both objects linked.
 - Findings remember which model objects they are about (system and IFC GlobalId), so the viewer can show them.
 - Priority, status and comments on findings, with checks on the allowed values and who may change them.

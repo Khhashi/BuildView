@@ -82,7 +82,19 @@ We only add a service when a feature needs it.
 1. **Sprint 1:** GitHub Actions only. Nothing is hosted.
 2. **Demo:** Next.js on Vercel. The sample model (GLB) and its clash results (JSON) are prepared ahead of time and stored in R2. No database.
 3. **Team workspace:** FastAPI on Render and Neon PostgreSQL, for uploads, status, owners and comments.
-4. **Sign-in:** Auth.js in Next.js, added when people other than the team use the app.
+4. **Sign-in:** Better Auth in Next.js with Microsoft and Google accounts. See [Sign-in](#sign-in).
+
+## Sign-in
+
+Sign-in uses [Better Auth](https://www.better-auth.com/) in the web app. It stays off until `BETTER_AUTH_SECRET`, `DATABASE_URL` and at least one provider are set; until then the app shows the sample projects and local files only.
+
+1. Create the Neon database (free) and put its pooled connection string in `DATABASE_URL` on Vercel and on Render.
+2. Make a secret with `openssl rand -base64 32` and save it as `BETTER_AUTH_SECRET` on Vercel.
+3. Register the app with Microsoft and/or Google (both free). The redirect address is `https://<your domain>/api/auth/callback/microsoft` or `/google`. Save the client id and secret on Vercel.
+4. Create the sign-in tables once, from your own computer: put the same values in `web/.env.local` and run `npm run auth:migrate` in `web/` (`-- --dry` prints the SQL first). Run it again after upgrading `better-auth`.
+5. Redeploy on Vercel.
+
+The browser gets a 15-minute token from `/api/auth/token` and sends it to the API. The token is signed with a key pair kept in the `jwks` table; the API checks it with the public keys at `/api/auth/jwks` and finds project members by the token's email address. The API never sees the sign-in secret.
 
 ## Environment variables
 
@@ -97,7 +109,11 @@ Keep secrets in Vercel's or Render's environment settings, or in GitHub secrets.
 | `R2_BUCKET` | API | Bucket name |
 | `ANTHROPIC_API_KEY` | API | Claude API key |
 | `NEXT_PUBLIC_API_URL` | Web | Address of the API |
-| `AUTH_SECRET` | Web | Sign-in secret, added with Auth.js |
+| `DATABASE_URL` | Web | The same database, for the sign-in tables |
+| `BETTER_AUTH_SECRET` | Web | Sign-in secret |
+| `BETTER_AUTH_URL` | Web | Address of the app. Defaults to the Vercel production domain |
+| `MICROSOFT_CLIENT_ID` / `MICROSOFT_CLIENT_SECRET` / `MICROSOFT_TENANT_ID` | Web | Microsoft sign-in. Tenant defaults to `common` |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Web | Google sign-in |
 
 ## Before launch
 
