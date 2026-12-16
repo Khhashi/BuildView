@@ -10,6 +10,7 @@ from buildview_api.clashes_router import router as clashes_router
 from buildview_api.demo_router import router as demo_router
 from buildview_api.health import CheckResult, run_checks
 from buildview_api.models_router import router as models_router
+from buildview_api.projects_router import router as projects_router
 from buildview_api.settings import MissingSettingError, load_settings
 
 settings = load_settings()
@@ -37,6 +38,7 @@ def missing_setting(_request: Request, error: MissingSettingError) -> JSONRespon
 app.include_router(models_router)
 app.include_router(clashes_router)
 app.include_router(demo_router)
+app.include_router(projects_router)
 
 
 class ServiceInfo(BaseModel):
