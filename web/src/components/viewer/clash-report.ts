@@ -12,6 +12,8 @@ export type Clash = {
 
 export type ClashReport = {
   tolerance_mm: number;
+  /** "boxes" for the quick check, "exact" when the real shapes were checked. */
+  method?: "boxes" | "exact";
   systems: { name: string; objects: number }[];
   clashes: Clash[];
   /** Systems that do not seem to share coordinates or units, in plain words. */

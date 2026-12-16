@@ -132,3 +132,32 @@ describe("ClashPanel alignment", () => {
     );
   });
 });
+
+describe("ClashPanel exact check", () => {
+  it("offers to check the real shapes and says which check was used", () => {
+    const onExactChange = vi.fn();
+    const { rerender } = render(
+      <ClashPanel
+        report={report}
+        onShow={vi.fn(async () => true)}
+        exact={{ on: false, checking: false }}
+        onExactChange={onExactChange}
+      />,
+    );
+
+    fireEvent.click(screen.getByLabelText("Check the real shapes (slower)"));
+    expect(onExactChange).toHaveBeenCalledWith(true);
+
+    rerender(
+      <ClashPanel
+        report={{ ...report, method: "exact" }}
+        onShow={vi.fn(async () => true)}
+        exact={{ on: true, checking: false }}
+        onExactChange={onExactChange}
+      />,
+    );
+    expect(
+      screen.getByText(/Real shapes cross or lie inside each other/),
+    ).toBeTruthy();
+  });
+});
