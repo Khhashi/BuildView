@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from buildview_api import models_router
+from buildview_api import uploads
 from buildview_api.main import app
 
 client = TestClient(app)
@@ -53,8 +53,8 @@ def test_empty_file_is_refused():
 
 
 def test_too_big_file_is_refused(monkeypatch: pytest.MonkeyPatch, ifc_path: Path):
-    monkeypatch.setattr(models_router, "MAX_UPLOAD_BYTES", 100)
-    monkeypatch.setattr(models_router, "CHUNK_BYTES", 10)
+    monkeypatch.setattr(uploads, "MAX_UPLOAD_BYTES", 100)
+    monkeypatch.setattr(uploads, "CHUNK_BYTES", 10)
 
     response = post("house.ifc", ifc_path.read_bytes())
 
