@@ -1,5 +1,6 @@
 """Small IFC models made in code, so tests do not depend on outside files."""
 
+import os
 from pathlib import Path
 
 import ifcopenshell
@@ -8,6 +9,14 @@ import ifcopenshell.api.project
 import ifcopenshell.api.root
 import ifcopenshell.api.unit
 import pytest
+from alembic import command
+from alembic.config import Config
+
+from buildview_api.db import make_engine
+
+#: An empty PostgreSQL database for tests. Without it, database tests are skipped.
+URL = os.environ.get("TEST_DATABASE_URL")
+needs_database = pytest.mark.skipif(not URL, reason="Set TEST_DATABASE_URL to run")
 
 
 def make_model(unit: str = "MILLIMETRE") -> ifcopenshell.file:
@@ -41,3 +50,18 @@ def ifc_path(tmp_path: Path) -> Path:
     path = tmp_path / "house.ifc"
     make_model().write(str(path))
     return path
+
+
+@pytest.fixture
+def migrated():
+    """Runs all migrations on the test database, and removes everything afterwards."""
+    engine = make_engine(URL)
+    config = Config(str(Path(__file__).parents[1] / "alembic.ini"))
+    with engine.begin() as connection:
+        config.attributes["connection"] = connection
+        command.upgrade(config, "head")
+    yield engine
+    with engine.begin() as connection:
+        config.attributes["connection"] = connection
+        command.downgrade(config, "base")
+    engine.dispose()

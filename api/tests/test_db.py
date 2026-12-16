@@ -2,21 +2,14 @@
 database you do not mind losing, e.g. postgresql://postgres@localhost:5432/buildview_test.
 GitHub Actions starts one. Without it the tests are skipped."""
 
-import os
-from pathlib import Path
-
 import pytest
-from alembic import command
-from alembic.config import Config
 from sqlalchemy import inspect, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from buildview_api.db import make_engine, sqlalchemy_url
+from buildview_api.db import sqlalchemy_url
 from buildview_api.models import Project
-
-URL = os.environ.get("TEST_DATABASE_URL")
-needs_database = pytest.mark.skipif(not URL, reason="Set TEST_DATABASE_URL to run")
+from tests.conftest import needs_database
 
 
 def test_postgres_addresses_use_the_psycopg_driver():
@@ -25,21 +18,6 @@ def test_postgres_addresses_use_the_psycopg_driver():
         "postgresql+psycopg://u:p@host/db?sslmode=require"
     )
     assert sqlalchemy_url("postgresql+psycopg://host/db") == "postgresql+psycopg://host/db"
-
-
-@pytest.fixture
-def migrated():
-    """Runs all migrations on the test database, and removes everything afterwards."""
-    engine = make_engine(URL)
-    config = Config(str(Path(__file__).parents[1] / "alembic.ini"))
-    with engine.begin() as connection:
-        config.attributes["connection"] = connection
-        command.upgrade(config, "head")
-    yield engine
-    with engine.begin() as connection:
-        config.attributes["connection"] = connection
-        command.downgrade(config, "base")
-    engine.dispose()
 
 
 @needs_database
