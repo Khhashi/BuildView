@@ -77,6 +77,8 @@ export type Viewer = {
   showClash: (a: ObjectRef, b: ObjectRef) => Promise<boolean>;
   /** Highlights an added or changed object and zooms to it. False if not found. */
   showChange: (ref: ObjectRef, kind: "added" | "changed") => Promise<boolean>;
+  /** Highlights the objects of a finding and zooms to them. False if none are found. */
+  showObjects: (refs: ObjectRef[]) => Promise<boolean>;
   /** Attributes, type, property sets and quantities of one object. */
   getItemData: (selection: Selection) => Promise<FRAGS.ItemData | null>;
   dispose: () => void;
@@ -268,6 +270,15 @@ export async function createViewer(
     return true;
   }
 
+  async function showObjects(refs: ObjectRef[]) {
+    const maps = (await Promise.all(refs.map(findObject))).filter(
+      (map): map is Record<string, Set<number>> => map !== null,
+    );
+    if (maps.length === 0) return false;
+    await focus(maps.map((map) => ({ map, style: CLASH_FIRST_STYLE })));
+    return true;
+  }
+
   async function getItemData(selection: Selection) {
     const data = await fragments.getData(toModelIdMap(selection), {
       attributesDefault: true,
@@ -335,6 +346,7 @@ export async function createViewer(
     setSystemVisible,
     showClash,
     showChange,
+    showObjects,
     getItemData,
     dispose: () => {
       canvas.removeEventListener("pointerdown", onPointerDown);

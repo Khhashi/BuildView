@@ -1,18 +1,30 @@
 import { useState } from "react";
-import { changeSummary, objectLabel, type ChangeReport } from "./change-report";
+import {
+  changeSummary,
+  objectLabel,
+  type ChangedObject,
+  type ChangeReport,
+  type ComparedObject,
+} from "./change-report";
+import { MakeFindingButton } from "./MakeFindingButton";
 import { isWide } from "./screen";
 
 type Props = {
   report: ChangeReport;
   /** Shows an object in 3D. Resolves to false if it is not in the loaded models. */
   onShow: (guid: string, kind: "added" | "changed") => Promise<boolean>;
+  /** Saves a change as a finding and resolves to its number. Left out when the person may not. */
+  onMakeFinding?: (
+    kind: "added" | "changed",
+    item: ComparedObject | ChangedObject,
+  ) => Promise<number>;
 };
 
 const rowClass =
   "flex w-full flex-col px-3 py-1.5 text-left hover:bg-brand-50 aria-[current]:bg-brand-100 dark:hover:bg-brand-900/40 dark:aria-[current]:bg-brand-900/70";
 
 /** What changed since the previous version: added, changed and removed objects. */
-export function ChangesPanel({ report, onShow }: Props) {
+export function ChangesPanel({ report, onShow, onMakeFinding }: Props) {
   // Folded on phones at first, and again after choosing, so the model stays visible.
   const [open, setOpen] = useState(isWide);
   const [active, setActive] = useState<string | null>(null);
@@ -23,6 +35,14 @@ export function ChangesPanel({ report, onShow }: Props) {
     if (!isWide()) setOpen(false);
     setMissing(!(await onShow(guid, kind)));
   }
+
+  const added = report.added.find((item) => item.guid === active);
+  const changed = report.changed.find((item) => item.new_guid === active);
+  const activeItem = added
+    ? { kind: "added" as const, item: added }
+    : changed
+      ? { kind: "changed" as const, item: changed }
+      : null;
 
   return (
     <section
@@ -91,6 +111,12 @@ export function ChangesPanel({ report, onShow }: Props) {
               </li>
             ))}
           </Group>
+          {onMakeFinding && activeItem && (
+            <MakeFindingButton
+              key={active}
+              onMake={() => onMakeFinding(activeItem.kind, activeItem.item)}
+            />
+          )}
           {missing && (
             <p
               role="alert"

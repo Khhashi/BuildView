@@ -30,7 +30,7 @@ export function SignInButtons({ providers }: { providers: Provider[] }) {
           type="button"
           disabled={busy !== null}
           onClick={() => signIn(provider)}
-          className="border-brand-200 dark:border-brand-800 rounded-md border px-4 py-2.5 font-medium text-brand-900 hover:bg-brand-50 disabled:opacity-60 dark:text-brand-100 dark:hover:bg-brand-900"
+          className="rounded-md border border-brand-300 px-4 py-2.5 font-medium text-brand-900 hover:bg-brand-50 disabled:opacity-60 dark:border-brand-500/50 dark:text-brand-100 dark:hover:bg-brand-900"
         >
           {busy === provider.id ? "Opening…" : `Sign in with ${provider.label}`}
         </button>

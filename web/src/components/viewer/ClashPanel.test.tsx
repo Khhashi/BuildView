@@ -72,3 +72,25 @@ describe("ClashPanel", () => {
     expect(screen.queryByRole("list")).toBeNull();
   });
 });
+
+describe("ClashPanel findings", () => {
+  it("saves the chosen clash as a finding", async () => {
+    const onMakeFinding = vi.fn(async () => 7);
+    render(
+      <ClashPanel
+        report={report}
+        onShow={vi.fn(async () => true)}
+        onMakeFinding={onMakeFinding}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: "Make a finding" })).toBeNull();
+    fireEvent.click(screen.getByText("Slab × Beam"));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Make a finding" }),
+    );
+
+    expect(await screen.findByText("Saved as finding #7.")).toBeTruthy();
+    expect(onMakeFinding).toHaveBeenCalledWith(report.clashes[1]);
+  });
+});

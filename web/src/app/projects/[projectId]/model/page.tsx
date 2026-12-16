@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ModelViewer from "@/components/viewer/ModelViewer";
+import { signInProviders } from "@/lib/auth";
 import { getProject, listProjects } from "@/lib/projects";
 
 export function generateStaticParams() {
@@ -48,6 +49,11 @@ export default async function ModelPage(
         models={project.models}
         clashesUrl={project.clashesUrl}
         changesUrl={project.changesUrl}
+        project={
+          signInProviders().length > 0
+            ? { slug: project.id, name: project.name }
+            : undefined
+        }
       />
     </div>
   );

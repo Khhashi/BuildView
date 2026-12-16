@@ -6,16 +6,19 @@ import {
   type Clash,
   type ClashReport,
 } from "./clash-report";
+import { MakeFindingButton } from "./MakeFindingButton";
 import { isWide } from "./screen";
 
 type Props = {
   report: ClashReport;
   /** Shows a clash in 3D. Resolves to false if its objects are not in the models. */
   onShow: (clash: Clash) => Promise<boolean>;
+  /** Saves a clash as a finding and resolves to its number. Left out when the person may not. */
+  onMakeFinding?: (clash: Clash) => Promise<number>;
 };
 
 /** List of clashes. Choosing one highlights its two objects and zooms to them. */
-export function ClashPanel({ report, onShow }: Props) {
+export function ClashPanel({ report, onShow, onMakeFinding }: Props) {
   // Folded on phones at first, and again after choosing, so the model stays visible.
   const [open, setOpen] = useState(isWide);
   const [active, setActive] = useState<number | null>(null);
@@ -66,6 +69,12 @@ export function ClashPanel({ report, onShow }: Props) {
               </li>
             ))}
           </ol>
+          {onMakeFinding && active !== null && (
+            <MakeFindingButton
+              key={active}
+              onMake={() => onMakeFinding(report.clashes[active]!)}
+            />
+          )}
           {missing && (
             <p
               role="alert"
