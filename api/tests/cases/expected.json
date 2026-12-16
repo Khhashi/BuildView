@@ -1,0 +1,26 @@
+{
+  "crossing": [
+    {
+      "structure": "0WALL000000000000000AA",
+      "hvac": "0DUCT00000000000000000",
+      "overlap_mm": 200
+    }
+  ],
+  "touching": [],
+  "within-tolerance": [],
+  "inside": [
+    {
+      "structure": "0WALL000000000000000AA",
+      "hvac": "0DUCT03000000000000000",
+      "overlap_mm": 100
+    }
+  ],
+  "apart": [],
+  "millimetres": [
+    {
+      "structure": "0WALL000000000000000AA",
+      "hvac": "0DUCT05000000000000000",
+      "overlap_mm": 200
+    }
+  ]
+}
