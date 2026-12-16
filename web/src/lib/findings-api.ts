@@ -193,6 +193,11 @@ export function findingsApi({
       call<{ url: string; expires_in_s: number }>(
         `${base(slug)}/models/${encodeURIComponent(system)}/${version}/link`,
       ),
+    clashes: (slug: string) => call<unknown>(`${base(slug)}/clashes`),
+    changes: (slug: string, system: string) =>
+      call<unknown>(
+        `${base(slug)}/models/${encodeURIComponent(system)}/changes`,
+      ),
     /** Uploads an IFC file. `onProgress` gets 0–1 while the file is sent. */
     upload: async (
       slug: string,

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import ModelViewer from "@/components/viewer/ModelViewer";
 import type { ModelSource } from "@/components/viewer/engine";
 import { ApiError, latestVersions, type ApiProject } from "@/lib/findings-api";
@@ -13,6 +13,8 @@ export function TeamModelViewer({ slug }: { slug: string }) {
   const [loaded, setLoaded] = useState<{
     project: ApiProject;
     models: ModelSource[];
+    /** The system whose newest version was uploaded last, if it has an earlier one. */
+    changedSystem: string | null;
   } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -20,7 +22,11 @@ export function TeamModelViewer({ slug }: { slug: string }) {
     let current = true;
     (async () => {
       const project = await api.project(slug);
-      const latest = latestVersions(await api.versions(slug));
+      const versions = await api.versions(slug);
+      const latest = latestVersions(versions);
+      const changed = latest
+        .filter((v) => v.version > 1)
+        .sort((a, b) => b.uploaded_at.localeCompare(a.uploaded_at))[0];
       // Links work for 5 minutes, which is enough to start the downloads.
       const models = await Promise.all(
         latest.map(async (v) => ({
@@ -28,7 +34,8 @@ export function TeamModelViewer({ slug }: { slug: string }) {
           url: (await api.versionLink(slug, v.system, v.version)).url,
         })),
       );
-      if (current) setLoaded({ project, models });
+      if (current)
+        setLoaded({ project, models, changedSystem: changed?.system ?? null });
     })().catch((e: unknown) => {
       if (!current) return;
       setProblem(
@@ -45,6 +52,13 @@ export function TeamModelViewer({ slug }: { slug: string }) {
       current = false;
     };
   }, [api, slug]);
+
+  const loadClashes = useCallback(() => api.clashes(slug), [api, slug]);
+  const changedSystem = loaded?.changedSystem ?? null;
+  const loadChanges = useCallback(
+    async () => (changedSystem ? api.changes(slug, changedSystem) : null),
+    [api, slug, changedSystem],
+  );
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 md:p-6">
@@ -71,6 +85,8 @@ export function TeamModelViewer({ slug }: { slug: string }) {
         <ModelViewer
           models={loaded.models}
           project={{ slug, name: loaded.project.name }}
+          loadClashes={loaded.models.length >= 2 ? loadClashes : undefined}
+          loadChanges={loadChanges}
         />
       )}
     </div>

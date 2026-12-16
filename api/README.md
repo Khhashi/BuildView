@@ -40,6 +40,9 @@ Settings come from environment variables (see [`.env.example`](../.env.example))
 | `GET /projects/{slug}/models` | Every version, by system, newest first. |
 | `GET /projects/{slug}/models/{system}/{version}/link` | A download link for one version that works for 5 minutes. |
 
+| `GET /projects/{slug}/clashes` | Clashes between the newest versions of the project's systems (`tolerance_mm`, `exact` as for `/clashes/boxes`). Empty with fewer than two systems. |
+| `GET /projects/{slug}/models/{system}/changes` | What changed in the system's newest version since the one before, with `from_version` and `to_version`. 404 with only one version. |
+
 All `/projects` endpoints need `Authorization: Bearer <token>` from the web app's `/api/auth/token`, and answer 401 without it. Viewers may read; editors and owners may change findings.
 
 Try it with a sample model:

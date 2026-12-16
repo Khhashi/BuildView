@@ -22,16 +22,28 @@ import { ChangesPanel } from "./ChangesPanel";
 import { ViewerFilters } from "./ViewerFilters";
 import { ViewerToolbar } from "./ViewerToolbar";
 
+async function fetchJson(url: string): Promise<unknown> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
 /** Shows one or more IFC models from the same project in 3D. */
 export default function IfcViewer({
   models,
   clashesUrl,
   changesUrl,
   project,
+  loadClashes,
+  loadChanges,
 }: {
   models: ModelSource[];
   clashesUrl?: string;
   changesUrl?: string;
+  /** Gets clash results another way than a public file, e.g. from the API. */
+  loadClashes?: () => Promise<unknown>;
+  /** Gets a model comparison another way than a public file. Null means none. */
+  loadChanges?: () => Promise<unknown | null>;
   /** Shows the team's findings for this project when sign-in is set up. */
   project?: { slug: string; name: string };
 }) {
@@ -55,33 +67,29 @@ export default function IfcViewer({
   );
 
   useEffect(() => {
-    if (!viewer || !changesUrl) return;
+    if (!viewer || (!changesUrl && !loadChanges)) return;
     let current = true;
-    fetch(changesUrl)
-      .then((response) =>
-        response.ok ? response.json() : Promise.reject(response.status),
-      )
-      .then((data) => current && setChanges(parseChangeReport(data)))
+    const load = loadChanges ?? (() => fetchJson(changesUrl!));
+    load()
+      .then((data) => current && data && setChanges(parseChangeReport(data)))
       .catch((error: unknown) => console.warn("No model comparison:", error));
     return () => {
       current = false;
     };
-  }, [viewer, changesUrl]);
+  }, [viewer, changesUrl, loadChanges]);
 
   // Clash results are a small JSON file. A missing file just means no list.
   useEffect(() => {
-    if (!viewer || !clashesUrl) return;
+    if (!viewer || (!clashesUrl && !loadClashes)) return;
     let current = true;
-    fetch(clashesUrl)
-      .then((response) =>
-        response.ok ? response.json() : Promise.reject(response.status),
-      )
+    const load = loadClashes ?? (() => fetchJson(clashesUrl!));
+    load()
       .then((data) => current && setClashes(parseClashReport(data)))
       .catch((error: unknown) => console.warn("No clash results:", error));
     return () => {
       current = false;
     };
-  }, [viewer, clashesUrl]);
+  }, [viewer, clashesUrl, loadClashes]);
 
   useEffect(() => {
     const container = containerRef.current;
