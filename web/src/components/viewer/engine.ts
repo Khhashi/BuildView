@@ -2,6 +2,7 @@ import * as OBC from "@thatopen/components";
 import * as FRAGS from "@thatopen/fragments";
 import * as THREE from "three";
 import { ModelLoadError, type LoadStage } from "./progress";
+import { sortFloorNames } from "./filters";
 import { isClick, toModelIdMap, type Selection } from "./selection";
 import { views, type Projection, type ViewName } from "./views";
 
@@ -34,6 +35,10 @@ export type Viewer = {
   setProjection: (projection: Projection) => Promise<void>;
   /** Highlights one object, or clears the highlight with `null`. */
   select: (selection: Selection | null) => Promise<void>;
+  /** Names of the floors in all loaded models, lowest first. */
+  listFloors: () => Promise<string[]>;
+  /** Shows only one floor, or every floor with `null`. */
+  showFloor: (floor: string | null) => Promise<void>;
   /** Attributes, type, property sets and quantities of one object. */
   getItemData: (selection: Selection) => Promise<FRAGS.ItemData | null>;
   dispose: () => void;
@@ -134,6 +139,28 @@ export async function createViewer(
     await fragments.core.update(true);
   }
 
+  const classifier = components.get(OBC.Classifier);
+  const hider = components.get(OBC.Hider);
+
+  // Objects are grouped by the name of their floor (IfcBuildingStorey).
+  // Floors with the same name in different models end up in one group.
+  async function listFloors() {
+    classifier.list.delete("Floors");
+    await classifier.byIfcBuildingStorey({ classificationName: "Floors" });
+    const groups = classifier.list.get("Floors");
+    return groups ? sortFloorNames([...groups.keys()]) : [];
+  }
+
+  async function showFloor(floor: string | null) {
+    const group = floor ? classifier.list.get("Floors")?.get(floor) : undefined;
+    if (group) {
+      await hider.isolate(await group.get());
+    } else {
+      await hider.set(true);
+    }
+    await fragments.core.update(true);
+  }
+
   async function getItemData(selection: Selection) {
     const data = await fragments.getData(toModelIdMap(selection), {
       attributesDefault: true,
@@ -181,6 +208,8 @@ export async function createViewer(
     setView,
     setProjection,
     select,
+    listFloors,
+    showFloor,
     getItemData,
     dispose: () => {
       canvas.removeEventListener("pointerdown", onPointerDown);

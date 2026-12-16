@@ -6,6 +6,7 @@ import { LoadStatus } from "./LoadStatus";
 import { describeLoadError, type Status } from "./progress";
 import { ObjectDetailsPanel } from "./ObjectDetailsPanel";
 import type { Selection } from "./selection";
+import { ViewerFilters } from "./ViewerFilters";
 import { ViewerToolbar } from "./ViewerToolbar";
 
 /** Shows one or more IFC models from the same project in 3D. */
@@ -95,6 +96,7 @@ export default function IfcViewer({ models }: { models: ModelSource[] }) {
       />
       <LoadStatus status={status} onRetry={retry} />
       {viewer && <ViewerToolbar viewer={viewer} />}
+      {viewer && <ViewerFilters viewer={viewer} />}
       {viewer && selection && (
         <ObjectDetailsPanel
           key={`${selection.modelId}:${selection.localId}`}
