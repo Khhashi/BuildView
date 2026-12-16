@@ -36,10 +36,10 @@ Help construction teams view building models, find design conflicts and review c
 
 ## Phase 4 – Team workspace
 
-- [ ] Add PostgreSQL (Neon), model storage (Cloudflare R2) and access rules for each project.
-- [ ] Support model uploads and version history.
-- [ ] Let teams create issues from findings and add priority, comments and status.
-- [ ] Link each finding to objects in the 3D viewer.
+- [x] Add PostgreSQL (Neon), model storage (Cloudflare R2) and access rules for each project. *Members are viewers, editors or owners; sign-in with Microsoft or Google (Better Auth).*
+- [x] Support model uploads and version history. *Versions per building system, with clash and change lists for the newest ones.*
+- [x] Let teams create issues from findings and add priority, comments and status.
+- [x] Link each finding to objects in the 3D viewer.
 
 **Done when:** Team members can review and track findings over time.
 
@@ -56,10 +56,10 @@ Help construction teams view building models, find design conflicts and review c
 ## Phase 6 – First release
 
 - [ ] Test the full process, from upload to report.
-- [ ] Check access rules, upload limits and separation between projects.
+- [x] Check access rules, upload limits and separation between projects.
 - [ ] Test speed with realistic building models.
 - [ ] Launch a demo with licensed sample data.
-- [ ] Publish setup steps and known limits.
+- [x] Publish setup steps and known limits. *In the README.*
 
 **Done when:** A working demo is available and its limits are clear.
 

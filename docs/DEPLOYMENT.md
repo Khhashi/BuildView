@@ -68,6 +68,11 @@ The browser downloads model files straight from R2 using short-lived signed link
 - Settings with secrets or addresses use `sync: false`. Render asks for their values when it creates the services:
   - `ALLOWED_ORIGINS`: the web app's address on Vercel, e.g. `https://buildview.vercel.app`. Vercel's preview links have their own addresses, so previews cannot call the API unless their address is added too.
 
+## When deploys happen
+
+- **API (Render):** `render.yaml` sets `autoDeployTrigger: checksPass`, so Render deploys a commit on `main` only after every GitHub Actions check on it has passed (lint, types, tests, the Docker build). A failing check stops the deploy; Render keeps running the last good version. `/health` must answer before Render sends traffic to a new version.
+- **Web (Vercel):** Vercel builds every push. Production follows `main`, and pull requests get preview links. Vercel's own build runs `next build`, so a commit that does not build is never published.
+
 ## Vercel (web app)
 
 1. In Vercel: **Add New > Project**, pick this repository and set **Root Directory** to `web`. Vercel finds Next.js by itself.

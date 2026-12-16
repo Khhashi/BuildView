@@ -14,6 +14,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Setup steps for running everything locally with sign-in, a list of known limits, and how deploys wait for the checks.
 - Tests that keep projects apart and that send broken and hostile model files.
 - Team projects check their own models: the 3D viewer lists clashes between the newest versions of each system and what changed in the latest upload, straight from the stored files (`GET /projects/{slug}/clashes` and `GET /projects/{slug}/models/{system}/changes`).
 - Team projects in the web app: start a project from the Projects page, upload one IFC file per building system with a progress bar, see every version, and open the newest versions together in the 3D viewer with findings.
