@@ -35,4 +35,7 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/health', timeout=4)"
 # Render sets PORT. Uploaded models are kept in /tmp only while they are read.
-CMD ["sh", "-c", "exec uvicorn buildview_api.main:app --host 0.0.0.0 --port ${PORT} --proxy-headers"]
+# With a database, bring its tables up to date first: Render's free plan has no
+# pre-deploy step, and Alembic does nothing when they already are. If it fails,
+# the container stops and Render keeps the previous version running.
+CMD ["sh", "-c", "if [ -n \"$DATABASE_URL\" ]; then alembic upgrade head || exit 1; fi; exec uvicorn buildview_api.main:app --host 0.0.0.0 --port ${PORT} --proxy-headers"]
