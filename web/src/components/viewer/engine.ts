@@ -27,6 +27,14 @@ const OTHER_STYLE: FRAGS.MaterialDefinition = {
   color: new THREE.Color("#2563eb"),
 };
 
+/** Everything else while a clash or change is shown: faint, so hidden objects show. */
+const GHOST_STYLE: FRAGS.MaterialDefinition = {
+  color: new THREE.Color("#cbd5e1"),
+  renderedFaces: FRAGS.RenderedFaces.TWO,
+  opacity: 0.12,
+  transparent: true,
+};
+
 /** Colours for objects in a model comparison. */
 const CHANGE_STYLES: Record<"added" | "changed", FRAGS.MaterialDefinition> = {
   added: { ...SELECTED_STYLE, color: new THREE.Color("#16a34a") },
@@ -210,7 +218,20 @@ export async function createViewer(
     return ids && ids.size > 0 ? { [system]: ids } : null;
   }
 
-  /** Highlights each group of objects in its own style and zooms to all of them. */
+  /** All objects with geometry in the visible models. */
+  async function allVisibleItems() {
+    const map: Record<string, Set<number>> = {};
+    for (const [id, model] of fragments.list) {
+      if (model.object.visible)
+        map[id] = new Set(await model.getItemsIdsWithGeometry());
+    }
+    return map;
+  }
+
+  /**
+   * Highlights each group of objects in its own style and zooms to all of them.
+   * Everything else turns faint, so an object inside another one can be seen.
+   */
   async function focus(
     parts: {
       map: Record<string, Set<number>>;
@@ -218,6 +239,7 @@ export async function createViewer(
     }[],
   ) {
     await fragments.resetHighlight();
+    await fragments.highlight(GHOST_STYLE, await allVisibleItems());
     const box = new THREE.Box3();
     for (const { map, style } of parts) {
       await fragments.highlight(style, map);
