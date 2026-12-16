@@ -10,7 +10,6 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Response, UploadFile, status
-from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -27,7 +26,7 @@ from buildview_api.links import LINK_SECONDS
 from buildview_api.models import ModelVersion
 from buildview_api.models_router import VersionDiffOut, version_diff
 from buildview_api.projects import project_for
-from buildview_api.storage import LocalStorage, ModelStorage, app_storage
+from buildview_api.storage import ModelStorage, SignedLinks, app_storage
 
 router = APIRouter(prefix="/projects/{slug}/models", tags=["model versions"])
 checks_router = APIRouter(prefix="/projects/{slug}", tags=["model versions"])
@@ -187,22 +186,23 @@ def version_link(
 
 
 @files_router.get("/local-files/{key:path}", include_in_schema=False)
-def local_file(
+def signed_file(
     key: str,
     storage: Storage,
     expires: Annotated[int, Query()],
     signature: Annotated[str, Query(max_length=64)],
-) -> FileResponse:
-    """Serves a file from local storage, for local work without R2."""
-    if not isinstance(storage, LocalStorage) or not storage.check(key, expires, signature):
+) -> Response:
+    """Serves a file from a storage without its own links (a local folder or the
+    database), when the link's signature is right and it has not expired."""
+    if not isinstance(storage, SignedLinks) or not storage.check(key, expires, signature):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found.")
     try:
-        path = storage.path_for(key)
+        data = storage.get(key)
     except KeyError as error:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found.") from error
-    if not path.is_file():
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found.")
-    return FileResponse(path, media_type=IFC_CONTENT_TYPE)
+    return Response(
+        data, media_type=IFC_CONTENT_TYPE, headers={"Cache-Control": "private, max-age=300"}
+    )
 
 
 def _latest(session: Session, project_id: uuid.UUID) -> dict[str, ModelVersion]:

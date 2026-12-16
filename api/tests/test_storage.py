@@ -50,3 +50,27 @@ def test_r2_needs_all_four_settings():
         R2Storage.from_settings(
             load_settings({"R2_ACCOUNT_ID": "a", "R2_ACCESS_KEY_ID": "b", "R2_BUCKET": "c"})
         )
+
+
+def test_the_app_picks_storage_from_the_settings(monkeypatch, tmp_path):
+    from buildview_api import storage as storage_module
+
+    def pick(env):
+        monkeypatch.setattr(storage_module, "load_settings", lambda: load_settings(env))
+        storage_module.app_storage.cache_clear()
+        try:
+            return storage_module.app_storage()
+        finally:
+            storage_module.app_storage.cache_clear()
+
+    folder = {"LOCAL_STORAGE_DIR": str(tmp_path)}
+    database = {
+        "DATABASE_URL": "postgresql://u@localhost/db",
+        "RENDER_EXTERNAL_URL": "https://api.x",
+    }
+    assert isinstance(pick(folder), storage_module.LocalStorage)
+    picked = pick(database)
+    assert isinstance(picked, storage_module.DatabaseStorage)
+    assert picked.download_url("k", 60).startswith("https://api.x/local-files/k?")
+    with pytest.raises(MissingSettingError):
+        pick({})

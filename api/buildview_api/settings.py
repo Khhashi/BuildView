@@ -45,7 +45,10 @@ def load_settings(env: dict[str, str] | None = None) -> Settings:
         anthropic_api_key=get("ANTHROPIC_API_KEY"),
         web_app_url=get("WEB_APP_URL"),
         local_storage_dir=get("LOCAL_STORAGE_DIR"),
-        public_api_url=get("PUBLIC_API_URL") or "http://localhost:8000",
+        # Render sets RENDER_EXTERNAL_URL to the service's own address.
+        public_api_url=get("PUBLIC_API_URL")
+        or get("RENDER_EXTERNAL_URL")
+        or "http://localhost:8000",
     )
 
 

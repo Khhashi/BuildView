@@ -12,6 +12,7 @@ from urllib.parse import quote
 
 import boto3
 from botocore.config import Config
+from sqlalchemy import Engine, text
 
 from buildview_api.settings import Settings, load_settings, require
 
@@ -105,14 +106,39 @@ class MemoryStorage:
         return f"memory://{key}?upload&type={content_type}&expires={expires_s}"
 
 
-class LocalStorage:
-    """Keeps files in a folder, for local work without R2. Links point back to the
-    API (GET /local-files/...) and are signed with a key made when the API starts."""
+class SignedLinks:
+    """Download links that point back to the API (GET /local-files/...) and are
+    signed, so they work for one file and only until they expire. Used by the
+    storages that have no link service of their own."""
 
-    def __init__(self, folder: Path, api_url: str, key: bytes | None = None) -> None:
-        self.folder = folder.resolve()
+    def __init__(self, api_url: str, key: bytes | None = None) -> None:
         self.api_url = api_url.rstrip("/")
         self.key = key or os.urandom(32)
+
+    def signature(self, key: str, expires_at: int) -> str:
+        message = f"{key}\n{expires_at}".encode()
+        return hmac.new(self.key, message, hashlib.sha256).hexdigest()
+
+    def check(self, key: str, expires_at: int, signature: str) -> bool:
+        return expires_at >= time.time() and hmac.compare_digest(
+            self.signature(key, expires_at), signature
+        )
+
+    def download_url(self, key: str, expires_s: int) -> str:
+        expires_at = int(time.time()) + expires_s
+        signature = self.signature(key, expires_at)
+        return f"{self.api_url}/local-files/{quote(key)}?expires={expires_at}&signature={signature}"
+
+    def upload_url(self, key: str, content_type: str, expires_s: int) -> str:
+        raise NotImplementedError("This storage takes uploads through the API only.")
+
+
+class LocalStorage(SignedLinks):
+    """Keeps files in a folder, for local work without R2."""
+
+    def __init__(self, folder: Path, api_url: str, key: bytes | None = None) -> None:
+        super().__init__(api_url, key)
+        self.folder = folder.resolve()
 
     def path_for(self, key: str) -> Path:
         path = (self.folder / key).resolve()
@@ -134,29 +160,52 @@ class LocalStorage:
     def delete(self, key: str) -> None:
         self.path_for(key).unlink(missing_ok=True)
 
-    def signature(self, key: str, expires_at: int) -> str:
-        message = f"{key}\n{expires_at}".encode()
-        return hmac.new(self.key, message, hashlib.sha256).hexdigest()
 
-    def check(self, key: str, expires_at: int, signature: str) -> bool:
-        return expires_at >= time.time() and hmac.compare_digest(
-            self.signature(key, expires_at), signature
-        )
+class DatabaseStorage(SignedLinks):
+    """Keeps files in the model_files table, so uploads work with only PostgreSQL
+    (for example Neon's free plan) and no file storage account. Fine for the small
+    to medium models a free database has room for; use R2 for big ones."""
 
-    def download_url(self, key: str, expires_s: int) -> str:
-        expires_at = int(time.time()) + expires_s
-        signature = self.signature(key, expires_at)
-        return f"{self.api_url}/local-files/{quote(key)}?expires={expires_at}&signature={signature}"
+    def __init__(self, engine: Engine, api_url: str, key: bytes | None = None) -> None:
+        super().__init__(api_url, key)
+        self.engine = engine
 
-    def upload_url(self, key: str, content_type: str, expires_s: int) -> str:
-        raise NotImplementedError("Local storage takes uploads through the API only.")
+    def put(self, key: str, data: bytes, content_type: str) -> None:
+        with self.engine.begin() as connection:
+            connection.execute(
+                text(
+                    "INSERT INTO model_files (key, content_type, data) VALUES (:key, :type, :data)"
+                    " ON CONFLICT (key) DO UPDATE SET content_type = :type, data = :data"
+                ),
+                {"key": key, "type": content_type, "data": data},
+            )
+
+    def get(self, key: str) -> bytes:
+        with self.engine.connect() as connection:
+            data = connection.scalar(
+                text("SELECT data FROM model_files WHERE key = :key"), {"key": key}
+            )
+        if data is None:
+            raise KeyError(key)
+        return bytes(data)
+
+    def delete(self, key: str) -> None:
+        with self.engine.begin() as connection:
+            connection.execute(text("DELETE FROM model_files WHERE key = :key"), {"key": key})
 
 
 @cache
 def app_storage() -> ModelStorage:
-    """The storage the app uses: R2 when it is set up, else a local folder when
-    LOCAL_STORAGE_DIR is set. Otherwise it explains that R2 is missing."""
+    """The storage the app uses, in this order: R2 when it is set up; a local
+    folder when LOCAL_STORAGE_DIR is set; the database when DATABASE_URL is set.
+    Otherwise it explains that R2 is missing."""
     settings = load_settings()
-    if settings.r2_bucket or not settings.local_storage_dir:
+    if settings.r2_bucket:
         return R2Storage.from_settings(settings)
-    return LocalStorage(Path(settings.local_storage_dir), settings.public_api_url)
+    if settings.local_storage_dir:
+        return LocalStorage(Path(settings.local_storage_dir), settings.public_api_url)
+    if settings.database_url:
+        from buildview_api.db import make_engine
+
+        return DatabaseStorage(make_engine(settings.database_url), settings.public_api_url)
+    return R2Storage.from_settings(settings)

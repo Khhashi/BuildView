@@ -15,7 +15,7 @@ BuildView is a tool for construction teams. It helps people view 3D building mod
 **[Wiki](https://github.com/Khhashi/BuildView/wiki)** | **[Roadmap](docs/ROADMAP.md)** | **[Architecture](docs/ARCHITECTURE.md)** | **[Testing](docs/TESTING.md)** | **[Deployment](docs/DEPLOYMENT.md)** | **[Contributing](CONTRIBUTING.md)**
 
 > [!NOTE]
-> **Early development:** The 3D viewer, model checks and the team workspace work. The demo runs at **[buildview-ashy.vercel.app](https://buildview-ashy.vercel.app)** (web) and **[buildview-api.onrender.com](https://buildview-api.onrender.com/health)** (API). Sign-in, uploads and findings turn on there once the database, R2 and sign-in keys are added. AI is not built yet.
+> **Early development:** The 3D viewer, model checks and the team workspace work. The demo runs at **[buildview-ashy.vercel.app](https://buildview-ashy.vercel.app)** (web) and **[buildview-api.onrender.com](https://buildview-api.onrender.com/health)** (API). Sign-in, uploads and findings turn on there once the database and sign-in keys are added (R2 is optional: without it, models are kept in the database). AI is not built yet.
 
 ![The BuildView 3D viewer with floor and system filters, a clash list and a roof slab clashing with the chimney](assets/screenshot-viewer.webp)
 

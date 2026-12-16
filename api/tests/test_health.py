@@ -61,3 +61,16 @@ def test_health_answers_503_when_a_configured_service_is_down(monkeypatch):
 
     assert response.status_code == 503
     assert response.json() == {"status": "degraded", "checks": {"database": "unreachable"}}
+
+
+def test_storage_without_r2_follows_the_folder_or_the_database():
+    from buildview_api.health import check_storage
+    from buildview_api.settings import load_settings
+
+    always = lambda host, port: True  # noqa: E731
+    never = lambda host, port: False  # noqa: E731
+    db = {"DATABASE_URL": "postgresql://u@db.example/x"}
+    assert check_storage(load_settings({}), always) == "not_configured"
+    assert check_storage(load_settings({"LOCAL_STORAGE_DIR": "models"}), never) == "ok"
+    assert check_storage(load_settings(db), always) == "ok"
+    assert check_storage(load_settings(db), never) == "unreachable"

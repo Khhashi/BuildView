@@ -14,6 +14,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Uploaded models can be kept in the PostgreSQL database when Cloudflare R2 is not set up, so uploads work on free Neon and Render without a storage account.
 - Team projects can switch the clash list to the exact check of the real shapes.
 - Owners can delete a project, with its findings, team and stored model files, after typing its address to confirm.
 - The API brings the database tables up to date when it starts, so deploys on Render's free plan need no manual migration step.

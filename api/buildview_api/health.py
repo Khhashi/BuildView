@@ -33,7 +33,10 @@ def check_database(settings: Settings, connect=can_connect) -> CheckResult:
 
 def check_storage(settings: Settings, connect=can_connect) -> CheckResult:
     if not (settings.r2_account_id and settings.r2_bucket):
-        return "not_configured"
+        # Without R2, files go to a local folder or into the database.
+        if settings.local_storage_dir:
+            return "ok"
+        return check_database(settings, connect)
     host = f"{settings.r2_account_id}.r2.cloudflarestorage.com"
     return "ok" if connect(host, 443) else "unreachable"
 
