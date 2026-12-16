@@ -15,15 +15,19 @@
     "test:watch": "vitest",
     "predev": "node scripts/copy-viewer-assets.mjs",
     "prebuild": "node scripts/copy-viewer-assets.mjs",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "auth:migrate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/migrate-auth.mts"
   },
   "dependencies": {
     "@thatopen/components": "3.6",
     "@thatopen/fragments": "3.6",
+    "better-auth": "^1.7.30",
     "camera-controls": "^3.1.2",
     "next": "16.5.1",
+    "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
     "three": "^0.187.0",
     "web-ifc": "^0.0.81"
   },
@@ -33,6 +37,7 @@
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.187.0",

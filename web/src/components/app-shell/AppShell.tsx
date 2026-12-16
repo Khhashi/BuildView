@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { UserMenu } from "@/components/auth/UserMenu";
+import { signInProviders } from "@/lib/auth";
 import { NavLinks, NavLinksFallback } from "./NavLinks";
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -21,6 +23,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Image src="/buildview-logo.svg" alt="" width={28} height={28} />
           BuildView
         </Link>
+        <div className="ml-auto">
+          <UserMenu enabled={signInProviders().length > 0} />
+        </div>
       </header>
 
       <div className="flex flex-1 flex-col md:flex-row">
