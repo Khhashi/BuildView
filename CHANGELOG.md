@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- `POST /models/summary` in the API: upload an IFC file and get its floors, units and object counts.
 - IFC reading in the API with IfcOpenShell: schema, project name, length unit, floors with heights in metres and object counts per IFC class.
 - FastAPI service in `api/` with `/` and `/health`, tests, Ruff and a GitHub Actions workflow.
 - Building system filter in the 3D viewer: show or hide architecture, structure, HVAC and other models.
