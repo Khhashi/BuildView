@@ -63,6 +63,33 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
   low: "Low",
 };
 
+export type ModelVersion = {
+  system: string;
+  version: number;
+  file_name: string;
+  size_bytes: number;
+  schema_name: string;
+  element_total: number;
+  uploaded_by: string;
+  uploaded_at: string;
+};
+
+/** The newest version of each system, by system name. */
+export function latestVersions(versions: ModelVersion[]): ModelVersion[] {
+  const latest = new Map<string, ModelVersion>();
+  for (const v of versions) {
+    const current = latest.get(v.system);
+    if (!current || v.version > current.version) latest.set(v.system, v);
+  }
+  return [...latest.values()].sort((a, b) => a.system.localeCompare(b.system));
+}
+
+/** "850 KB", "12.4 MB". */
+export function formatSize(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 /** Why a call failed, in terms the panel can act on. */
 export type ApiProblem =
   | "signed-out" // No token, or the API refused it (401).
@@ -158,6 +185,61 @@ export function findingsApi({
       call<void>(`${base(slug)}/members/${encodeURIComponent(email)}`, {
         method: "DELETE",
       }),
+    myProjects: () => call<ApiProject[]>("/projects"),
+    createNamedProject: (name: string) =>
+      call<ApiProject>("/projects", { method: "POST", body: json({ name }) }),
+    versions: (slug: string) => call<ModelVersion[]>(`${base(slug)}/models`),
+    versionLink: (slug: string, system: string, version: number) =>
+      call<{ url: string; expires_in_s: number }>(
+        `${base(slug)}/models/${encodeURIComponent(system)}/${version}/link`,
+      ),
+    /** Uploads an IFC file. `onProgress` gets 0–1 while the file is sent. */
+    upload: async (
+      slug: string,
+      system: string,
+      file: File,
+      onProgress: (fraction: number) => void,
+    ): Promise<ModelVersion> => {
+      const token = await getToken();
+      if (!token) throw new ApiError("signed-out", "Sign in to upload models.");
+      const form = new FormData();
+      form.append("system", system);
+      form.append("file", file);
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", `${baseUrl}${base(slug)}/models`);
+        xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable) onProgress(event.loaded / event.total);
+        };
+        xhr.onload = () => {
+          let body: { detail?: unknown } = {};
+          try {
+            body = JSON.parse(xhr.responseText) as typeof body;
+          } catch {
+            // Not JSON.
+          }
+          if (xhr.status === 201)
+            return resolve(body as unknown as ModelVersion);
+          const problem =
+            PROBLEMS[xhr.status] ??
+            (xhr.status === 413 || xhr.status === 415 ? "invalid" : "offline");
+          const message =
+            typeof body.detail === "string"
+              ? body.detail
+              : `The upload failed (${xhr.status}). Try again.`;
+          reject(new ApiError(problem, message));
+        };
+        xhr.onerror = () =>
+          reject(
+            new ApiError(
+              "offline",
+              "Could not reach the BuildView API. Try again.",
+            ),
+          );
+        xhr.send(form);
+      });
+    },
     list: (slug: string) => call<Finding[]>(`${base(slug)}/findings`),
     get: (slug: string, number: number) =>
       call<FindingDetail>(`${base(slug)}/findings/${number}`),

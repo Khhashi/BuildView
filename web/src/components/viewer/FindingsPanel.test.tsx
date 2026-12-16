@@ -50,7 +50,7 @@ function fakeApi(overrides: Partial<FindingsApi> = {}): FindingsApi {
     update: vi.fn(),
     comment: vi.fn(),
     ...overrides,
-  };
+  } as unknown as FindingsApi;
 }
 
 function renderPanel(api: FindingsApi, onShow = vi.fn(async () => true)) {

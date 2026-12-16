@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  formatSize,
+  latestVersions,
+  type ModelVersion,
   findingAbout,
   ApiError,
   findingsApi,
@@ -118,5 +121,29 @@ describe("findingAbout", () => {
       findingAbout([made], [{ system: "Structure", guid: "a" }]),
     ).toBeUndefined();
     expect(findingAbout([], [{ system: "HVAC", guid: "a" }])).toBeUndefined();
+  });
+});
+
+describe("latestVersions and formatSize", () => {
+  const v = (system: string, version: number) =>
+    ({ system, version }) as ModelVersion;
+
+  it("keeps the newest version of each system, by name", () => {
+    const latest = latestVersions([
+      v("Structure", 1),
+      v("HVAC", 1),
+      v("HVAC", 3),
+      v("HVAC", 2),
+    ]);
+    expect(latest.map((x) => `${x.system} ${x.version}`)).toEqual([
+      "HVAC 3",
+      "Structure 1",
+    ]);
+  });
+
+  it("writes sizes people can read", () => {
+    expect(formatSize(200)).toBe("1 KB");
+    expect(formatSize(850 * 1024)).toBe("850 KB");
+    expect(formatSize(13_000_000)).toBe("12.4 MB");
   });
 });
