@@ -1,0 +1,74 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { ClashReport } from "./clash-report";
+import { ClashPanel } from "./ClashPanel";
+
+afterEach(cleanup);
+
+const report: ClashReport = {
+  tolerance_mm: 10,
+  systems: [],
+  clashes: [
+    {
+      a: { system: "Architecture", guid: "a1", ifc_class: "IfcSlab" },
+      b: { system: "Structure", guid: "b1", ifc_class: "IfcChimney" },
+      overlap_mm: 700,
+      center_m: [0, 0, 0],
+    },
+    {
+      a: { system: "Architecture", guid: "a2", ifc_class: "IfcSlab" },
+      b: { system: "Structure", guid: "b2", ifc_class: "IfcBeam" },
+      overlap_mm: 212,
+      center_m: [0, 0, 0],
+    },
+  ],
+};
+
+describe("ClashPanel", () => {
+  it("lists the clashes with their size", () => {
+    render(<ClashPanel report={report} onShow={vi.fn(async () => true)} />);
+
+    const items = within(screen.getByRole("list")).getAllByRole("button");
+    expect(items.map((item) => item.textContent)).toEqual([
+      "Slab × ChimneyArchitecture / Structure700 mm",
+      "Slab × BeamArchitecture / Structure212 mm",
+    ]);
+    expect(screen.getByRole("button", { name: /Clashes \(2\)/ })).toBeDefined();
+  });
+
+  it("shows the chosen clash and marks it", async () => {
+    const onShow = vi.fn(async () => true);
+    render(<ClashPanel report={report} onShow={onShow} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Slab × Beam/ }));
+
+    expect(onShow).toHaveBeenCalledWith(report.clashes[1]);
+    expect(
+      screen
+        .getByRole("button", { name: /Slab × Beam/ })
+        .getAttribute("aria-current"),
+    ).toBe("true");
+  });
+
+  it("says so when the objects are not in the models", async () => {
+    render(<ClashPanel report={report} onShow={vi.fn(async () => false)} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Slab × Chimney/ }));
+
+    expect(await screen.findByRole("alert")).toBeDefined();
+  });
+
+  it("can be folded away", () => {
+    render(<ClashPanel report={report} onShow={vi.fn(async () => true)} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Clashes/ }));
+
+    expect(screen.queryByRole("list")).toBeNull();
+  });
+});

@@ -6,11 +6,19 @@ import { LoadStatus } from "./LoadStatus";
 import { describeLoadError, type Status } from "./progress";
 import { ObjectDetailsPanel } from "./ObjectDetailsPanel";
 import type { Selection } from "./selection";
+import { parseClashReport, type Clash, type ClashReport } from "./clash-report";
+import { ClashPanel } from "./ClashPanel";
 import { ViewerFilters } from "./ViewerFilters";
 import { ViewerToolbar } from "./ViewerToolbar";
 
 /** Shows one or more IFC models from the same project in 3D. */
-export default function IfcViewer({ models }: { models: ModelSource[] }) {
+export default function IfcViewer({
+  models,
+  clashesUrl,
+}: {
+  models: ModelSource[];
+  clashesUrl?: string;
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<Status>({
     state: "loading",
@@ -19,6 +27,22 @@ export default function IfcViewer({ models }: { models: ModelSource[] }) {
   const [attempt, setAttempt] = useState(0);
   const [viewer, setViewer] = useState<Viewer | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
+  const [clashes, setClashes] = useState<ClashReport | null>(null);
+
+  // Clash results are a small JSON file. A missing file just means no list.
+  useEffect(() => {
+    if (!viewer || !clashesUrl) return;
+    let current = true;
+    fetch(clashesUrl)
+      .then((response) =>
+        response.ok ? response.json() : Promise.reject(response.status),
+      )
+      .then((data) => current && setClashes(parseClashReport(data)))
+      .catch((error: unknown) => console.warn("No clash results:", error));
+    return () => {
+      current = false;
+    };
+  }, [viewer, clashesUrl]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -81,6 +105,11 @@ export default function IfcViewer({ models }: { models: ModelSource[] }) {
     void viewer?.select(null);
   }
 
+  async function showClash(clash: Clash) {
+    setSelection(null);
+    return viewer ? viewer.showClash(clash.a, clash.b) : false;
+  }
+
   function retry() {
     setStatus({ state: "loading", progress: null });
     setAttempt((n) => n + 1);
@@ -96,7 +125,12 @@ export default function IfcViewer({ models }: { models: ModelSource[] }) {
       />
       <LoadStatus status={status} onRetry={retry} />
       {viewer && <ViewerToolbar viewer={viewer} />}
-      {viewer && <ViewerFilters viewer={viewer} />}
+      {viewer && (
+        <div className="absolute top-2 left-2 z-10 flex w-72 max-w-[calc(100%-1rem)] flex-col gap-2 max-sm:top-14">
+          <ViewerFilters viewer={viewer} />
+          {clashes && <ClashPanel report={clashes} onShow={showClash} />}
+        </div>
+      )}
       {viewer && selection && (
         <ObjectDetailsPanel
           key={`${selection.modelId}:${selection.localId}`}

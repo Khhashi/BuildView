@@ -1,0 +1,505 @@
+{
+  "tolerance_mm": 10.0,
+  "systems": [
+    {
+      "name": "Architecture",
+      "objects": 11
+    },
+    {
+      "name": "Structure",
+      "objects": 16
+    },
+    {
+      "name": "HVAC",
+      "objects": 5
+    }
+  ],
+  "clashes": [
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "12UVOn4wvAJPMUExKdZLb8",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "3Fbgsvr8nAYfGs9y5keub0",
+        "ifc_class": "IfcChimney"
+      },
+      "overlap_mm": 700.0,
+      "center_m": [
+        8.05,
+        7.95,
+        3.088
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "3_4VN63S96DfWiJjgG8j1C",
+        "ifc_class": "IfcBuildingElementProxy"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "0pFmhV8oD1dB40_b4pscr8",
+        "ifc_class": "IfcFooting"
+      },
+      "overlap_mm": 300.0,
+      "center_m": [
+        5.8,
+        6.0,
+        -0.4
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "3zR0BOEcLADRKln4HYporH",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "3Fbgsvr8nAYfGs9y5keub0",
+        "ifc_class": "IfcChimney"
+      },
+      "overlap_mm": 250.0,
+      "center_m": [
+        8.05,
+        7.95,
+        -0.125
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "12UVOn4wvAJPMUExKdZLb8",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "0Lvk$Qa81D5et3l3a4S9Vk",
+        "ifc_class": "IfcBeam"
+      },
+      "overlap_mm": 212.1,
+      "center_m": [
+        6.929,
+        6.9,
+        3.305
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "12UVOn4wvAJPMUExKdZLb8",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "0fqX614OH1YO1Njdxms2$Q",
+        "ifc_class": "IfcBeam"
+      },
+      "overlap_mm": 212.1,
+      "center_m": [
+        7.854,
+        6.25,
+        2.38
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "12UVOn4wvAJPMUExKdZLb8",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "3roxUKbVv98xiUcl22_T07",
+        "ifc_class": "IfcBeam"
+      },
+      "overlap_mm": 212.1,
+      "center_m": [
+        7.854,
+        8.6,
+        2.38
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "0ZTBBPo6f6bxqV2K7Oelrq",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "2fjJuPht9EIQaZQYZfC1Op",
+        "ifc_class": "IfcBeam"
+      },
+      "overlap_mm": 212.1,
+      "center_m": [
+        4.196,
+        6.0,
+        4.23
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "12UVOn4wvAJPMUExKdZLb8",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "0rh7bRO0L9fg1NzgGKU$Ut",
+        "ifc_class": "IfcBeam"
+      },
+      "overlap_mm": 212.1,
+      "center_m": [
+        6.004,
+        6.0,
+        4.23
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "0ZTBBPo6f6bxqV2K7Oelrq",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "37GxndZsXCwBzM0QrdRDLo",
+        "ifc_class": "IfcWall"
+      },
+      "overlap_mm": 200.0,
+      "center_m": [
+        4.15,
+        4.9,
+        4.051
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "3zR0BOEcLADRKln4HYporH",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "37GxndZsXCwBzM0QrdRDLo",
+        "ifc_class": "IfcWall"
+      },
+      "overlap_mm": 200.0,
+      "center_m": [
+        5.15,
+        4.9,
+        -0.125
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "12UVOn4wvAJPMUExKdZLb8",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "37GxndZsXCwBzM0QrdRDLo",
+        "ifc_class": "IfcWall"
+      },
+      "overlap_mm": 200.0,
+      "center_m": [
+        6.1,
+        4.9,
+        3.351
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "3zR0BOEcLADRKln4HYporH",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "3oNJ9yHi5FJuFnK8yg68Yt",
+        "ifc_class": "IfcWall"
+      },
+      "overlap_mm": 200.0,
+      "center_m": [
+        7.75,
+        4.9,
+        -0.125
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "12UVOn4wvAJPMUExKdZLb8",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "3oNJ9yHi5FJuFnK8yg68Yt",
+        "ifc_class": "IfcWall"
+      },
+      "overlap_mm": 200.0,
+      "center_m": [
+        7.75,
+        4.9,
+        2.376
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "0ZTBBPo6f6bxqV2K7Oelrq",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "3SGBcf7Lv0r80vKtUCgOpf",
+        "ifc_class": "IfcWall"
+      },
+      "overlap_mm": 200.0,
+      "center_m": [
+        4.15,
+        3.1,
+        4.076
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "3zR0BOEcLADRKln4HYporH",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "3SGBcf7Lv0r80vKtUCgOpf",
+        "ifc_class": "IfcWall"
+      },
+      "overlap_mm": 200.0,
+      "center_m": [
+        5.1,
+        3.1,
+        -0.125
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "12UVOn4wvAJPMUExKdZLb8",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "3SGBcf7Lv0r80vKtUCgOpf",
+        "ifc_class": "IfcWall"
+      },
+      "overlap_mm": 200.0,
+      "center_m": [
+        6.05,
+        3.1,
+        3.376
+      ]
+    },
+    {
+      "a": {
+        "system": "HVAC",
+        "guid": "34Y6EIt3nDCAS1k$kPGOKm",
+        "ifc_class": "IfcAirTerminal"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "3Fbgsvr8nAYfGs9y5keub0",
+        "ifc_class": "IfcChimney"
+      },
+      "overlap_mm": 200.0,
+      "center_m": [
+        7.9,
+        7.95,
+        0.8
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "12UVOn4wvAJPMUExKdZLb8",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "HVAC",
+        "guid": "38WbwIGD90nB_3T2BTU5Ed",
+        "ifc_class": "IfcDuctSegment"
+      },
+      "overlap_mm": 200.0,
+      "center_m": [
+        7.9,
+        7.95,
+        3.088
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "0ZTBBPo6f6bxqV2K7Oelrq",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "0DyViLJJ175RvWQi1rE7a6",
+        "ifc_class": "IfcWall"
+      },
+      "overlap_mm": 200.0,
+      "center_m": [
+        4.15,
+        8.9,
+        4.076
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "12UVOn4wvAJPMUExKdZLb8",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "0DyViLJJ175RvWQi1rE7a6",
+        "ifc_class": "IfcWall"
+      },
+      "overlap_mm": 200.0,
+      "center_m": [
+        6.75,
+        8.9,
+        3.376
+      ]
+    },
+    {
+      "a": {
+        "system": "HVAC",
+        "guid": "38WbwIGD90nB_3T2BTU5Ed",
+        "ifc_class": "IfcDuctSegment"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "3Fbgsvr8nAYfGs9y5keub0",
+        "ifc_class": "IfcChimney"
+      },
+      "overlap_mm": 200.0,
+      "center_m": [
+        7.9,
+        7.95,
+        2.8
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "12UVOn4wvAJPMUExKdZLb8",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "HVAC",
+        "guid": "23uPJWDfXEcwHH3kdFgV9c",
+        "ifc_class": "IfcAirTerminal"
+      },
+      "overlap_mm": 150.0,
+      "center_m": [
+        8.05,
+        7.95,
+        4.775
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "12UVOn4wvAJPMUExKdZLb8",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "38dURdIk57HPT_EckeLnt6",
+        "ifc_class": "IfcDiscreteAccessory"
+      },
+      "overlap_mm": 80.0,
+      "center_m": [
+        7.853,
+        8.34,
+        2.379
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "12UVOn4wvAJPMUExKdZLb8",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "0kNW_gyKT7mgsI4WnaPU0I",
+        "ifc_class": "IfcDiscreteAccessory"
+      },
+      "overlap_mm": 80.0,
+      "center_m": [
+        7.853,
+        7.56,
+        2.379
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "0ZTBBPo6f6bxqV2K7Oelrq",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "2ddLgAnQf4mBfh5IpUp54U",
+        "ifc_class": "IfcBeam"
+      },
+      "overlap_mm": 50.0,
+      "center_m": [
+        5.075,
+        6.0,
+        5.126
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "12UVOn4wvAJPMUExKdZLb8",
+        "ifc_class": "IfcSlab"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "2ddLgAnQf4mBfh5IpUp54U",
+        "ifc_class": "IfcBeam"
+      },
+      "overlap_mm": 50.0,
+      "center_m": [
+        5.125,
+        6.0,
+        5.126
+      ]
+    },
+    {
+      "a": {
+        "system": "Architecture",
+        "guid": "0Q5LjisRjDwhFSOc_WQjlF",
+        "ifc_class": "IfcWall"
+      },
+      "b": {
+        "system": "Structure",
+        "guid": "3Fbgsvr8nAYfGs9y5keub0",
+        "ifc_class": "IfcChimney"
+      },
+      "overlap_mm": 24.0,
+      "center_m": [
+        8.162,
+        7.95,
+        1.113
+      ]
+    }
+  ]
+}

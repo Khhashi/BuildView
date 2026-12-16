@@ -14,6 +14,22 @@ const SELECTED_STYLE: FRAGS.MaterialDefinition = {
   transparent: false,
 };
 
+/** First object in a clash: see-through, so an object inside it stays visible. */
+const CLASH_FIRST_STYLE: FRAGS.MaterialDefinition = {
+  ...SELECTED_STYLE,
+  opacity: 0.45,
+  transparent: true,
+};
+
+/** Colour for the second object in a clash. */
+const OTHER_STYLE: FRAGS.MaterialDefinition = {
+  ...SELECTED_STYLE,
+  color: new THREE.Color("#2563eb"),
+};
+
+/** An object named by its model and IFC GlobalId, as in clash results. */
+export type ObjectRef = { system: string; guid: string };
+
 /** Files copied into public/vendor/ by scripts/copy-viewer-assets.mjs. */
 const WORKER_URL = "/vendor/thatopen/worker.mjs";
 const WASM_PATH = "/vendor/web-ifc/";
@@ -43,6 +59,8 @@ export type Viewer = {
   listSystems: () => string[];
   /** Shows or hides a whole model. Works together with the floor filter. */
   setSystemVisible: (system: string, visible: boolean) => Promise<void>;
+  /** Highlights the two objects of a clash and zooms to them. False if not found. */
+  showClash: (a: ObjectRef, b: ObjectRef) => Promise<boolean>;
   /** Attributes, type, property sets and quantities of one object. */
   getItemData: (selection: Selection) => Promise<FRAGS.ItemData | null>;
   dispose: () => void;
@@ -178,6 +196,33 @@ export async function createViewer(
     await fragments.core.update(true);
   }
 
+  /** Finds an object by GlobalId in the model of its system. */
+  async function findObject({ system, guid }: ObjectRef) {
+    const ids = (await fragments.guidsToModelIdMap([guid]))[system];
+    return ids && ids.size > 0 ? { [system]: ids } : null;
+  }
+
+  async function showClash(a: ObjectRef, b: ObjectRef) {
+    const [mapA, mapB] = await Promise.all([findObject(a), findObject(b)]);
+    await fragments.resetHighlight();
+    if (!mapA || !mapB) {
+      await fragments.core.update(true);
+      return false;
+    }
+    await fragments.highlight(CLASH_FIRST_STYLE, mapA);
+    await fragments.highlight(OTHER_STYLE, mapB);
+
+    const box = new THREE.Box3();
+    for (const map of [mapA, mapB]) {
+      for (const part of await fragments.getBBoxes(map)) box.union(part);
+    }
+    const sphere = box.getBoundingSphere(new THREE.Sphere());
+    sphere.radius *= 1.5;
+    await world.camera.controls.fitToSphere(sphere, true);
+    await fragments.core.update(true);
+    return true;
+  }
+
   async function getItemData(selection: Selection) {
     const data = await fragments.getData(toModelIdMap(selection), {
       attributesDefault: true,
@@ -243,6 +288,7 @@ export async function createViewer(
     showFloor,
     listSystems,
     setSystemVisible,
+    showClash,
     getItemData,
     dispose: () => {
       canvas.removeEventListener("pointerdown", onPointerDown);
