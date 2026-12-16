@@ -9,6 +9,7 @@ from fastapi import APIRouter, Form, HTTPException, UploadFile, status
 from pydantic import BaseModel
 
 from buildview_api import uploads
+from buildview_api.alignment import alignment_warnings
 from buildview_api.clashes import DEFAULT_TOLERANCE_M, clashes_between_systems, element_boxes
 from buildview_api.exact import solids_clash, triangles
 from buildview_api.ifc_reader import IfcReadError, open_ifc
@@ -43,6 +44,8 @@ class BoxClashReport(BaseModel):
     method: str
     systems: list[SystemOut]
     clashes: list[ClashOut]
+    #: Systems that do not seem to share coordinates or units, in plain words.
+    warnings: list[str] = []
 
 
 @router.post("/boxes", response_model=BoxClashReport)
@@ -103,6 +106,7 @@ def clash_report(
         tolerance_mm=tolerance_mm,
         method="exact" if exact else "boxes",
         systems=[SystemOut(name=name, objects=len(items)) for name, items in boxes.items()],
+        warnings=alignment_warnings(boxes),
         clashes=[
             ClashOut(
                 a=ObjectRef(system=c.a.system, guid=c.a.guid, ifc_class=c.a.ifc_class),

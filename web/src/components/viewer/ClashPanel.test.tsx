@@ -113,3 +113,22 @@ describe("ClashPanel saved clashes", () => {
     expect(screen.queryByRole("button", { name: "Make a finding" })).toBeNull();
   });
 });
+
+describe("ClashPanel alignment", () => {
+  it("shows warnings about models that do not line up", () => {
+    render(
+      <ClashPanel
+        report={{
+          ...report,
+          clashes: [],
+          warnings: ["HVAC and Structure are 704 m apart."],
+        }}
+        onShow={vi.fn(async () => true)}
+      />,
+    );
+
+    expect(screen.getByRole("alert").textContent).toBe(
+      "HVAC and Structure are 704 m apart.",
+    );
+  });
+});
