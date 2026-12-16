@@ -110,6 +110,7 @@ Keep secrets in Vercel's or Render's environment settings, or in GitHub secrets.
 | `R2_ACCOUNT_ID` | API | Cloudflare account for R2 |
 | `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | API | R2 access keys, limited to the BuildView bucket |
 | `R2_BUCKET` | API | Bucket name |
+| `LOCAL_STORAGE_DIR` / `PUBLIC_API_URL` | API | Local work only: keep uploaded models in a folder when R2 is not set up, with signed links back to the API |
 | `ANTHROPIC_API_KEY` | API | Claude API key |
 | `NEXT_PUBLIC_API_URL` | Web | Address of the API |
 | `DATABASE_URL` | Web | The same database, for the sign-in tables |

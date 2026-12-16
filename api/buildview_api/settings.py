@@ -20,6 +20,10 @@ class Settings:
     anthropic_api_key: str | None
     #: Address of the web app. Sign-in tokens are checked with its public keys.
     web_app_url: str | None = None
+    #: Folder for model files when R2 is not set up. Local work only.
+    local_storage_dir: str | None = None
+    #: Address of this API, for links to local files.
+    public_api_url: str = "http://localhost:8000"
 
 
 def load_settings(env: dict[str, str] | None = None) -> Settings:
@@ -40,6 +44,8 @@ def load_settings(env: dict[str, str] | None = None) -> Settings:
         r2_bucket=get("R2_BUCKET"),
         anthropic_api_key=get("ANTHROPIC_API_KEY"),
         web_app_url=get("WEB_APP_URL"),
+        local_storage_dir=get("LOCAL_STORAGE_DIR"),
+        public_api_url=get("PUBLIC_API_URL") or "http://localhost:8000",
     )
 
 

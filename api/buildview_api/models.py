@@ -4,7 +4,16 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, Text, UniqueConstraint, func
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -133,3 +142,31 @@ class FindingObject(Base):
     ifc_class: Mapped[str] = mapped_column(String(100), default="", server_default="")
 
     finding: Mapped[Finding] = relationship(back_populates="objects")
+
+
+class ModelVersion(Base):
+    """One uploaded IFC file. Each building system (e.g. "HVAC") counts its own
+    versions: 1, 2, 3 … The file itself is in model storage under storage_key."""
+
+    __tablename__ = "model_versions"
+    __table_args__ = (
+        UniqueConstraint("project_id", "system", "version", name="model_versions_number"),
+        CheckConstraint("version > 0", name="model_versions_positive"),
+        CheckConstraint("length(trim(system)) > 0", name="model_versions_system_not_empty"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    project_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), index=True
+    )
+    system: Mapped[str] = mapped_column(String(100))
+    version: Mapped[int]
+    file_name: Mapped[str] = mapped_column(String(200))
+    size_bytes: Mapped[int] = mapped_column(BigInteger)
+    storage_key: Mapped[str] = mapped_column(String(400))
+    schema_name: Mapped[str] = mapped_column(String(20), default="", server_default="")
+    element_total: Mapped[int] = mapped_column(default=0, server_default="0")
+    uploaded_by: Mapped[str] = mapped_column(String(320))
+    uploaded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
