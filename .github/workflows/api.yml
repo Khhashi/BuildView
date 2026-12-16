@@ -46,3 +46,39 @@ jobs:
 
       - name: Tests
         run: pytest
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build -t buildview-api:ci api
+
+      - name: Start the image and call /health
+        run: |
+          docker run -d --name api -p 8000:8000 buildview-api:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health; then
+              echo
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://localhost:8000/health
+
+      - name: Read a sample model inside the container
+        run: |
+          curl -fsS -F "file=@web/public/samples/building-hvac.ifc" \
+            http://localhost:8000/models/summary | tee summary.json
+          grep -q '"element_total":6' summary.json
+          docker exec api python -c "import ifcopenshell.geom"
+
+      - name: Check that the API does not run as root
+        run: test "$(docker exec api id -u)" != "0"
+
+      - name: Show logs if something failed
+        if: failure()
+        run: docker logs api || true

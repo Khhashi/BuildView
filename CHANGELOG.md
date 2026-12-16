@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Dockerfile for the API that runs as a non-root user, built and tested in GitHub Actions.
 - `POST /models/summary` in the API: upload an IFC file and get its floors, units and object counts.
 - IFC reading in the API with IfcOpenShell: schema, project name, length unit, floors with heights in metres and object counts per IFC class.
 - FastAPI service in `api/` with `/` and `/health`, tests, Ruff and a GitHub Actions workflow.
