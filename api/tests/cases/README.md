@@ -18,3 +18,23 @@ The answers are in `expected.json`. To make the files again after changing `make
 ```bash
 python -m tests.cases.make_cases
 ```
+
+## Comparison cases
+
+`compare-v1.ifc` and `compare-v2.ifc` are two versions of a small model with one change of each kind. The answers are in `expected-compare.json`, and `test_compare_cases.py` checks them through `POST /models/compare`.
+
+| Object | Change in version 2 | Expected |
+| --- | --- | --- |
+| Wall A | moved 1 m along x | changed: "Moved 1 m" |
+| Wall B | 1 m longer | changed: "Moved 0.5 m" (its centre) and "Size changed from 5 × 0.2 × 3 m to 6 × 0.2 × 3 m" |
+| Slab | renamed to "Roof slab" | changed: "Renamed from Slab" |
+| Beam | new GlobalId, same place | matched by shape, unchanged |
+| Column | none | unchanged |
+| Door | removed | removed |
+| Window | new | added |
+
+To make the files again, run `python -m tests.cases.make_compare_cases` from `api/`.
+
+## Bigger building for speed tests
+
+`make_grid.py` makes a building of any size in memory (nothing is written), with a known number of clashes. See [Testing](../../../docs/TESTING.md#speed).

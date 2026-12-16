@@ -1,0 +1,24 @@
+{
+  "added": [
+    "0CMPWINDOW000000000000"
+  ],
+  "removed": [
+    "0CMPDOOR00000000000000"
+  ],
+  "changed": {
+    "0CMPWALLA0000000000000": [
+      "Moved 1 m"
+    ],
+    "0CMPWALLB0000000000000": [
+      "Moved 0.5 m",
+      "Size changed from 5 \u00d7 0.2 \u00d7 3 m to 6 \u00d7 0.2 \u00d7 3 m"
+    ],
+    "0CMPSLAB00000000000000": [
+      "Renamed from Slab"
+    ]
+  },
+  "unchanged": 2,
+  "matched_by_shape": {
+    "0CMPBEAM00000000000000": "0CMPBEAMNEW00000000000"
+  }
+}
