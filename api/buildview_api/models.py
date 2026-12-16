@@ -52,8 +52,7 @@ class Member(Base):
 
 
 class Finding(Base):
-    """Something in a project that the team needs to look at, e.g. a clash.
-    Linked model objects come with #62."""
+    """Something in a project that the team needs to look at, e.g. a clash."""
 
     __tablename__ = "findings"
 
@@ -82,6 +81,9 @@ class Finding(Base):
         ),
     )
 
+    objects: Mapped[list["FindingObject"]] = relationship(
+        back_populates="finding", cascade="all, delete-orphan", passive_deletes=True
+    )
     comments: Mapped[list["Comment"]] = relationship(
         back_populates="finding",
         cascade="all, delete-orphan",
@@ -108,3 +110,26 @@ class Comment(Base):
     )
 
     finding: Mapped[Finding] = relationship(back_populates="comments")
+
+
+class FindingObject(Base):
+    """A model object a finding is about, e.g. the duct and the beam of a clash.
+    Stored by system and IFC GlobalId, which the 3D viewer uses to find it."""
+
+    __tablename__ = "finding_objects"
+    __table_args__ = (
+        UniqueConstraint("finding_id", "system", "guid", name="finding_objects_once"),
+        CheckConstraint("length(guid) = 22", name="finding_objects_ifc_globalid"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    finding_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("findings.id", ondelete="CASCADE"), index=True
+    )
+    #: The model the object is in, e.g. "HVAC".
+    system: Mapped[str] = mapped_column(String(100))
+    #: IFC GlobalId: always 22 characters.
+    guid: Mapped[str] = mapped_column(String(22))
+    ifc_class: Mapped[str] = mapped_column(String(100), default="", server_default="")
+
+    finding: Mapped[Finding] = relationship(back_populates="objects")

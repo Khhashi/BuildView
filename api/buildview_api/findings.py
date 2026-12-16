@@ -6,16 +6,25 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from buildview_api.access import Action, NotAllowedError, can, normalize_email
-from buildview_api.models import Comment, Finding
+from buildview_api.models import Comment, Finding, FindingObject
 
 PRIORITIES = ("low", "medium", "high")
 STATUSES = ("open", "in_progress", "resolved", "closed")
 
 
+ObjectRef = tuple[str, str, str]  # (system, GlobalId, IFC class)
+
+
 def create_finding(
-    session: Session, project_id: uuid.UUID, email: str, title: str, description: str = ""
+    session: Session,
+    project_id: uuid.UUID,
+    email: str,
+    title: str,
+    description: str = "",
+    objects: list[ObjectRef] | None = None,
 ) -> Finding:
-    """Adds a finding with the next number in the project. Needs the editor role."""
+    """Adds a finding with the next number in the project, linked to the given model
+    objects. Needs the editor role."""
     if not can(session, project_id, email, Action.EDIT_FINDINGS):
         raise NotAllowedError
     title = title.strip()
@@ -35,6 +44,13 @@ def create_finding(
         description=description.strip(),
         created_by=normalize_email(email),
     )
+    seen = set()
+    for system, guid, ifc_class in objects or []:
+        if len(guid) != 22:
+            raise ValueError(f"Not an IFC GlobalId: {guid!r}")
+        if (system, guid) not in seen:
+            seen.add((system, guid))
+            finding.objects.append(FindingObject(system=system, guid=guid, ifc_class=ifc_class))
     session.add(finding)
     session.flush()
     return finding
