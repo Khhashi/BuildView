@@ -30,7 +30,7 @@ Help construction teams view building models, find design conflicts and review c
 - [ ] Align model units and coordinates. *Units are read and boxes are in metres; coordinates of different models are lined up in the viewer.*
 - [x] Find possible clashes using clear, adjustable tolerances. *Box check, exact shape check, tolerance and clash list. The tolerance is used on the boxes. The exact check does not measure how deep objects overlap yet.*
 - [x] Compare model versions and show added, removed and changed parts. *Changes are found from names, classes and bounding boxes. Property changes are not found yet.*
-- [ ] Check results against sample cases with known answers. *Done for clashes (#51, #52).*
+- [x] Check results against sample cases with known answers. *Clashes (#51, #52), comparisons and a bigger building with a known number of clashes.*
 
 **Done when:** Results can be repeated and linked to model objects.
 
