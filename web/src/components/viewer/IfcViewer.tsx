@@ -1,6 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { apiToken } from "@/lib/auth-client";
+import { apiUrl } from "@/lib/env";
+import { findingsApi, type FindingObject } from "@/lib/findings-api";
+import { FindingsPanel } from "./FindingsPanel";
 import { createViewer, type ModelSource, type Viewer } from "./engine";
 import { LoadStatus } from "./LoadStatus";
 import { describeLoadError, type Status } from "./progress";
@@ -18,10 +22,13 @@ export default function IfcViewer({
   models,
   clashesUrl,
   changesUrl,
+  project,
 }: {
   models: ModelSource[];
   clashesUrl?: string;
   changesUrl?: string;
+  /** Shows the team's findings for this project when sign-in is set up. */
+  project?: { slug: string; name: string };
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<Status>({
@@ -33,6 +40,13 @@ export default function IfcViewer({
   const [selection, setSelection] = useState<Selection | null>(null);
   const [clashes, setClashes] = useState<ClashReport | null>(null);
   const [changes, setChanges] = useState<ChangeReport | null>(null);
+  const [canMakeFindings, setCanMakeFindings] = useState(false);
+  const [findingsVersion, setFindingsVersion] = useState(0);
+  const api = useMemo(
+    () =>
+      project ? findingsApi({ baseUrl: apiUrl(), getToken: apiToken }) : null,
+    [project],
+  );
 
   useEffect(() => {
     if (!viewer || !changesUrl) return;
@@ -135,6 +149,37 @@ export default function IfcViewer({
     return viewer.showChange({ system: changes.system, guid }, kind);
   }
 
+  async function showFinding(objects: FindingObject[]) {
+    setSelection(null);
+    return viewer ? viewer.showObjects(objects) : false;
+  }
+
+  const makeFinding = useCallback(
+    async (save: () => Promise<{ number: number }>) => {
+      const finding = await save();
+      setFindingsVersion((n) => n + 1);
+      return finding.number;
+    },
+    [],
+  );
+
+  const makeClashFinding =
+    api && project && canMakeFindings
+      ? (clash: Clash) => makeFinding(() => api.fromClash(project.slug, clash))
+      : undefined;
+
+  const makeChangeFinding =
+    api && project && canMakeFindings && changes
+      ? (kind: "added" | "changed", item: object) =>
+          makeFinding(() =>
+            api.fromChange(project.slug, {
+              system: changes.system,
+              kind,
+              item,
+            }),
+          )
+      : undefined;
+
   function retry() {
     setStatus({ state: "loading", progress: null });
     setAttempt((n) => n + 1);
@@ -153,8 +198,30 @@ export default function IfcViewer({
       {viewer && (
         <div className="absolute top-2 left-2 z-10 flex w-72 max-w-[calc(100%-1rem)] flex-col gap-2 max-sm:top-14">
           <ViewerFilters viewer={viewer} />
-          {clashes && <ClashPanel report={clashes} onShow={showClash} />}
-          {changes && <ChangesPanel report={changes} onShow={showChange} />}
+          {api && project && (
+            <FindingsPanel
+              api={api}
+              slug={project.slug}
+              name={project.name}
+              onShow={showFinding}
+              version={findingsVersion}
+              onAccess={setCanMakeFindings}
+            />
+          )}
+          {clashes && (
+            <ClashPanel
+              report={clashes}
+              onShow={showClash}
+              onMakeFinding={makeClashFinding}
+            />
+          )}
+          {changes && (
+            <ChangesPanel
+              report={changes}
+              onShow={showChange}
+              onMakeFinding={makeChangeFinding}
+            />
+          )}
         </div>
       )}
       {viewer && selection && (

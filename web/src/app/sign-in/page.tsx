@@ -15,14 +15,14 @@ export default function SignInPage() {
       </h1>
       {providers.length > 0 ? (
         <>
-          <p className="text-brand-700 dark:text-brand-300">
+          <p className="text-brand-900/80 dark:text-brand-300">
             Use your work or personal account. You see the projects you are a
             member of.
           </p>
           <SignInButtons providers={providers} />
         </>
       ) : (
-        <p className="text-brand-700 dark:text-brand-300">
+        <p className="text-brand-900/80 dark:text-brand-300">
           Sign-in is not set up on this site yet. You can still look at the{" "}
           <Link href="/projects" className="underline">
             sample projects

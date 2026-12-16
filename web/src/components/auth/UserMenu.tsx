@@ -14,7 +14,7 @@ function SignedInState() {
 
   if (isPending) {
     return (
-      <span className="text-brand-700 text-sm dark:text-brand-300">…</span>
+      <span className="text-sm text-brand-900/80 dark:text-brand-300">…</span>
     );
   }
 
@@ -22,7 +22,7 @@ function SignedInState() {
     return (
       <Link
         href="/sign-in"
-        className="bg-brand-700 hover:bg-brand-800 rounded-md px-3 py-1.5 text-sm font-medium text-white"
+        className="rounded-md bg-brand-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-900/90"
       >
         Sign in
       </Link>
@@ -37,7 +37,7 @@ function SignedInState() {
       <button
         type="button"
         onClick={() => authClient.signOut()}
-        className="border-brand-200 dark:border-brand-800 rounded-md border px-3 py-1.5 text-brand-900 hover:bg-brand-50 dark:text-brand-100 dark:hover:bg-brand-900"
+        className="rounded-md border border-brand-300 px-3 py-1.5 text-brand-900 hover:bg-brand-50 dark:border-brand-500/50 dark:text-brand-100 dark:hover:bg-brand-900"
       >
         Sign out
       </button>
