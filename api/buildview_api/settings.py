@@ -14,6 +14,8 @@ class Settings:
     allowed_origins: list[str]
     database_url: str | None
     r2_account_id: str | None
+    r2_access_key_id: str | None
+    r2_secret_access_key: str | None
     r2_bucket: str | None
     anthropic_api_key: str | None
 
@@ -31,6 +33,8 @@ def load_settings(env: dict[str, str] | None = None) -> Settings:
         allowed_origins=[origin.strip() for origin in origins.split(",") if origin.strip()],
         database_url=get("DATABASE_URL"),
         r2_account_id=get("R2_ACCOUNT_ID"),
+        r2_access_key_id=get("R2_ACCESS_KEY_ID"),
+        r2_secret_access_key=get("R2_SECRET_ACCESS_KEY"),
         r2_bucket=get("R2_BUCKET"),
         anthropic_api_key=get("ANTHROPIC_API_KEY"),
     )

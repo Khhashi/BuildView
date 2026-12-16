@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Model file storage in the API behind a small interface, with Cloudflare R2 and an in-memory version for tests.
 - Project members with roles (viewer, editor, owner) and access rules in the API, kept apart per project.
 - PostgreSQL in the API with SQLAlchemy and Alembic migrations, starting with a `projects` table. Database tests run against PostgreSQL 16 in GitHub Actions.
 - Exact clash check in the API (`exact=true`): keeps only objects whose shapes cross or lie inside each other. In the sample house, 27 box clashes become 1 real clash.

@@ -59,6 +59,7 @@ The API is in `api/` (FastAPI, IfcOpenShell). See the [API README](../api/README
 - `exact.py` checks the pairs from the box check with the real shapes: triangle against triangle (separating axis test), plus a test for an object fully inside another. Touching surfaces do not count.
 - `compare.py` matches objects between two model versions (by GlobalId, or by class, name and place) and describes what changed.
 - `models.py` holds the database tables (Alembic migrations in `api/migrations/`). `access.py` decides who may do what in a project: each member is a viewer, editor or owner, and people who are not members may do nothing.
+- `storage.py` keeps model files behind a small `ModelStorage` interface: `R2Storage` for Cloudflare R2 (private bucket, signed links that expire) and `MemoryStorage` for tests. Another provider only needs a new class.
 - Uploaded files go through `uploads.py`: only `.ifc`, at most 200 MB, read into a temporary folder and deleted afterwards.
 
 ## 7. Planned build order
