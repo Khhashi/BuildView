@@ -36,6 +36,10 @@ Settings come from environment variables (see [`.env.example`](../.env.example))
 | `GET` · `PATCH /projects/{slug}/findings/{number}` | One finding with its comments; editors change `priority` (low, medium, high) and `status` (open, in_progress, resolved, closed). |
 | `POST /projects/{slug}/findings/{number}/comments` | Editors add a comment (`body`). |
 
+| `POST /projects/{slug}/models` | Editors upload a new version of one building system's model: form fields `system` (e.g. `HVAC`) and `file` (`.ifc`, at most 200 MB). The file must open as IFC before it is stored. Versions count up per system. |
+| `GET /projects/{slug}/models` | Every version, by system, newest first. |
+| `GET /projects/{slug}/models/{system}/{version}/link` | A download link for one version that works for 5 minutes. |
+
 All `/projects` endpoints need `Authorization: Bearer <token>` from the web app's `/api/auth/token`, and answer 401 without it. Viewers may read; editors and owners may change findings.
 
 Try it with a sample model:

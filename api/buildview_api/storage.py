@@ -1,12 +1,19 @@
 """Storage for model files. The app only uses the ModelStorage interface, so the
 provider can change later. Production uses a private Cloudflare R2 bucket in the EU."""
 
+import hashlib
+import hmac
+import os
+import time
+from functools import cache
+from pathlib import Path
 from typing import Protocol
+from urllib.parse import quote
 
 import boto3
 from botocore.config import Config
 
-from buildview_api.settings import Settings, require
+from buildview_api.settings import Settings, load_settings, require
 
 
 class ModelStorage(Protocol):
@@ -96,3 +103,60 @@ class MemoryStorage:
 
     def upload_url(self, key: str, content_type: str, expires_s: int) -> str:
         return f"memory://{key}?upload&type={content_type}&expires={expires_s}"
+
+
+class LocalStorage:
+    """Keeps files in a folder, for local work without R2. Links point back to the
+    API (GET /local-files/...) and are signed with a key made when the API starts."""
+
+    def __init__(self, folder: Path, api_url: str, key: bytes | None = None) -> None:
+        self.folder = folder.resolve()
+        self.api_url = api_url.rstrip("/")
+        self.key = key or os.urandom(32)
+
+    def path_for(self, key: str) -> Path:
+        path = (self.folder / key).resolve()
+        if not path.is_relative_to(self.folder):
+            raise KeyError(key)
+        return path
+
+    def put(self, key: str, data: bytes, content_type: str) -> None:
+        path = self.path_for(key)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+
+    def get(self, key: str) -> bytes:
+        path = self.path_for(key)
+        if not path.is_file():
+            raise KeyError(key)
+        return path.read_bytes()
+
+    def delete(self, key: str) -> None:
+        self.path_for(key).unlink(missing_ok=True)
+
+    def signature(self, key: str, expires_at: int) -> str:
+        message = f"{key}\n{expires_at}".encode()
+        return hmac.new(self.key, message, hashlib.sha256).hexdigest()
+
+    def check(self, key: str, expires_at: int, signature: str) -> bool:
+        return expires_at >= time.time() and hmac.compare_digest(
+            self.signature(key, expires_at), signature
+        )
+
+    def download_url(self, key: str, expires_s: int) -> str:
+        expires_at = int(time.time()) + expires_s
+        signature = self.signature(key, expires_at)
+        return f"{self.api_url}/local-files/{quote(key)}?expires={expires_at}&signature={signature}"
+
+    def upload_url(self, key: str, content_type: str, expires_s: int) -> str:
+        raise NotImplementedError("Local storage takes uploads through the API only.")
+
+
+@cache
+def app_storage() -> ModelStorage:
+    """The storage the app uses: R2 when it is set up, else a local folder when
+    LOCAL_STORAGE_DIR is set. Otherwise it explains that R2 is missing."""
+    settings = load_settings()
+    if settings.r2_bucket or not settings.local_storage_dir:
+        return R2Storage.from_settings(settings)
+    return LocalStorage(Path(settings.local_storage_dir), settings.public_api_url)
