@@ -4,10 +4,12 @@ import { ApiError } from "@/lib/findings-api";
 type Props = {
   /** Saves the finding and resolves to its number. */
   onMake: () => Promise<number>;
+  /** A finding that is already about this clash or change. */
+  existing?: number;
 };
 
 /** Saves the chosen clash or change as a finding for the team. */
-export function MakeFindingButton({ onMake }: Props) {
+export function MakeFindingButton({ onMake, existing }: Props) {
   const [state, setState] = useState<
     | { kind: "idle" }
     | { kind: "busy" }
@@ -32,6 +34,8 @@ export function MakeFindingButton({ onMake }: Props) {
     <div className="flex items-center gap-2 border-t border-brand-100 px-3 py-2 dark:border-brand-900">
       {state.kind === "made" ? (
         <p>Saved as finding #{state.number}.</p>
+      ) : existing !== undefined && state.kind === "idle" ? (
+        <p>Already saved as finding #{existing}.</p>
       ) : (
         <button
           type="button"

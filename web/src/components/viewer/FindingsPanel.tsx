@@ -28,6 +28,8 @@ type Props = {
   version: number;
   /** Tells the viewer whether this person may make findings here. */
   onAccess?: (canEdit: boolean) => void;
+  /** Gets the list each time it loads, so clashes can show their finding. */
+  onFindings?: (findings: Finding[]) => void;
 };
 
 type State =
@@ -55,6 +57,7 @@ export function FindingsPanel({
   onShow,
   version,
   onAccess,
+  onFindings,
 }: Props) {
   const [open, setOpen] = useState(isWide);
   const [state, setState] = useState<State>({ kind: "loading" });
@@ -67,11 +70,12 @@ export function FindingsPanel({
       const findings = await api.list(slug);
       setState({ kind: "ready", project, findings });
       onAccess?.(project.role !== "viewer");
+      onFindings?.(findings);
     } catch (error) {
       setState({ kind: "problem", error: asApiError(error) });
       onAccess?.(false);
     }
-  }, [api, slug, onAccess]);
+  }, [api, slug, onAccess, onFindings]);
 
   useEffect(() => {
     let current = true;

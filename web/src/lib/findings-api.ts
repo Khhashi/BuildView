@@ -33,6 +33,14 @@ export type ApiProject = {
   description: string;
   role: Role;
 };
+export type ProjectMember = { email: string; role: Role };
+
+export const ROLES: Role[] = ["viewer", "editor", "owner"];
+export const ROLE_LABELS: Record<Role, string> = {
+  viewer: "Viewer – can look",
+  editor: "Editor – can work on findings",
+  owner: "Owner – can also manage the team",
+};
 
 export const PRIORITIES: Priority[] = ["high", "medium", "low"];
 export const STATUSES: FindingStatus[] = [
@@ -126,6 +134,7 @@ export function findingsApi({
       const problem = PROBLEMS[response.status] ?? "offline";
       throw new ApiError(problem, await detailOf(response));
     }
+    if (response.status === 204) return undefined as T;
     return (await response.json()) as T;
   }
 
@@ -138,6 +147,16 @@ export function findingsApi({
       call<ApiProject>("/projects", {
         method: "POST",
         body: json({ slug, name }),
+      }),
+    members: (slug: string) => call<ProjectMember[]>(`${base(slug)}/members`),
+    setMember: (slug: string, email: string, role: Role) =>
+      call<ProjectMember>(`${base(slug)}/members`, {
+        method: "PUT",
+        body: json({ email, role }),
+      }),
+    removeMember: (slug: string, email: string) =>
+      call<void>(`${base(slug)}/members/${encodeURIComponent(email)}`, {
+        method: "DELETE",
       }),
     list: (slug: string) => call<Finding[]>(`${base(slug)}/findings`),
     get: (slug: string, number: number) =>
@@ -181,4 +200,18 @@ export function sortFindings(findings: Finding[]): Finding[] {
       PRIORITIES.indexOf(a.priority) - PRIORITIES.indexOf(b.priority) ||
       b.number - a.number,
   );
+}
+
+/** The number of a finding that is about all the given objects, if there is one. */
+export function findingAbout(
+  findings: Finding[],
+  objects: { system: string; guid: string }[],
+): number | undefined {
+  return findings.find((finding) =>
+    objects.every((o) =>
+      finding.objects.some(
+        (fo) => fo.system === o.system && fo.guid === o.guid,
+      ),
+    ),
+  )?.number;
 }

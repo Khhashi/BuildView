@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  findingAbout,
   ApiError,
   findingsApi,
   sortFindings,
@@ -91,5 +92,31 @@ describe("sortFindings", () => {
       f(5, "medium", "resolved"),
     ]);
     expect(sorted.map((x) => x.number)).toEqual([3, 4, 2, 1, 5]);
+  });
+});
+
+describe("findingAbout", () => {
+  const made = {
+    number: 4,
+    objects: [
+      { system: "HVAC", guid: "a", ifc_class: "" },
+      { system: "Structure", guid: "b", ifc_class: "" },
+    ],
+  } as Finding;
+
+  it("finds a finding about all the objects", () => {
+    const both = [
+      { system: "HVAC", guid: "a" },
+      { system: "Structure", guid: "b" },
+    ];
+    expect(findingAbout([made], both)).toBe(4);
+    expect(findingAbout([made], [{ system: "HVAC", guid: "a" }])).toBe(4);
+  });
+
+  it("needs the same system and GlobalId", () => {
+    expect(
+      findingAbout([made], [{ system: "Structure", guid: "a" }]),
+    ).toBeUndefined();
+    expect(findingAbout([], [{ system: "HVAC", guid: "a" }])).toBeUndefined();
   });
 });

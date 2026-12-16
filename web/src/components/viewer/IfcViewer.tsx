@@ -3,7 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiToken } from "@/lib/auth-client";
 import { apiUrl } from "@/lib/env";
-import { findingsApi, type FindingObject } from "@/lib/findings-api";
+import {
+  findingAbout,
+  findingsApi,
+  type Finding,
+  type FindingObject,
+} from "@/lib/findings-api";
 import { FindingsPanel } from "./FindingsPanel";
 import { createViewer, type ModelSource, type Viewer } from "./engine";
 import { LoadStatus } from "./LoadStatus";
@@ -42,6 +47,7 @@ export default function IfcViewer({
   const [changes, setChanges] = useState<ChangeReport | null>(null);
   const [canMakeFindings, setCanMakeFindings] = useState(false);
   const [findingsVersion, setFindingsVersion] = useState(0);
+  const [findings, setFindings] = useState<Finding[]>([]);
   const api = useMemo(
     () =>
       project ? findingsApi({ baseUrl: apiUrl(), getToken: apiToken }) : null,
@@ -206,6 +212,7 @@ export default function IfcViewer({
               onShow={showFinding}
               version={findingsVersion}
               onAccess={setCanMakeFindings}
+              onFindings={setFindings}
             />
           )}
           {clashes && (
@@ -213,6 +220,7 @@ export default function IfcViewer({
               report={clashes}
               onShow={showClash}
               onMakeFinding={makeClashFinding}
+              findingFor={(clash) => findingAbout(findings, [clash.a, clash.b])}
             />
           )}
           {changes && (
@@ -220,6 +228,9 @@ export default function IfcViewer({
               report={changes}
               onShow={showChange}
               onMakeFinding={makeChangeFinding}
+              findingFor={(guid) =>
+                findingAbout(findings, [{ system: changes.system, guid }])
+              }
             />
           )}
         </div>

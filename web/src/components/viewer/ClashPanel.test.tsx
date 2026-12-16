@@ -94,3 +94,22 @@ describe("ClashPanel findings", () => {
     expect(onMakeFinding).toHaveBeenCalledWith(report.clashes[1]);
   });
 });
+
+describe("ClashPanel saved clashes", () => {
+  it("says when a clash already has a finding", async () => {
+    render(
+      <ClashPanel
+        report={report}
+        onShow={vi.fn(async () => true)}
+        onMakeFinding={vi.fn(async () => 1)}
+        findingFor={(clash) => (clash.a.guid === "a1" ? 3 : undefined)}
+      />,
+    );
+
+    fireEvent.click(screen.getByText("Slab × Chimney"));
+    expect(
+      await screen.findByText("Already saved as finding #3."),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Make a finding" })).toBeNull();
+  });
+});

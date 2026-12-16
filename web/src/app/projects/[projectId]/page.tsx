@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProjectOverview } from "@/components/projects/ProjectOverview";
+import { signInProviders } from "@/lib/auth";
 import { getProject, listProjects } from "@/lib/projects";
 
 export function generateStaticParams() {
@@ -24,5 +25,10 @@ export default async function ProjectPage(
     notFound();
   }
 
-  return <ProjectOverview project={project} />;
+  return (
+    <ProjectOverview
+      project={project}
+      showTeam={signInProviders().length > 0}
+    />
+  );
 }

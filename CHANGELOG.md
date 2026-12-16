@@ -10,6 +10,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- A Team section on the project page: owners add people by email, change their role and remove them. Clashes and changes that already have a finding say so instead of offering a second one.
 - A findings panel in the 3D viewer for signed-in people: start a team project for a model, save a clash or change as a finding with one click, open a finding to zoom to its objects, and change its status and priority or comment.
 - API endpoints for projects, members and findings under `/projects`: make a project (you become its owner), add or remove members, list and add findings (also from a clash or a change), change priority and status, and comment. Outsiders get 404.
 - The API knows who is calling: it checks the web app's sign-in token (signature, issuer, audience, expiry and a verified email address) and answers 401 otherwise. Features that are not set up answer 503 and name the missing setting.
