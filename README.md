@@ -4,8 +4,9 @@
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![Python](https://img.shields.io/badge/Python-planned-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![IFC](https://img.shields.io/badge/IFC-openBIM-345B7E)
+[![API checks](https://github.com/Khhashi/BuildView/actions/workflows/api.yml/badge.svg)](https://github.com/Khhashi/BuildView/actions/workflows/api.yml)
 [![Web app checks](https://github.com/Khhashi/BuildView/actions/workflows/web.yml/badge.svg)](https://github.com/Khhashi/BuildView/actions/workflows/web.yml)
 [![MIT License](https://img.shields.io/badge/License-MIT-64748B)](LICENSE)
 
@@ -48,7 +49,9 @@ Open http://localhost:3000.
 | `npm run format` | Formats the code with Prettier and sorts Tailwind classes. |
 | `npm run build` | Production build. |
 
-The web app is only a start page so far. The 3D viewer and model checks are not built yet.
+## Run the API locally
+
+The API is a Python service in `api/`. See the [API README](api/README.md).
 
 ## Project documents
 
