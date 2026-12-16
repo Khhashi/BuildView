@@ -14,6 +14,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- The clash check warns when two building systems do not share space (different origins, or one in the wrong length unit), instead of quietly finding no clashes.
 - A browser test of the full process on every pull request: database, API and web app with sign-in, from upload to finding to report.
 - Known-answer cases for comparing versions: a move, a resize, a rename, a new GlobalId in the same place, a removed and an added object, checked through the API.
 - Speed tests and a benchmark with a made-up building where the right number of clashes is known (up to 18 000 objects), with results in docs/TESTING.md.

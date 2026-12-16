@@ -54,6 +54,15 @@ export function ClashPanel({
 
       {open && (
         <>
+          {report.warnings?.map((warning) => (
+            <p
+              key={warning}
+              role="alert"
+              className="border-t border-amber-300 bg-amber-50 px-3 py-2 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200"
+            >
+              {warning}
+            </p>
+          ))}
           <ol className="overflow-y-auto border-t border-brand-100 dark:border-brand-900">
             {report.clashes.map((clash, index) => (
               <li key={`${clash.a.guid}-${clash.b.guid}`}>

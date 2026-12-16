@@ -14,6 +14,8 @@ export type ClashReport = {
   tolerance_mm: number;
   systems: { name: string; objects: number }[];
   clashes: Clash[];
+  /** Systems that do not seem to share coordinates or units, in plain words. */
+  warnings?: string[];
 };
 
 /** Checks the shape of a downloaded report, so a broken file fails clearly. */
