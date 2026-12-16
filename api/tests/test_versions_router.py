@@ -176,3 +176,31 @@ def test_clashes_and_changes_use_the_stored_versions(team):
     assert stranger.get("/projects/house/clashes").status_code == 404
     assert stranger.get("/projects/house/models/HVAC/changes").status_code == 404
     assert viewer.get("/projects/house/clashes?tolerance_mm=9999").status_code == 422
+
+
+@needs_database
+def test_models_can_be_kept_in_the_database(migrated, team, ifc_bytes):
+    """Without R2 or a folder, files go into PostgreSQL and links still work."""
+    from buildview_api.storage import DatabaseStorage
+
+    database = DatabaseStorage(migrated, "http://testserver", key=b"d" * 32)
+    app.dependency_overrides[get_storage] = lambda: database
+    owner, viewer, _ = team
+
+    assert upload(owner, ifc_bytes).status_code == 201
+    link = viewer.get("/projects/house/models/HVAC/1/link").json()["url"]
+    path = link.removeprefix("http://testserver")
+    assert viewer.get(path).content == ifc_bytes
+    assert viewer.get(path[:-1] + ("1" if path.endswith("0") else "0")).status_code == 404
+
+    database.put("x", b"one", "text/plain")
+    database.put("x", b"two", "text/plain")
+    assert database.get("x") == b"two"
+    database.delete("x")
+    with pytest.raises(KeyError):
+        database.get("x")
+
+    with migrated.connect() as connection:
+        from sqlalchemy import text
+
+        assert connection.scalar(text("SELECT count(*) FROM model_files")) == 1

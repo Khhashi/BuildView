@@ -114,6 +114,8 @@ Uploaded IFC files go to the private R2 bucket. The browser downloads them with 
 
 For local work without R2, set `LOCAL_STORAGE_DIR` for the API; files are then kept in that folder and served by the API itself.
 
+**Without R2 (free, no card):** when neither R2 nor `LOCAL_STORAGE_DIR` is set but `DATABASE_URL` is, uploaded models are kept in the `model_files` table in PostgreSQL. Links point back to the API (`RENDER_EXTERNAL_URL` on Render, or `PUBLIC_API_URL`) and are signed for 5 minutes. Neon's free plan has room for a few hundred MB of models; move to R2 for bigger projects by setting the R2 values (files already in the database are not moved).
+
 ## Environment variables
 
 Keep secrets in Vercel's or Render's environment settings, or in GitHub secrets. Never commit them. [`.env.example`](../.env.example) lists the names without values. For local work, copy it to `web/.env.local` (Next.js reads it by itself) and to `api/.env` (start the API with `uvicorn buildview_api.main:app --reload --env-file .env`). Empty values count as not set. A feature that needs a missing setting stops with a message that names it.

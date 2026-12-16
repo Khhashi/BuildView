@@ -9,6 +9,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -170,3 +171,15 @@ class ModelVersion(Base):
     uploaded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class ModelFile(Base):
+    """An uploaded model file, kept in the database when there is no R2
+    (see DatabaseStorage in storage.py)."""
+
+    __tablename__ = "model_files"
+
+    key: Mapped[str] = mapped_column(String(400), primary_key=True)
+    content_type: Mapped[str] = mapped_column(String(100))
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
