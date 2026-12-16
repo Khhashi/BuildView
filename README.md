@@ -10,23 +10,36 @@
 [![Web app checks](https://github.com/Khhashi/BuildView/actions/workflows/web.yml/badge.svg)](https://github.com/Khhashi/BuildView/actions/workflows/web.yml)
 [![MIT License](https://img.shields.io/badge/License-MIT-64748B)](LICENSE)
 
-BuildView is a planned tool for construction teams. It aims to help people view 3D building models, find design clashes and review changes before construction.
+BuildView is a tool for construction teams. It helps people view 3D building models, find design clashes and review changes before construction.
 
 **[Wiki](https://github.com/Khhashi/BuildView/wiki)** | **[Roadmap](docs/ROADMAP.md)** | **[Architecture](docs/ARCHITECTURE.md)** | **[Testing](docs/TESTING.md)** | **[Deployment](docs/DEPLOYMENT.md)** | **[Contributing](CONTRIBUTING.md)**
 
-> [!WARNING]
-> **Planning stage:** The app is not built yet. Features and plans may change.
+> [!NOTE]
+> **Early development:** The 3D viewer and the first model checks work. Team workspace, storage and AI are not built yet. Nothing is hosted yet.
 
-## Planned features
+![The BuildView 3D viewer with floor and system filters, a clash list and a roof slab clashing with the chimney](assets/screenshot-viewer.webp)
 
-- View and inspect IFC building models in 3D
-- Find possible clashes between building systems
-- Compare model versions and track issues
-- Use AI to explain findings and draft reports
+## Features
 
-## Planned technology
+| Feature | Status |
+| --- | --- |
+| View IFC models in 3D, several at once (for example architecture, structure and HVAC) | Works |
+| Open IFC files from your own computer, without uploading them | Works |
+| Camera views, object selection and object details (properties and quantities) | Works |
+| Floor and building system filters | Works |
+| Clash check between building systems with an adjustable tolerance (bounding boxes) | Works, in the API and as a list in the viewer |
+| Compare two model versions: added, removed and changed objects | Works in the API. Not shown in the viewer yet |
+| Exact geometry clash check | Planned (#45) |
+| Team workspace: projects, uploads, findings, comments | Planned (phase 4) |
+| AI explanations and report drafts | Planned (phase 5) |
 
-Next.js, TypeScript and Tailwind CSS for the web app; Three.js and That Open Engine for 3D viewing; Python, FastAPI and IfcOpenShell for model checks; PostgreSQL for data; Claude API and MCP for AI tools; Docker and GitHub Actions for builds; Render, Neon PostgreSQL and Cloudflare R2 for hosting.
+The sample project uses a small house from buildingSMART (CC BY 4.0, see [image and model sources](docs/IMAGE-SOURCES.md)).
+
+## Technology
+
+**In use:** Next.js 16, React 19, TypeScript and Tailwind CSS 4 for the web app; Three.js and That Open Engine for 3D viewing; Python 3.12, FastAPI and IfcOpenShell for model checks; Vitest and pytest for tests; Docker and GitHub Actions for builds.
+
+**Planned:** PostgreSQL (Neon) for data, Cloudflare R2 for model files, Claude API and MCP for AI tools, and Render for hosting (`render.yaml` is ready).
 
 ## Run the web app locally
 
@@ -56,10 +69,10 @@ The API is a Python service in `api/`. See the [API README](api/README.md).
 ## Project documents
 
 - **[Wiki](https://github.com/Khhashi/BuildView/wiki)** – overview and guides
-- **[Roadmap](docs/ROADMAP.md)** – planned work, step by step
-- **[Architecture](docs/ARCHITECTURE.md)** – planned system design
-- **[Testing](docs/TESTING.md)** – planned test approach
-- **[Deployment](docs/DEPLOYMENT.md)** – planned deployment steps
+- **[Roadmap](docs/ROADMAP.md)** – done and planned work, step by step
+- **[Architecture](docs/ARCHITECTURE.md)** – system design
+- **[Testing](docs/TESTING.md)** – how the code is tested
+- **[Deployment](docs/DEPLOYMENT.md)** – hosting and deployment
 - **[Contributing](CONTRIBUTING.md)** – how to contribute
 - **[Code of conduct](CODE_OF_CONDUCT.md)** – how to treat each other
 - **[Security](SECURITY.md)** – how to report security problems

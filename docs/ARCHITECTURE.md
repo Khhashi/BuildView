@@ -2,7 +2,7 @@
 
 **[README](../README.md)** | **[Testing](TESTING.md)** | **[Deployment](DEPLOYMENT.md)**
 
-This is a proposed design. The app has not been built yet.
+This is the design. The web app, the 3D viewer and the first API endpoints are built. The rest is planned.
 
 ## 1. Goal
 
@@ -50,7 +50,16 @@ The viewer uses That Open Engine (`@thatopen/components` and `@thatopen/fragment
 - The Fragments worker and the web-ifc WASM files are copied from `node_modules` to `web/public/vendor/` before every `dev` and `build` run, so they are served by BuildView and not by a CDN.
 - Models from the same project are loaded with coordination turned on, so architecture, structure and services line up.
 
-## 6. Planned build order
+## 6. API
+
+The API is in `api/` (FastAPI, IfcOpenShell). See the [API README](../api/README.md) for the endpoints.
+
+- `ifc_reader.py` opens IFC files and sums them up: schema, units, floors, object counts.
+- `clashes.py` finds objects from different building systems whose bounding boxes overlap by more than a tolerance. It uses a sweep along one axis so it does not compare every pair.
+- `compare.py` matches objects between two model versions (by GlobalId, or by class, name and place) and describes what changed.
+- Uploaded files go through `uploads.py`: only `.ifc`, at most 200 MB, read into a temporary folder and deleted afterwards.
+
+## 7. Planned build order
 
 1. Build the Next.js workspace and add a licensed IFC sample.
 2. Add model viewing, navigation and filters for floors and building systems.
