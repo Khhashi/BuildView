@@ -53,7 +53,10 @@ export function TeamModelViewer({ slug }: { slug: string }) {
     };
   }, [api, slug]);
 
-  const loadClashes = useCallback(() => api.clashes(slug), [api, slug]);
+  const loadClashes = useCallback(
+    (exact: boolean) => api.clashes(slug, exact),
+    [api, slug],
+  );
   const changedSystem = loaded?.changedSystem ?? null;
   const loadChanges = useCallback(
     async () => (changedSystem ? api.changes(slug, changedSystem) : null),
