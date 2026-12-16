@@ -29,4 +29,11 @@ Use made-up models or models with a license that allows testing. Do not use priv
 
 ## Continuous integration
 
-When the app is ready, GitHub Actions should run code checks, type checks, tests, dependency checks and production builds on every pull request. We will add exact commands once the test suite exists.
+GitHub Actions runs [`.github/workflows/web.yml`](../.github/workflows/web.yml) on every pull request and every push to `main` that changes `web/`. It runs, in this order:
+
+1. `npm ci`
+2. `npm run check` – lint, type checks, format check and tests
+3. `npm audit --omit=dev --audit-level=high` – fails on serious known security problems in the packages the app ships
+4. `npm run build`
+
+Checks for the Python API will be added with the API (#41).

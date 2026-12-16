@@ -2,10 +2,11 @@
 
 # BuildView
 
-![Next.js](https://img.shields.io/badge/Next.js-planned-000000?logo=nextdotjs&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-planned-3178C6?logo=typescript&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-planned-3776AB?logo=python&logoColor=white)
 ![IFC](https://img.shields.io/badge/IFC-openBIM-345B7E)
+[![Web app checks](https://github.com/Khhashi/BuildView/actions/workflows/web.yml/badge.svg)](https://github.com/Khhashi/BuildView/actions/workflows/web.yml)
 [![MIT License](https://img.shields.io/badge/License-MIT-64748B)](LICENSE)
 
 BuildView is a planned tool for construction teams. It aims to help people view 3D building models, find design clashes and review changes before construction.
