@@ -10,6 +10,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Team projects check their own models: the 3D viewer lists clashes between the newest versions of each system and what changed in the latest upload, straight from the stored files (`GET /projects/{slug}/clashes` and `GET /projects/{slug}/models/{system}/changes`).
 - Team projects in the web app: start a project from the Projects page, upload one IFC file per building system with a progress bar, see every version, and open the newest versions together in the 3D viewer with findings.
 - Model versions: editors upload IFC files per building system (checked for type, size and that they open as IFC), versions count up per system, and members get 5-minute download links. Without R2, a local folder can stand in during development.
 - A Team section on the project page: owners add people by email, change their role and remove them. Clashes and changes that already have a finding say so instead of offering a second one.

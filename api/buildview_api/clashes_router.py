@@ -4,6 +4,7 @@ import tempfile
 from pathlib import Path
 from typing import Annotated
 
+import ifcopenshell
 from fastapi import APIRouter, Form, HTTPException, UploadFile, status
 from pydantic import BaseModel
 
@@ -78,6 +79,16 @@ async def box_clashes(
                     status.HTTP_422_UNPROCESSABLE_CONTENT, f"{file_name} is not a valid IFC file."
                 ) from error
 
+    return clash_report(models, boxes, tolerance_mm, exact)
+
+
+def clash_report(
+    models: dict[str, ifcopenshell.file],
+    boxes: dict[str, list],
+    tolerance_mm: float,
+    exact: bool,
+) -> BoxClashReport:
+    """Clashes between the systems' objects, as the API returns them."""
     found = clashes_between_systems(boxes, tolerance_m=tolerance_mm / 1000)
     if exact:
         found = [

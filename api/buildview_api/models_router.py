@@ -99,7 +99,16 @@ async def compare_versions(old: UploadFile, new: UploadFile) -> VersionDiffOut:
                     status.HTTP_422_UNPROCESSABLE_CONTENT, f"{file_name} is not a valid IFC file."
                 ) from error
 
-    diff = diff_versions(*versions)
+    return version_diff(*versions)
+
+
+def _object_out(item: ModelObject) -> ObjectOut:
+    return ObjectOut(guid=item.guid, ifc_class=item.ifc_class, name=item.name)
+
+
+def version_diff(old: list[ModelObject], new: list[ModelObject]) -> VersionDiffOut:
+    """What changed between two versions, as the API returns it."""
+    diff = diff_versions(old, new)
     return VersionDiffOut(
         added=[_object_out(item) for item in diff.added],
         removed=[_object_out(item) for item in diff.removed],
@@ -116,7 +125,3 @@ async def compare_versions(old: UploadFile, new: UploadFile) -> VersionDiffOut:
         ],
         unchanged=diff.unchanged,
     )
-
-
-def _object_out(item: ModelObject) -> ObjectOut:
-    return ObjectOut(guid=item.guid, ifc_class=item.ifc_class, name=item.name)

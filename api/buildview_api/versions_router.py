@@ -18,14 +18,19 @@ from sqlalchemy.orm import Session
 from buildview_api import uploads
 from buildview_api.access import Action, NotAllowedError
 from buildview_api.auth import CurrentUser
+from buildview_api.clashes import DEFAULT_TOLERANCE_M, element_boxes
+from buildview_api.clashes_router import MAX_TOLERANCE_MM, BoxClashReport, clash_report
+from buildview_api.compare import model_objects
 from buildview_api.db import get_session
-from buildview_api.ifc_reader import IfcReadError, summarize_file
+from buildview_api.ifc_reader import IfcReadError, open_ifc, summarize_file
 from buildview_api.links import LINK_SECONDS
 from buildview_api.models import ModelVersion
+from buildview_api.models_router import VersionDiffOut, version_diff
 from buildview_api.projects import project_for
 from buildview_api.storage import LocalStorage, ModelStorage, app_storage
 
 router = APIRouter(prefix="/projects/{slug}/models", tags=["model versions"])
+checks_router = APIRouter(prefix="/projects/{slug}", tags=["model versions"])
 files_router = APIRouter(tags=["model versions"])
 
 DbSession = Annotated[Session, Depends(get_session)]
@@ -198,3 +203,84 @@ def local_file(
     if not path.is_file():
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found.")
     return FileResponse(path, media_type=IFC_CONTENT_TYPE)
+
+
+def _latest(session: Session, project_id: uuid.UUID) -> dict[str, ModelVersion]:
+    """The newest version of each system."""
+    latest: dict[str, ModelVersion] = {}
+    rows = session.scalars(
+        select(ModelVersion)
+        .where(ModelVersion.project_id == project_id)
+        .order_by(ModelVersion.system, ModelVersion.version)
+    )
+    for row in rows:
+        latest[row.system] = row
+    return latest
+
+
+def _open(storage: ModelStorage, row: ModelVersion, folder: Path):
+    path = folder / f"{uuid.uuid4()}.ifc"
+    try:
+        path.write_bytes(storage.get(row.storage_key))
+        return open_ifc(path)
+    except (KeyError, IfcReadError) as error:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            f"{row.system} version {row.version} could not be read. Upload it again.",
+        ) from error
+
+
+@checks_router.get("/clashes", response_model=BoxClashReport)
+def project_clashes(
+    slug: str,
+    user: CurrentUser,
+    session: DbSession,
+    storage: Storage,
+    tolerance_mm: Annotated[float, Query(ge=0, le=MAX_TOLERANCE_MM)] = DEFAULT_TOLERANCE_M * 1000,
+    exact: bool = False,
+) -> BoxClashReport:
+    """Clashes between the newest versions of the project's building systems.
+    With fewer than two systems there is nothing to compare, and the list is empty."""
+    project = _project(session, slug, user.email, Action.VIEW)
+    latest = _latest(session, project.id)
+    models, boxes = {}, {}
+    if len(latest) >= 2:
+        with tempfile.TemporaryDirectory(prefix="buildview-") as folder:
+            for system, row in latest.items():
+                models[system] = _open(storage, row, Path(folder))
+                boxes[system] = element_boxes(models[system], system)
+    return clash_report(models, boxes, tolerance_mm, exact)
+
+
+class ChangesOut(VersionDiffOut):
+    system: str
+    from_version: int
+    to_version: int
+
+
+@router.get("/{system}/changes", response_model=ChangesOut)
+def system_changes(
+    slug: str, system: str, user: CurrentUser, session: DbSession, storage: Storage
+) -> ChangesOut:
+    """What changed in a system's newest version since the one before. 404 if the
+    system has only one version."""
+    project = _project(session, slug, user.email, Action.VIEW)
+    rows = list(
+        session.scalars(
+            select(ModelVersion)
+            .where(ModelVersion.project_id == project.id, ModelVersion.system == system)
+            .order_by(ModelVersion.version.desc())
+            .limit(2)
+        )
+    )
+    if len(rows) < 2:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no earlier version to compare.")
+    new, old = rows
+    with tempfile.TemporaryDirectory(prefix="buildview-") as folder:
+        diff = version_diff(
+            model_objects(_open(storage, old, Path(folder))),
+            model_objects(_open(storage, new, Path(folder))),
+        )
+    return ChangesOut(
+        **diff.model_dump(), system=system, from_version=old.version, to_version=new.version
+    )

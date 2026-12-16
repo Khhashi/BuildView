@@ -143,3 +143,36 @@ def test_only_real_ifc_files_are_stored(team, ifc_bytes, storage):
     assert upload(owner, ifc_bytes, system="   ").status_code == 422
     assert not storage.folder.exists() or not any(storage.folder.rglob("*.ifc"))
     assert owner.get("/projects/house/models").json() == []
+
+
+CASES = Path(__file__).parent / "cases"
+
+
+@needs_database
+def test_clashes_and_changes_use_the_stored_versions(team):
+    owner, viewer, stranger = team
+    structure = (CASES / "structure.ifc").read_bytes()
+
+    assert viewer.get("/projects/house/clashes").json()["clashes"] == []
+
+    upload(owner, structure, system="Structure", name="structure.ifc")
+    assert viewer.get("/projects/house/clashes").json()["clashes"] == []
+
+    upload(owner, (CASES / "hvac-crossing.ifc").read_bytes(), name="hvac.ifc")
+    report = viewer.get("/projects/house/clashes").json()
+    pairs = [{c["a"]["guid"], c["b"]["guid"]} for c in report["clashes"]]
+    assert pairs == [{"0WALL000000000000000AA", "0DUCT00000000000000000"}]
+    assert {s["name"] for s in report["systems"]} == {"HVAC", "Structure"}
+
+    assert viewer.get("/projects/house/models/HVAC/changes").status_code == 404
+
+    # Version 2 moves the duct away: the clash is gone and the change is listed.
+    upload(owner, (CASES / "hvac-apart.ifc").read_bytes(), name="hvac.ifc")
+    assert viewer.get("/projects/house/clashes").json()["clashes"] == []
+    changes = viewer.get("/projects/house/models/HVAC/changes").json()
+    assert (changes["system"], changes["from_version"], changes["to_version"]) == ("HVAC", 1, 2)
+    assert changes["added"] or changes["changed"] or changes["removed"]
+
+    assert stranger.get("/projects/house/clashes").status_code == 404
+    assert stranger.get("/projects/house/models/HVAC/changes").status_code == 404
+    assert viewer.get("/projects/house/clashes?tolerance_mm=9999").status_code == 422

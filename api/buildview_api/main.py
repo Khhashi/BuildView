@@ -12,7 +12,7 @@ from buildview_api.health import CheckResult, run_checks
 from buildview_api.models_router import router as models_router
 from buildview_api.projects_router import router as projects_router
 from buildview_api.settings import MissingSettingError, load_settings
-from buildview_api.versions_router import files_router
+from buildview_api.versions_router import checks_router, files_router
 from buildview_api.versions_router import router as versions_router
 
 settings = load_settings()
@@ -43,6 +43,7 @@ app.include_router(demo_router)
 app.include_router(projects_router)
 app.include_router(versions_router)
 app.include_router(files_router)
+app.include_router(checks_router)
 
 
 class ServiceInfo(BaseModel):
