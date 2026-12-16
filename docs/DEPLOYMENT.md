@@ -3,7 +3,7 @@
 **[README](../README.md)** | **[Architecture](ARCHITECTURE.md)** | **[Testing](TESTING.md)**
 
 > [!WARNING]
-> BuildView does not have a live app yet. This page describes the plan. Commands and links will be added when the services are built.
+> BuildView does not have a live app yet. The Render Blueprint below is ready, but the services have not been created.
 
 ## Chosen services
 
@@ -43,6 +43,22 @@ flowchart LR
 ```
 
 The browser downloads model files straight from R2 using short-lived signed links. The API never streams large files itself.
+
+## Render Blueprint
+
+[`render.yaml`](../render.yaml) describes both services, so Render can create them in one step (New > Blueprint):
+
+| Service | Built from | Health check |
+| --- | --- | --- |
+| `buildview-api` | `api/Dockerfile` | `/health` |
+| `buildview-web` | `web/` with `npm ci && npm run build`, started with `npm start` | `/` |
+
+- Both run in **Frankfurt**.
+- Both deploy from `main` **only after the GitHub Actions checks pass** (`autoDeployTrigger: checksPass`).
+- Each only rebuilds when its own folder changes (`buildFilter`).
+- Settings with secrets or addresses use `sync: false`. Render asks for their values when it creates the services:
+  - `ALLOWED_ORIGINS` on the API: the web app's address
+  - `NEXT_PUBLIC_API_URL` on the web app: the API's address. It is built into the browser code, so redeploy the web app after changing it.
 
 ## Order of setup
 

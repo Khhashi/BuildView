@@ -1,0 +1,51 @@
+# Render Blueprint for BuildView. See docs/DEPLOYMENT.md.
+# In Render: New > Blueprint > pick this repository > Apply.
+# Secrets are never written here. Values marked `sync: false` are asked for in the
+# Render Dashboard when the services are first created.
+
+services:
+  # FastAPI + IfcOpenShell, built from api/Dockerfile.
+  - type: web
+    name: buildview-api
+    runtime: docker
+    region: frankfurt # EU: model files can contain customer data.
+    plan: free # Move to a paid plan before showing BuildView to anyone (see DEPLOYMENT.md).
+    branch: main
+    dockerContext: ./api
+    dockerfilePath: ./api/Dockerfile
+    healthCheckPath: /health
+    # Deploy only when the GitHub Actions checks on main have passed.
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - api/**
+    envVars:
+      # The web app's address, e.g. https://buildview-web.onrender.com
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # Added when the features that need them are built:
+      # DATABASE_URL (#53), R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY,
+      # R2_BUCKET (#55), ANTHROPIC_API_KEY (#65). All with `sync: false`.
+
+  # Next.js web app.
+  - type: web
+    name: buildview-web
+    runtime: node
+    region: frankfurt
+    plan: free
+    branch: main
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - web/**
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # The API's address, e.g. https://buildview-api.onrender.com
+      # It is built into the browser code, so redeploy the web app after changing it.
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
