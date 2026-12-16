@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Camera toolbar in the 3D viewer: fit the model, jump to 3D, top, front or side view, and switch to an orthographic camera.
 - Open files page: view IFC files from your own computer by choosing or dropping them. The files are not uploaded.
 - Loading progress for each model in the 3D viewer, and clear error messages with a Try again button.
 - 3D viewer with Three.js and That Open Engine. It loads IFC files in the browser and shows the buildingSMART sample house.
