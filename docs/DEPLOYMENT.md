@@ -98,6 +98,16 @@ The browser gets a 15-minute token from `/api/auth/token` and sends it to the AP
 
 The API only accepts email addresses the provider has verified, because members are found by email. Google always sends this. For Microsoft, open the app registration's **Token configuration** and add the optional claims `email`, `verified_primary_email` and `verified_secondary_email`; without them some work accounts are refused with a 401.
 
+## Uploaded models
+
+Uploaded IFC files go to the private R2 bucket. The browser downloads them with 5-minute signed links, so the bucket needs a CORS rule that allows `GET` from the web app's address (R2 > bucket > Settings > CORS policy):
+
+```json
+[{ "AllowedOrigins": ["https://buildview-ashy.vercel.app"], "AllowedMethods": ["GET"], "AllowedHeaders": ["*"], "MaxAgeSeconds": 3600 }]
+```
+
+For local work without R2, set `LOCAL_STORAGE_DIR` for the API; files are then kept in that folder and served by the API itself.
+
 ## Environment variables
 
 Keep secrets in Vercel's or Render's environment settings, or in GitHub secrets. Never commit them. [`.env.example`](../.env.example) lists the names without values. For local work, copy it to `web/.env.local` (Next.js reads it by itself) and to `api/.env` (start the API with `uvicorn buildview_api.main:app --reload --env-file .env`). Empty values count as not set. A feature that needs a missing setting stops with a message that names it.

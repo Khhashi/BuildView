@@ -1,12 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { apiToken } from "@/lib/auth-client";
-import { apiUrl } from "@/lib/env";
+import { useCallback, useEffect, useState } from "react";
 import {
   ApiError,
-  findingsApi,
   ROLE_LABELS,
   ROLES,
   type ApiProject,
@@ -14,6 +11,7 @@ import {
   type ProjectMember,
   type Role,
 } from "@/lib/findings-api";
+import { useApi } from "@/lib/use-api";
 
 type State =
   | { kind: "loading" }
@@ -33,10 +31,7 @@ export function TeamSection({
   slug: string;
   api?: FindingsApi;
 }) {
-  const api = useMemo(
-    () => given ?? findingsApi({ baseUrl: apiUrl(), getToken: apiToken }),
-    [given],
-  );
+  const api = useApi(given);
   const [state, setState] = useState<State>({ kind: "loading" });
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("editor");

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { TeamModelViewer } from "@/components/team/TeamModelViewer";
 import ModelViewer from "@/components/viewer/ModelViewer";
 import { signInProviders } from "@/lib/auth";
 import { getProject, listProjects } from "@/lib/projects";
@@ -17,7 +18,7 @@ export async function generateMetadata(
   const { projectId } = await props.params;
   const project = getProject(projectId);
   return {
-    title: project ? `3D model – ${project.name}` : "Project not found",
+    title: project ? `3D model – ${project.name}` : "3D model",
   };
 }
 
@@ -27,6 +28,9 @@ export default async function ModelPage(
   const { projectId } = await props.params;
   const project = getProject(projectId);
 
+  if (!project && signInProviders().length > 0) {
+    return <TeamModelViewer slug={projectId} />;
+  }
   if (!project || project.models.length === 0) {
     notFound();
   }
