@@ -60,6 +60,8 @@ def project_for(session: Session, slug: str, email: str, action: Action) -> tupl
     """The project and the person's role, if they may do the action. Otherwise
     NotAllowedError, also when the project does not exist, so outsiders cannot
     tell which projects exist."""
+    if not SLUG.match(slug):
+        raise NotAllowedError
     project = session.scalar(select(Project).where(Project.slug == slug))
     if project is None or not can(session, project.id, email, action):
         raise NotAllowedError
