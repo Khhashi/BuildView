@@ -14,6 +14,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- A browser test of the full process on every pull request: database, API and web app with sign-in, from upload to finding to report.
 - Known-answer cases for comparing versions: a move, a resize, a rename, a new GlobalId in the same place, a removed and an added object, checked through the API.
 - Speed tests and a benchmark with a made-up building where the right number of clashes is known (up to 18 000 objects), with results in docs/TESTING.md.
 - A findings report for each project: choose statuses, print or save as PDF, or download a CSV for spreadsheets. Every finding links to the 3D viewer (`…/model?finding=3`), which opens it and zooms to its objects.

@@ -16,7 +16,8 @@
     "predev": "node scripts/copy-viewer-assets.mjs",
     "prebuild": "node scripts/copy-viewer-assets.mjs",
     "e2e": "playwright test",
-    "auth:migrate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/migrate-auth.mts"
+    "auth:migrate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/migrate-auth.mts",
+    "e2e:full": "playwright test -c playwright.full.config.ts"
   },
   "dependencies": {
     "@thatopen/components": "3.6",
