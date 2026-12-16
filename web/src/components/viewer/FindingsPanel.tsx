@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ApiError,
   PRIORITIES,
@@ -30,6 +30,8 @@ type Props = {
   onAccess?: (canEdit: boolean) => void;
   /** Gets the list each time it loads, so clashes can show their finding. */
   onFindings?: (findings: Finding[]) => void;
+  /** Opens this finding and shows it in 3D once the list has loaded (from a link). */
+  initialFinding?: number;
 };
 
 type State =
@@ -58,11 +60,13 @@ export function FindingsPanel({
   version,
   onAccess,
   onFindings,
+  initialFinding,
 }: Props) {
   const [open, setOpen] = useState(isWide);
   const [state, setState] = useState<State>({ kind: "loading" });
   const [active, setActive] = useState<number | null>(null);
   const [reload, setReload] = useState(0);
+  const openedInitial = useRef(false);
 
   const load = useCallback(async () => {
     try {
@@ -71,11 +75,18 @@ export function FindingsPanel({
       setState({ kind: "ready", project, findings });
       onAccess?.(project.role !== "viewer");
       onFindings?.(findings);
+      const linked = findings.find((f) => f.number === initialFinding);
+      if (linked && !openedInitial.current) {
+        openedInitial.current = true;
+        setOpen(true);
+        setActive(linked.number);
+        void onShow(linked.objects);
+      }
     } catch (error) {
       setState({ kind: "problem", error: asApiError(error) });
       onAccess?.(false);
     }
-  }, [api, slug, onAccess, onFindings]);
+  }, [api, slug, onAccess, onFindings, initialFinding, onShow]);
 
   useEffect(() => {
     let current = true;

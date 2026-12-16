@@ -64,6 +64,13 @@ export function ProjectOverview({
               >
                 Open 3D model
               </Link>
+            ) : section.id === "findings" && showTeam ? (
+              <Link
+                href={`/projects/${project.id}/report`}
+                className="mt-3 inline-block text-sm underline underline-offset-4"
+              >
+                Findings report
+              </Link>
             ) : (
               <p className="mt-2 text-sm opacity-70">{section.empty}</p>
             )}
