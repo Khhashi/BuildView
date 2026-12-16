@@ -96,6 +96,8 @@ Sign-in uses [Better Auth](https://www.better-auth.com/) in the web app. It stay
 
 The browser gets a 15-minute token from `/api/auth/token` and sends it to the API. The token is signed with a key pair kept in the `jwks` table; the API checks it with the public keys at `/api/auth/jwks` and finds project members by the token's email address. The API never sees the sign-in secret.
 
+The API only accepts email addresses the provider has verified, because members are found by email. Google always sends this. For Microsoft, open the app registration's **Token configuration** and add the optional claims `email`, `verified_primary_email` and `verified_secondary_email`; without them some work accounts are refused with a 401.
+
 ## Environment variables
 
 Keep secrets in Vercel's or Render's environment settings, or in GitHub secrets. Never commit them. [`.env.example`](../.env.example) lists the names without values. For local work, copy it to `web/.env.local` (Next.js reads it by itself) and to `api/.env` (start the API with `uvicorn buildview_api.main:app --reload --env-file .env`). Empty values count as not set. A feature that needs a missing setting stops with a message that names it.
@@ -104,6 +106,7 @@ Keep secrets in Vercel's or Render's environment settings, or in GitHub secrets.
 |---|---|---|
 | `ALLOWED_ORIGINS` | API | Web addresses that may call the API, separated by commas. Default `http://localhost:3000` |
 | `DATABASE_URL` | API | Neon connection string (pooled) |
+| `WEB_APP_URL` | API | Address of the web app. Sign-in tokens must come from it and are checked with its keys at `/api/auth/jwks` |
 | `R2_ACCOUNT_ID` | API | Cloudflare account for R2 |
 | `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | API | R2 access keys, limited to the BuildView bucket |
 | `R2_BUCKET` | API | Bucket name |

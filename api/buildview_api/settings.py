@@ -18,6 +18,8 @@ class Settings:
     r2_secret_access_key: str | None
     r2_bucket: str | None
     anthropic_api_key: str | None
+    #: Address of the web app. Sign-in tokens are checked with its public keys.
+    web_app_url: str | None = None
 
 
 def load_settings(env: dict[str, str] | None = None) -> Settings:
@@ -37,6 +39,7 @@ def load_settings(env: dict[str, str] | None = None) -> Settings:
         r2_secret_access_key=get("R2_SECRET_ACCESS_KEY"),
         r2_bucket=get("R2_BUCKET"),
         anthropic_api_key=get("ANTHROPIC_API_KEY"),
+        web_app_url=get("WEB_APP_URL"),
     )
 
 
