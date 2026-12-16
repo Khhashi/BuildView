@@ -71,6 +71,6 @@ def test_storage_without_r2_follows_the_folder_or_the_database():
     never = lambda host, port: False  # noqa: E731
     db = {"DATABASE_URL": "postgresql://u@db.example/x"}
     assert check_storage(load_settings({}), always) == "not_configured"
-    assert check_storage(load_settings({"LOCAL_STORAGE_DIR": "/tmp/x"}), never) == "ok"
+    assert check_storage(load_settings({"LOCAL_STORAGE_DIR": "models"}), never) == "ok"
     assert check_storage(load_settings(db), always) == "ok"
     assert check_storage(load_settings(db), never) == "unreachable"
