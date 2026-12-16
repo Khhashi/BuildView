@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Model changes in the 3D viewer: a list of added, changed and removed objects, with added objects in green and changed ones in amber. A second version of the sample house shows it.
 - `POST /models/compare` in the API: added, removed and changed objects between two model versions, with the changes in plain words.
 - Matching of objects between two model versions in the API, by GlobalId and, when that changed, by class, name and place.
 - `render.yaml` Blueprint for the web app and the API in Frankfurt, deploying only after the GitHub Actions checks pass.

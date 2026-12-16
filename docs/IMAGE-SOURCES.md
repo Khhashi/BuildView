@@ -16,8 +16,9 @@
 | `building-architecture.ifc` | `Building-Architecture.ifc` | Architecture and site |
 | `building-structural.ifc` | `Building-Structural.ifc` | Structure |
 | `building-hvac.ifc` | `Building-Hvac.ifc` | Heating and ventilation |
+| `building-architecture-v2.ifc` | `Building-Architecture.ifc`, **changed by BuildView** | A second version for the model comparison: the kitchen is moved 1 m, the plumbing wall is removed, the floor slab is renamed and a garden wall is added. Made by `api/scripts/make_sample_version_2.py`. |
 
-The files are not changed, only renamed.
+Apart from `building-architecture-v2.ifc`, the files are not changed, only renamed. `changes.json` is the comparison between the two architecture versions, made by the same script.
 
 `web/public/samples/clashes.json` holds the clash results for these three models. It was made with the API's `POST /clashes/boxes` (tolerance 10 mm):
 

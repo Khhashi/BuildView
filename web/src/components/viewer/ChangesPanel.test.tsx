@@ -1,0 +1,69 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  changeSummary,
+  objectLabel,
+  parseChangeReport,
+  type ChangeReport,
+} from "./change-report";
+import { ChangesPanel } from "./ChangesPanel";
+
+afterEach(cleanup);
+
+const report: ChangeReport = {
+  system: "Architecture",
+  added: [{ guid: "new-wall", ifc_class: "IfcWall", name: "Inner wall" }],
+  removed: [{ guid: "old-wall", ifc_class: "IfcWall", name: "Plumbing wall" }],
+  changed: [
+    {
+      old_guid: "kitchen",
+      new_guid: "kitchen",
+      matched_by: "guid",
+      ifc_class: "IfcFurniture",
+      name: "Kitchen",
+      changes: ["Moved 1 m"],
+    },
+  ],
+  unchanged: 8,
+};
+
+describe("change report", () => {
+  it("sums up and names objects", () => {
+    expect(changeSummary(report)).toBe("1 added, 1 changed, 1 removed");
+    expect(objectLabel({ ifc_class: "IfcFurniture", name: null })).toBe(
+      "Furniture",
+    );
+  });
+
+  it("refuses data in another shape", () => {
+    expect(parseChangeReport(report)).toBe(report);
+    expect(() => parseChangeReport({ system: "A", added: [] })).toThrow(
+      /expected format/,
+    );
+  });
+});
+
+describe("ChangesPanel", () => {
+  it("lists added, changed and removed objects with what changed", () => {
+    render(<ChangesPanel report={report} onShow={vi.fn(async () => true)} />);
+
+    expect(screen.getByRole("heading", { name: "Added (1)" })).toBeDefined();
+    expect(
+      screen.getByRole("button", { name: /Kitchen.*Moved 1 m/ }),
+    ).toBeDefined();
+    expect(screen.getByText("Plumbing wall")).toBeDefined();
+    expect(screen.queryByRole("button", { name: /Plumbing wall/ })).toBeNull();
+    expect(screen.getByText("8 objects unchanged.")).toBeDefined();
+  });
+
+  it("shows an added or changed object in 3D", () => {
+    const onShow = vi.fn(async () => true);
+    render(<ChangesPanel report={report} onShow={onShow} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Inner wall" }));
+    expect(onShow).toHaveBeenLastCalledWith("new-wall", "added");
+
+    fireEvent.click(screen.getByRole("button", { name: /Kitchen/ }));
+    expect(onShow).toHaveBeenLastCalledWith("kitchen", "changed");
+  });
+});
