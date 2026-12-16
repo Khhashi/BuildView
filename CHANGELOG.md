@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Findings can be made from a clash or a model change, with a readable title and both objects linked.
 - Findings remember which model objects they are about (system and IFC GlobalId), so the viewer can show them.
 - Priority, status and comments on findings, with checks on the allowed values and who may change them.
 - Findings table in the API, with numbers that count up per project and access checks for creating and listing them.
