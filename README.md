@@ -83,7 +83,7 @@ Setting up the hosted services is described in [Deployment](docs/DEPLOYMENT.md).
 
 ## Known limits
 
-- **Model size:** uploads are limited to 200 MB, and the free Render plan has 512 MB of memory, so very large models may fail to check. Clash checks and comparisons run while you wait; there is no queue yet.
+- **Model size:** uploads are limited to 200 MB, and the free Render plan has 512 MB of memory, so very large models may fail to check. Clash checks and comparisons run while you wait; there is no queue yet. About 5 000 objects take around 10 seconds on 2 CPU cores, 18 000 objects about 40 seconds (see [Testing](docs/TESTING.md#speed)).
 - **Clash check:** the default check compares bounding boxes, so it can list objects that only come close. Use `exact=true` in the API for the real shapes; the viewer does not offer it yet.
 - **Comparison:** the 3D view shows the newest version of each system only, so removed objects are listed but cannot be shown.
 - **Sign-in:** members are found by email, so people must sign in with an account whose email the provider has verified. Some Microsoft work accounts need extra settings (see Deployment).

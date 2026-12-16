@@ -24,6 +24,25 @@ Put unit tests next to the code they test and name them `*.test.ts` or `*.test.t
 - **Security:** `api/tests/test_project_separation.py` checks that members of one project get 404 for every read and change in another (also for findings with the same number, signed file links pointed at another file, and odd slugs), and that missing and forbidden projects answer the same. `api/tests/test_auth.py` checks sign-in tokens (expired, wrong audience or issuer, unsigned, unverified email). `api/tests/test_untrusted_models.py` sends broken and hostile files (random bytes, zip, cut-off, deeply nested, UTF-16, HTML, very long names, odd file names) and checks they are refused cleanly or read as plain data, and that the size limit stops reading early.
 - **Geometry samples:** Test known clashes, clearances, touching objects, units and coordinate changes. The first cases are in [`api/tests/cases/`](../api/tests/cases/README.md) and run with `pytest`.
 
+## Speed
+
+`api/tests/test_speed.py` checks a made-up building of about 860 objects with 288 known clashes on every run, and that the clash search does not compare every pair. For bigger models, run `python -m scripts.benchmark --bays 24 --floors 10` from `api/`. The building ([`make_grid.py`](../api/tests/cases/make_grid.py)) has beams, ducts and walls on a 6 m grid, so the right number of clashes is known.
+
+Measured on 2 CPU cores (December 2026):
+
+| Step (seconds) | 4 896 objects, 3.9 MB | 18 000 objects, 14.5 MB |
+|---|---|---|
+| Open the 3 files | 0.17 | 1.00 |
+| Bounding boxes | 7.3 | 28.6 |
+| Box clash check | 0.25 | 3.2 |
+| Exact check of 200 clashes | 0.59 | 0.68 |
+| Read objects for comparison (one file) | 1.9 | 9.7 |
+| Compare a version with itself | 0.01 | 0.06 |
+| Clashes found / expected | 1 632 / 1 632 | 6 000 / 6 000 |
+| Peak memory | 154 MB | 322 MB |
+
+Reading the geometry for bounding boxes takes most of the time and grows in step with the number of objects; the clash search itself stays small. On Render's free plan (a fraction of one CPU, 512 MB) the bigger model would take minutes and come close to the memory limit, so a paid plan or a job queue is needed for models of that size.
+
 ## Test files
 
 Use made-up models or models with a license that allows testing. Do not use private project files or production credentials.
