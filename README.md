@@ -39,7 +39,7 @@ The sample project uses a small house from buildingSMART (CC BY 4.0, see [image 
 
 **In use:** Next.js 16, React 19, TypeScript and Tailwind CSS 4 for the web app; Three.js and That Open Engine for 3D viewing; Python 3.12, FastAPI and IfcOpenShell for model checks; Vitest and pytest for tests; Docker and GitHub Actions for builds.
 
-**Planned:** PostgreSQL (Neon) for data, Cloudflare R2 for model files, Claude API and MCP for AI tools, and Render for hosting (`render.yaml` is ready).
+**Planned:** PostgreSQL (Neon) for data, Cloudflare R2 for model files, Claude API and MCP for AI tools, Vercel for the web app and Render for the API (`web/vercel.json` and `render.yaml` are ready).
 
 ## Run the web app locally
 
