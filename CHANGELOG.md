@@ -10,6 +10,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- API endpoints for projects, members and findings under `/projects`: make a project (you become its owner), add or remove members, list and add findings (also from a clash or a change), change priority and status, and comment. Outsiders get 404.
 - The API knows who is calling: it checks the web app's sign-in token (signature, issuer, audience, expiry and a verified email address) and answers 401 otherwise. Features that are not set up answer 503 and name the missing setting.
 - Sign-in with Microsoft or Google accounts (Better Auth). It stays off until it is set up, and the API gets a short signed token it can check with the web app's public keys.
 - Findings can be made from a clash or a model change, with a readable title and both objects linked.

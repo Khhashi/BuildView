@@ -28,6 +28,15 @@ Settings come from environment variables (see [`.env.example`](../.env.example))
 | `POST /clashes/boxes` | Upload 2–5 `.ifc` files, one per building system (form field `files`, named after the system, e.g. `HVAC.ifc`), and optionally `tolerance_mm` (0–500, default 10). Returns pairs of objects from different systems whose bounding boxes overlap by more than the tolerance, largest overlap first. Add `exact=true` to also check the real shapes and keep only objects that cross or lie inside each other. |
 | `POST /models/compare` | Upload two versions of one model (form fields `old` and `new`). Returns the objects that were added, removed or changed. Changes are described in words, e.g. "Moved 0.5 m", "Size changed from 4 × 0.2 × 3 m to 5 × 0.2 × 3 m" or "Renamed from Wall A". |
 | `POST /models/summary` | Upload an `.ifc` file (form field `file`, at most 200 MB). Returns the schema, project name, length unit, floors with heights in metres, and object counts per IFC class. The file is deleted after it is read. |
+| `GET /projects` · `POST /projects` | Your projects with your role. Make one with `name` (and optionally `slug`, `description`); you become its owner. 409 if the slug is taken. |
+| `GET /projects/{slug}` | One project and your role. 404 if it does not exist or you are not a member. |
+| `GET` · `PUT /projects/{slug}/members` · `DELETE /projects/{slug}/members/{email}` | List members. Owners add people or change roles (`email`, `role`: viewer, editor, owner) and remove them. A project always keeps one owner. |
+| `GET` · `POST /projects/{slug}/findings` | List findings (newest first) or add one: `title`, `description`, `objects` (system, IFC GlobalId, class). |
+| `POST /projects/{slug}/findings/from-clash` · `/from-change` | A finding for one clash from `/clashes/boxes`, or one change from `/models/compare` (`system`, `kind`, `item`). |
+| `GET` · `PATCH /projects/{slug}/findings/{number}` | One finding with its comments; editors change `priority` (low, medium, high) and `status` (open, in_progress, resolved, closed). |
+| `POST /projects/{slug}/findings/{number}/comments` | Editors add a comment (`body`). |
+
+All `/projects` endpoints need `Authorization: Bearer <token>` from the web app's `/api/auth/token`, and answer 401 without it. Viewers may read; editors and owners may change findings.
 
 Try it with a sample model:
 

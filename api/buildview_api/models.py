@@ -43,7 +43,7 @@ class Member(Base):
     project_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("projects.id", ondelete="CASCADE"), index=True
     )
-    #: Lower case. Sign-in (Auth.js) will use the same address.
+    #: Lower case. Sign-in tokens carry the same address (see auth.py).
     email: Mapped[str] = mapped_column(String(320))
     role: Mapped[str] = mapped_column(String(20))
     added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

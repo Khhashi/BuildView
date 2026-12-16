@@ -60,6 +60,7 @@ The API is in `api/` (FastAPI, IfcOpenShell). See the [API README](../api/README
 - `compare.py` matches objects between two model versions (by GlobalId, or by class, name and place) and describes what changed.
 - `models.py` holds the database tables (Alembic migrations in `api/migrations/`). `access.py` decides who may do what in a project: each member is a viewer, editor or owner, and people who are not members may do nothing.
 - `storage.py` keeps model files behind a small `ModelStorage` interface: `R2Storage` for Cloudflare R2 (private bucket, signed links that expire) and `MemoryStorage` for tests. Another provider only needs a new class.
+- `auth.py` checks the sign-in token the web app sends (Better Auth's jwt plugin, EdDSA, 15 minutes) with the web app's public keys. `projects.py` and `projects_router.py` hold projects, members and findings; every endpoint there needs a signed-in member, and outsiders get 404.
 - Uploaded files go through `uploads.py`: only `.ifc`, at most 200 MB, read into a temporary folder and deleted afterwards.
 
 ## 7. Planned build order
