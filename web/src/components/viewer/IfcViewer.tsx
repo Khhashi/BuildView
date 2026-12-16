@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createViewer, type ModelSource, type Viewer } from "./engine";
 import { LoadStatus } from "./LoadStatus";
 import { describeLoadError, type Status } from "./progress";
-import { SelectionBadge } from "./SelectionBadge";
+import { ObjectDetailsPanel } from "./ObjectDetailsPanel";
 import type { Selection } from "./selection";
 import { ViewerToolbar } from "./ViewerToolbar";
 
@@ -86,7 +86,7 @@ export default function IfcViewer({ models }: { models: ModelSource[] }) {
   }
 
   return (
-    <div className="relative h-full min-h-[24rem] w-full overflow-hidden rounded-lg border border-brand-100 bg-brand-50 dark:border-brand-900 dark:bg-brand-900/20">
+    <div className="relative h-full min-h-[28rem] w-full flex-1 overflow-hidden rounded-lg border border-brand-100 bg-brand-50 dark:border-brand-900 dark:bg-brand-900/20">
       <div
         ref={containerRef}
         className="absolute inset-0"
@@ -95,8 +95,13 @@ export default function IfcViewer({ models }: { models: ModelSource[] }) {
       />
       <LoadStatus status={status} onRetry={retry} />
       {viewer && <ViewerToolbar viewer={viewer} />}
-      {selection && (
-        <SelectionBadge selection={selection} onClear={clearSelection} />
+      {viewer && selection && (
+        <ObjectDetailsPanel
+          key={`${selection.modelId}:${selection.localId}`}
+          selection={selection}
+          viewer={viewer}
+          onClose={clearSelection}
+        />
       )}
     </div>
   );

@@ -21,7 +21,7 @@ export function ViewerToolbar({ viewer }: { viewer: Controls }) {
       <div
         role="toolbar"
         aria-label="Camera"
-        className="absolute top-2 right-2 flex flex-wrap justify-end gap-1 rounded-md bg-white/95 p-1 shadow-sm dark:bg-slate-900/95"
+        className="absolute top-2 right-2 z-10 flex flex-wrap justify-end gap-1 rounded-md bg-white/95 p-1 shadow-sm dark:bg-slate-900/95"
       >
         <button
           type="button"

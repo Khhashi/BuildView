@@ -34,6 +34,8 @@ export type Viewer = {
   setProjection: (projection: Projection) => Promise<void>;
   /** Highlights one object, or clears the highlight with `null`. */
   select: (selection: Selection | null) => Promise<void>;
+  /** Attributes, type, property sets and quantities of one object. */
+  getItemData: (selection: Selection) => Promise<FRAGS.ItemData | null>;
   dispose: () => void;
 };
 
@@ -132,6 +134,19 @@ export async function createViewer(
     await fragments.core.update(true);
   }
 
+  async function getItemData(selection: Selection) {
+    const data = await fragments.getData(toModelIdMap(selection), {
+      attributesDefault: true,
+      relations: {
+        IsDefinedBy: { attributes: true, relations: true },
+        HasProperties: { attributes: true, relations: false },
+        Quantities: { attributes: true, relations: false },
+      },
+      relationsDefault: { attributes: false, relations: false },
+    });
+    return data[selection.modelId]?.[0] ?? null;
+  }
+
   // Select the object under the pointer on click, but not after a drag,
   // because dragging moves the camera.
   const canvas = world.renderer.three.domElement;
@@ -166,6 +181,7 @@ export async function createViewer(
     setView,
     setProjection,
     select,
+    getItemData,
     dispose: () => {
       canvas.removeEventListener("pointerdown", onPointerDown);
       canvas.removeEventListener("pointerup", onPointerUp);
