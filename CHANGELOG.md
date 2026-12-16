@@ -10,6 +10,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- The API knows who is calling: it checks the web app's sign-in token (signature, issuer, audience, expiry and a verified email address) and answers 401 otherwise. Features that are not set up answer 503 and name the missing setting.
 - Sign-in with Microsoft or Google accounts (Better Auth). It stays off until it is set up, and the API gets a short signed token it can check with the web app's public keys.
 - Findings can be made from a clash or a model change, with a readable title and both objects linked.
 - Findings remember which model objects they are about (system and IFC GlobalId), so the viewer can show them.

@@ -1,7 +1,8 @@
 """FastAPI app. Start it with `uvicorn buildview_api.main:app --reload`."""
 
-from fastapi import FastAPI, Response, status
+from fastapi import FastAPI, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from buildview_api import __version__
@@ -9,7 +10,7 @@ from buildview_api.clashes_router import router as clashes_router
 from buildview_api.demo_router import router as demo_router
 from buildview_api.health import CheckResult, run_checks
 from buildview_api.models_router import router as models_router
-from buildview_api.settings import load_settings
+from buildview_api.settings import MissingSettingError, load_settings
 
 settings = load_settings()
 
@@ -22,9 +23,17 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(MissingSettingError)
+def missing_setting(_request: Request, error: MissingSettingError) -> JSONResponse:
+    """A feature that is not set up on this server answers 503 and says what is missing."""
+    return JSONResponse({"detail": str(error)}, status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+
 app.include_router(models_router)
 app.include_router(clashes_router)
 app.include_router(demo_router)
