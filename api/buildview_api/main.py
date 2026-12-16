@@ -6,6 +6,7 @@ from pydantic import BaseModel
 
 from buildview_api import __version__
 from buildview_api.clashes_router import router as clashes_router
+from buildview_api.demo_router import router as demo_router
 from buildview_api.health import CheckResult, run_checks
 from buildview_api.models_router import router as models_router
 from buildview_api.settings import load_settings
@@ -26,6 +27,7 @@ app.add_middleware(
 )
 app.include_router(models_router)
 app.include_router(clashes_router)
+app.include_router(demo_router)
 
 
 class ServiceInfo(BaseModel):
