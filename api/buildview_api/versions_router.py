@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, Response, UploadFile, status
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from sqlalchemy import func, select
@@ -284,3 +284,31 @@ def system_changes(
     return ChangesOut(
         **diff.model_dump(), system=system, from_version=old.version, to_version=new.version
     )
+
+
+@checks_router.delete("", status_code=status.HTTP_204_NO_CONTENT)
+def delete_project(
+    slug: str,
+    user: CurrentUser,
+    session: DbSession,
+    storage: Storage,
+    confirm: Annotated[str, Query(max_length=80)],
+) -> Response:
+    """Deletes the project with its members, findings, versions and stored model
+    files. Owners only. `confirm` must repeat the slug, so a slip cannot do it."""
+    project = _project(session, slug, user.email, Action.DELETE_PROJECT)
+    if confirm != project.slug:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "Type the project's web address to confirm."
+        )
+    keys = list(
+        session.scalars(
+            select(ModelVersion.storage_key).where(ModelVersion.project_id == project.id)
+        )
+    )
+    session.delete(project)
+    session.commit()
+    # Files go after the rows, so a failure here leaves only unused files behind.
+    for key in keys:
+        storage.delete(key)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
