@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-label="BuildView">
+  <rect width="72" height="72" rx="18" fill="#DCEAF7"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 23 36 11 58 23 36 36Z" fill="#F5FAFF" stroke="#254B72" stroke-width="2.5"/>
+    <path d="M14 23v26l22 12V36Z" fill="#A8C4DE" stroke="#254B72" stroke-width="2.5"/>
+    <path d="M36 36 58 23v26L36 61Z" fill="#739BC0" stroke="#254B72" stroke-width="2.5"/>
+    <path d="m14 36 22 12 22-12M25 17l22 12v26M25 29v26" stroke="#254B72" stroke-width="2"/>
+    <path d="m36 11 22 12-22 13" stroke="#254B72" stroke-width="2.5"/>
+  </g>
+</svg>
