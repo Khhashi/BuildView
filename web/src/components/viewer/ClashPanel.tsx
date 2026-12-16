@@ -17,6 +17,9 @@ type Props = {
   onMakeFinding?: (clash: Clash) => Promise<number>;
   /** The finding already made for a clash, if any. */
   findingFor?: (clash: Clash) => number | undefined;
+  /** Shows a "check real shapes" switch when given. */
+  exact?: { on: boolean; checking: boolean };
+  onExactChange?: (on: boolean) => void;
 };
 
 /** List of clashes. Choosing one highlights its two objects and zooms to them. */
@@ -25,6 +28,8 @@ export function ClashPanel({
   onShow,
   onMakeFinding,
   findingFor,
+  exact,
+  onExactChange,
 }: Props) {
   // Folded on phones at first, and again after choosing, so the model stays visible.
   const [open, setOpen] = useState(isWide);
@@ -54,6 +59,17 @@ export function ClashPanel({
 
       {open && (
         <>
+          {exact && (
+            <label className="flex items-center gap-2 border-t border-brand-100 px-3 py-1.5 text-xs dark:border-brand-900">
+              <input
+                type="checkbox"
+                checked={exact.on}
+                disabled={exact.checking}
+                onChange={(e) => onExactChange?.(e.target.checked)}
+              />
+              {exact.checking ? "Checking…" : "Check the real shapes (slower)"}
+            </label>
+          )}
           {report.warnings?.map((warning) => (
             <p
               key={warning}
@@ -101,7 +117,9 @@ export function ClashPanel({
             </p>
           )}
           <p className="border-t border-brand-100 px-3 py-1.5 text-xs opacity-70 dark:border-brand-900">
-            Overlapping bounding boxes, more than {report.tolerance_mm} mm.{" "}
+            {report.method === "exact"
+              ? "Real shapes cross or lie inside each other."
+              : `Overlapping bounding boxes, more than ${report.tolerance_mm} mm.`}{" "}
             <span className="text-fuchsia-700 dark:text-fuchsia-400">■</span>{" "}
             first object,{" "}
             <span className="text-blue-600 dark:text-blue-400">■</span> second.

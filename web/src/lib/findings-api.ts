@@ -193,7 +193,8 @@ export function findingsApi({
       call<{ url: string; expires_in_s: number }>(
         `${base(slug)}/models/${encodeURIComponent(system)}/${version}/link`,
       ),
-    clashes: (slug: string) => call<unknown>(`${base(slug)}/clashes`),
+    clashes: (slug: string, exact = false) =>
+      call<unknown>(`${base(slug)}/clashes${exact ? "?exact=true" : ""}`),
     changes: (slug: string, system: string) =>
       call<unknown>(
         `${base(slug)}/models/${encodeURIComponent(system)}/changes`,

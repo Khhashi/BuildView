@@ -41,7 +41,8 @@ export default function IfcViewer({
   clashesUrl?: string;
   changesUrl?: string;
   /** Gets clash results another way than a public file, e.g. from the API. */
-  loadClashes?: () => Promise<unknown>;
+  /** With `exact`, the real shapes are checked too (slower). */
+  loadClashes?: (exact: boolean) => Promise<unknown>;
   /** Gets a model comparison another way than a public file. Null means none. */
   loadChanges?: () => Promise<unknown | null>;
   /** Shows the team's findings for this project when sign-in is set up. */
@@ -56,6 +57,8 @@ export default function IfcViewer({
   const [viewer, setViewer] = useState<Viewer | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [clashes, setClashes] = useState<ClashReport | null>(null);
+  const [exact, setExact] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [changes, setChanges] = useState<ChangeReport | null>(null);
   const [canMakeFindings, setCanMakeFindings] = useState(false);
   const [findingsVersion, setFindingsVersion] = useState(0);
@@ -88,14 +91,17 @@ export default function IfcViewer({
   useEffect(() => {
     if (!viewer || (!clashesUrl && !loadClashes)) return;
     let current = true;
-    const load = loadClashes ?? (() => fetchJson(clashesUrl!));
+    const load = loadClashes
+      ? () => loadClashes(exact)
+      : () => fetchJson(clashesUrl!);
     load()
       .then((data) => current && setClashes(parseClashReport(data)))
-      .catch((error: unknown) => console.warn("No clash results:", error));
+      .catch((error: unknown) => console.warn("No clash results:", error))
+      .finally(() => current && setChecking(false));
     return () => {
       current = false;
     };
-  }, [viewer, clashesUrl, loadClashes]);
+  }, [viewer, clashesUrl, loadClashes, exact]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -239,6 +245,11 @@ export default function IfcViewer({
               report={clashes}
               onShow={showClash}
               onMakeFinding={makeClashFinding}
+              exact={loadClashes ? { on: exact, checking } : undefined}
+              onExactChange={(on) => {
+                setChecking(true);
+                setExact(on);
+              }}
               findingFor={(clash) => findingAbout(findings, [clash.a, clash.b])}
             />
           )}

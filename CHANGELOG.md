@@ -14,6 +14,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Team projects can switch the clash list to the exact check of the real shapes.
 - The API brings the database tables up to date when it starts, so deploys on Render's free plan need no manual migration step.
 - The clash check warns when two building systems do not share space (different origins, or one in the wrong length unit), instead of quietly finding no clashes.
 - A browser test of the full process on every pull request: database, API and web app with sign-in, from upload to finding to report.
