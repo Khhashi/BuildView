@@ -25,6 +25,10 @@ Put unit tests next to the code they test and name them `*.test.ts` or `*.test.t
 - **Security:** `api/tests/test_project_separation.py` checks that members of one project get 404 for every read and change in another (also for findings with the same number, signed file links pointed at another file, and odd slugs), and that missing and forbidden projects answer the same. `api/tests/test_auth.py` checks sign-in tokens (expired, wrong audience or issuer, unsigned, unverified email). `api/tests/test_untrusted_models.py` sends broken and hostile files (random bytes, zip, cut-off, deeply nested, UTF-16, HTML, very long names, odd file names) and checks they are refused cleanly or read as plain data, and that the size limit stops reading early.
 - **Geometry samples:** Test known clashes, clearances, touching objects, units and coordinate changes. The first cases are in [`api/tests/cases/`](../api/tests/cases/README.md) and run with `pytest`.
 
+## Accessibility
+
+`web/e2e/accessibility.spec.ts` runs [axe-core](https://github.com/dequelabs/axe-core) with the WCAG 2.1 A and AA rules on the home, projects, project, open files, sign-in and 3D model pages (the WebGL canvas itself is left out). The full-process test runs the same check on a team project, the viewer with the findings panel open, and the report. A failing check lists each problem, e.g. `label: Form elements must have labels (1)`. These checks do not replace trying the pages with a keyboard and a screen reader.
+
 ## Code review
 
 [CodeRabbit](https://www.coderabbit.ai/) reviews pull requests once its GitHub app is installed on the repository (free for public repositories). Its settings and the review rules for each part of the code are in [`.coderabbit.yaml`](../.coderabbit.yaml). While the repository has fewer than 10 stars, a review may need to be started by commenting `@coderabbitai review` on the pull request.

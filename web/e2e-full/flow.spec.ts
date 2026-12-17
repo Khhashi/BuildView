@@ -1,11 +1,23 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
 
 /**
  * Upload to report: start a project, upload two building systems, find a clash
  * in 3D, save it as a finding, work on it, and see it in the report.
  */
+
+/** WCAG 2.1 A and AA problems on the page, outside the WebGL canvas. */
+async function accessibilityProblems(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .exclude("canvas")
+    .analyze();
+  return results.violations.map(
+    (v) => `${v.id}: ${v.help} (${v.nodes.length})`,
+  );
+}
 
 const SAMPLES = path.join(__dirname, "..", "public", "samples");
 
@@ -37,6 +49,7 @@ test("from upload to report", async ({ page }) => {
     await expect(page.getByText(`Uploaded ${system} version 1.`)).toBeVisible();
   }
   await expect(page.getByText("Architecture v1")).toBeVisible();
+  expect(await accessibilityProblems(page)).toEqual([]);
 
   await page.getByRole("link", { name: "Open 3D model" }).click();
   const clashes = page.getByRole("region", { name: "Clashes" });
@@ -56,6 +69,7 @@ test("from upload to report", async ({ page }) => {
   await expect(
     findings.getByText(/In progress · Medium priority · 1/),
   ).toBeVisible();
+  expect(await accessibilityProblems(page)).toEqual([]);
 
   await page.goto(page.url().replace(/\/model.*$/, "/report"));
   await expect(
@@ -63,6 +77,7 @@ test("from upload to report", async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByText(/#1 Slab × Chimney/)).toBeVisible();
   await expect(page.getByText("Lower the slab by 50 mm.")).toBeVisible();
+  expect(await accessibilityProblems(page)).toEqual([]);
 
   const [download] = await Promise.all([
     page.waitForEvent("download"),
