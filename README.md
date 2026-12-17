@@ -35,8 +35,7 @@ BuildView is a tool for construction teams. It helps people view 3D building mod
 | Upload model versions per building system, with progress | Works |
 | Clash and change lists for uploaded versions | Works |
 | Findings from clashes and changes, with priority, status and comments, shown in 3D | Works |
-| AI assistant that explains findings with links to the model data (Gemini free tier or Claude) | Works, turned on by a key |
-| AI report drafts | Planned (phase 5) |
+| AI assistant that explains findings and drafts report summaries, with links to the model data (Gemini free tier or Claude) | Works, turned on by a key |
 
 The sample project uses a small house from buildingSMART (CC BY 4.0, see [image and model sources](docs/IMAGE-SOURCES.md)).
 
@@ -89,7 +88,7 @@ Setting up the hosted services is described in [Deployment](docs/DEPLOYMENT.md).
 - **Comparison:** the 3D view shows the newest version of each system only, so removed objects are listed but cannot be shown.
 - **Sign-in:** members are found by email, so people must sign in with an account whose email the provider has verified. Some Microsoft work accounts need extra settings (see Deployment).
 - **Free hosting:** the API on Render's free plan sleeps after 15 minutes without traffic, so the first request after a pause can take about a minute. Vercel's Hobby plan is for non-commercial use.
-- **AI:** answers are drafts. The assistant reads only the project's data, cites it, and lists anything it cannot back up, but it can still be wrong. AI report drafts are not built yet.
+- **AI:** answers are drafts. The assistant reads only the project's data, cites it, and lists anything it cannot back up, but it can still be wrong.
 
 ## Project documents
 
