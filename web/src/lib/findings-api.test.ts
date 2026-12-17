@@ -150,7 +150,10 @@ describe("latestVersions and formatSize", () => {
 
 describe("findingsApi files", () => {
   it("downloads BCF with the token and the chosen statuses", async () => {
-    const fetch = vi.fn(async () => new Response("zip", { status: 200 }));
+    const file = new Blob(["zip"], { type: "application/zip" });
+    const response = new Response(file, { status: 200 });
+    vi.spyOn(response, "blob").mockResolvedValue(file);
+    const fetch = vi.fn(async () => response);
     const api = findingsApi({
       baseUrl: "https://api.test",
       getToken: async () => "t",
@@ -159,7 +162,7 @@ describe("findingsApi files", () => {
 
     const blob = await api.bcf("house", ["open", "closed"]);
 
-    expect(await blob.text()).toBe("zip");
+    expect(blob).toBe(file);
     expect(fetch).toHaveBeenCalledWith(
       "https://api.test/projects/house/findings.bcf?status=open&status=closed",
       { headers: { Authorization: "Bearer t" } },
