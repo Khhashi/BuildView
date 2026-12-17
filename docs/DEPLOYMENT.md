@@ -96,7 +96,9 @@ Sign-in uses [Better Auth](https://www.better-auth.com/) in the web app. It stay
 
 1. Create the Neon database (free) and put its pooled connection string in `DATABASE_URL` on Vercel and on Render.
 2. Make a secret with `openssl rand -base64 32` and save it as `BETTER_AUTH_SECRET` on Vercel.
-3. Register the app with Microsoft and/or Google (both free). The redirect address is `https://<your domain>/api/auth/callback/microsoft` or `/google`. Save the client id and secret on Vercel.
+3. Choose one or more sign-in methods on Vercel, for Production:
+   - **Email and password:** set `RESEND_API_KEY` to a sending key and `AUTH_EMAIL_FROM` to an address on a verified Resend domain. Disable link tracking for verification emails. Users verify their email before signing in. Signing in with a correct password before verification sends a fresh link.
+   - **Microsoft or Google:** register the app with the provider. The redirect address is `https://<your domain>/api/auth/callback/microsoft` or `/google`. Save the client id and secret on Vercel.
 4. Create the sign-in tables once, from your own computer: put the same values in `web/.env.local` and run `npm run auth:migrate` in `web/` (`-- --dry` prints the SQL first). Run it again after upgrading `better-auth`.
 5. Redeploy on Vercel.
 
