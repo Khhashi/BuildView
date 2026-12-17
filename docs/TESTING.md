@@ -25,6 +25,10 @@ Put unit tests next to the code they test and name them `*.test.ts` or `*.test.t
 - **Security:** `api/tests/test_project_separation.py` checks that members of one project get 404 for every read and change in another (also for findings with the same number, signed file links pointed at another file, and odd slugs), and that missing and forbidden projects answer the same. `api/tests/test_auth.py` checks sign-in tokens (expired, wrong audience or issuer, unsigned, unverified email). `api/tests/test_untrusted_models.py` sends broken and hostile files (random bytes, zip, cut-off, deeply nested, UTF-16, HTML, very long names, odd file names) and checks they are refused cleanly or read as plain data, and that the size limit stops reading early.
 - **Geometry samples:** Test known clashes, clearances, touching objects, units and coordinate changes. The first cases are in [`api/tests/cases/`](../api/tests/cases/README.md) and run with `pytest`.
 
+## Accessibility
+
+`web/e2e/accessibility.spec.ts` runs [axe-core](https://github.com/dequelabs/axe-core) with the WCAG 2.1 A and AA rules on the home, projects, project, open files, sign-in and 3D model pages (the WebGL canvas itself is left out). The full-process test runs the same check on a team project, the viewer with the findings panel open, and the report. A failing check lists each problem, e.g. `label: Form elements must have labels (1)`. These checks do not replace trying the pages with a keyboard and a screen reader.
+
 ## Code review
 
 [CodeRabbit](https://www.coderabbit.ai/) reviews pull requests once its GitHub app is installed on the repository (free for public repositories). Its settings and the review rules for each part of the code are in [`.coderabbit.yaml`](../.coderabbit.yaml). While the repository has fewer than 10 stars, a review may need to be started by commenting `@coderabbitai review` on the pull request.
@@ -33,6 +37,10 @@ Put unit tests next to the code they test and name them `*.test.ts` or `*.test.t
 
 - **CodeQL** (`.github/workflows/codeql.yml`) scans the TypeScript, Python and workflow files on every pull request, on `main` and every Monday. Findings appear in the pull request and under **Security > Code scanning**; on public repositories GitHub's Copilot Autofix suggests fixes for free.
 - **Dependabot** (`.github/dependabot.yml`) opens pull requests for package updates every Monday (npm and pip, small updates grouped) and once a month for the Docker image and GitHub Actions. Security fixes come straight away. Package and Docker updates run the tests for the folder they change (`web/` or `api/`). GitHub Actions updates only run the workflows whose files they change, so for those check which jobs actually ran before merging; a green CodeQL scan alone does not mean the app was tested. Ask CodeRabbit to review each one (`@coderabbitai review`).
+
+## BCF export
+
+`api/tests/test_bcf.py` checks the content of exported BCF files. The files were also checked once against the official BCF 2.1 XML schemas from [buildingSMART/BCF-XML](https://github.com/buildingSMART/BCF-XML/tree/release_2_1/Schemas) (`markup.xsd`, `visinfo.xsd`, `project.xsd`, `version.xsd`); do that again with `lxml` after changing `bcf.py`.
 
 ## Speed
 

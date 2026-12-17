@@ -147,3 +147,25 @@ describe("latestVersions and formatSize", () => {
     expect(formatSize(13_000_000)).toBe("12.4 MB");
   });
 });
+
+describe("findingsApi files", () => {
+  it("downloads BCF with the token and the chosen statuses", async () => {
+    const file = new Blob(["zip"], { type: "application/zip" });
+    const response = new Response(file, { status: 200 });
+    vi.spyOn(response, "blob").mockResolvedValue(file);
+    const fetch = vi.fn(async () => response);
+    const api = findingsApi({
+      baseUrl: "https://api.test",
+      getToken: async () => "t",
+      fetch,
+    });
+
+    const blob = await api.bcf("house", ["open", "closed"]);
+
+    expect(blob).toBe(file);
+    expect(fetch).toHaveBeenCalledWith(
+      "https://api.test/projects/house/findings.bcf?status=open&status=closed",
+      { headers: { Authorization: "Bearer t" } },
+    );
+  });
+});

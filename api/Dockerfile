@@ -2,7 +2,7 @@
 # Build from the api/ folder:  docker build -t buildview-api .
 # Run:                         docker run -p 8000:8000 buildview-api
 
-FROM python:3.12-slim AS build
+FROM python:3.15-slim AS build
 WORKDIR /app
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN python -m venv /venv
@@ -18,7 +18,7 @@ RUN mkdir buildview_api && touch buildview_api/__init__.py \
 COPY buildview_api ./buildview_api
 RUN pip install --no-deps .
 
-FROM python:3.12-slim
+FROM python:3.15-slim
 ENV PATH="/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

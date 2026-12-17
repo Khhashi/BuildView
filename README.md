@@ -11,7 +11,7 @@ A tool for construction teams: view 3D building models, find clashes between bui
 **[Live demo ↗](https://buildview-ashy.vercel.app)** | **[Features](docs/FEATURES.md)** | **[Getting started](docs/DEVELOPMENT.md)** | **[Roadmap](docs/ROADMAP.md)** | **[Architecture](docs/ARCHITECTURE.md)**
 
 > [!NOTE]
-> **Early development:** The 3D viewer, model checks and the team workspace work. AI is not built yet. See [known limits](docs/FEATURES.md#known-limits).
+> **Early development:** The 3D viewer, model checks and the team workspace work. AI explanations and report drafts require a Gemini or Claude key. See [known limits](docs/FEATURES.md#known-limits).
 
 <table>
   <tr><th width="70%">Web</th><th width="30%">Mobile</th></tr>

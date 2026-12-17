@@ -1,12 +1,14 @@
 """Creating and listing findings, with the project's access rules."""
 
 import uuid
+from datetime import date
+from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from buildview_api.access import Action, NotAllowedError, can, normalize_email
-from buildview_api.models import Comment, Finding, FindingObject
+from buildview_api.access import Action, NotAllowedError, Role, can, normalize_email, role_of
+from buildview_api.models import Comment, Finding, FindingObject, Project
 
 PRIORITIES = ("low", "medium", "high")
 STATUSES = ("open", "in_progress", "resolved", "closed")
@@ -31,15 +33,13 @@ def create_finding(
     if not title or len(title) > 200:
         raise ValueError("A finding needs a title of 1–200 characters.")
 
-    # Lock the project's findings while counting, so two people adding a finding
-    # at the same time cannot get the same number.
-    session.execute(
-        select(Finding.id).where(Finding.project_id == project_id).with_for_update()
-    ).all()
-    last = session.scalar(select(func.max(Finding.number)).where(Finding.project_id == project_id))
+    # Lock the project row while counting, so two people adding a finding at the
+    # same time cannot get the same number. Deleted numbers are not given out again.
+    project = session.scalar(select(Project).where(Project.id == project_id).with_for_update())
+    project.last_finding_number += 1
     finding = Finding(
         project_id=project_id,
-        number=(last or 0) + 1,
+        number=project.last_finding_number,
         title=title,
         description=description.strip(),
         created_by=normalize_email(email),
@@ -74,6 +74,10 @@ def _editable_finding(session: Session, finding_id: uuid.UUID, email: str) -> Fi
     return finding
 
 
+#: Marks a field that the caller did not ask to change.
+UNCHANGED: Any = object()
+
+
 def update_finding(
     session: Session,
     finding_id: uuid.UUID,
@@ -81,9 +85,30 @@ def update_finding(
     *,
     priority: str | None = None,
     status: str | None = None,
+    title: str | None = None,
+    description: str | None = None,
+    assignee: str | None = UNCHANGED,
+    due_date: date | None = UNCHANGED,
 ) -> Finding:
-    """Changes the priority and/or status. Needs the editor role in the finding's project."""
+    """Changes any of the given fields. Needs the editor role in the finding's
+    project. `assignee` must be a member (None clears it); `due_date` None clears it."""
     finding = _editable_finding(session, finding_id, email)
+    if title is not None:
+        title = title.strip()
+        if not title or len(title) > 200:
+            raise ValueError("A finding needs a title of 1–200 characters.")
+        finding.title = title
+    if description is not None:
+        finding.description = description.strip()
+    if assignee is not UNCHANGED:
+        if assignee is None or not assignee.strip():
+            finding.assignee = None
+        else:
+            if role_of(session, finding.project_id, assignee) is None:
+                raise ValueError("Only members of the project can be responsible for a finding.")
+            finding.assignee = normalize_email(assignee)
+    if due_date is not UNCHANGED:
+        finding.due_date = due_date
     if priority is not None:
         if priority not in PRIORITIES:
             raise ValueError(f"Priority must be one of: {', '.join(PRIORITIES)}.")
@@ -94,6 +119,22 @@ def update_finding(
         finding.status = status
     session.flush()
     return finding
+
+
+def delete_finding(session: Session, finding_id: uuid.UUID, email: str) -> None:
+    """Deletes a finding with its comments. The person who made it, or an owner."""
+    finding = session.get(Finding, finding_id)
+    if finding is None:
+        raise NotAllowedError
+    role = role_of(session, finding.project_id, email)
+    made_it = finding.created_by == normalize_email(email)
+    if not (
+        role == Role.OWNER
+        or (made_it and can(session, finding.project_id, email, Action.EDIT_FINDINGS))
+    ):
+        raise NotAllowedError
+    session.delete(finding)
+    session.flush()
 
 
 def add_comment(session: Session, finding_id: uuid.UUID, email: str, body: str) -> Comment:

@@ -18,6 +18,10 @@ class Settings:
     r2_secret_access_key: str | None
     r2_bucket: str | None
     anthropic_api_key: str | None
+    #: Google AI Studio key for Gemini, used when there is no Anthropic key.
+    gemini_api_key: str | None = None
+    #: Model name for the AI assistant; each provider has a default.
+    ai_model: str | None = None
     #: Address of the web app. Sign-in tokens are checked with its public keys.
     web_app_url: str | None = None
     #: Folder for model files when R2 is not set up. Local work only.
@@ -43,6 +47,8 @@ def load_settings(env: dict[str, str] | None = None) -> Settings:
         r2_secret_access_key=get("R2_SECRET_ACCESS_KEY"),
         r2_bucket=get("R2_BUCKET"),
         anthropic_api_key=get("ANTHROPIC_API_KEY"),
+        gemini_api_key=get("GEMINI_API_KEY"),
+        ai_model=get("AI_MODEL"),
         web_app_url=get("WEB_APP_URL"),
         local_storage_dir=get("LOCAL_STORAGE_DIR"),
         # Render sets RENDER_EXTERNAL_URL to the service's own address.

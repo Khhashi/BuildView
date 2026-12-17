@@ -33,7 +33,7 @@ Settings come from environment variables (see [`.env.example`](../.env.example))
 | `GET` · `PUT /projects/{slug}/members` · `DELETE /projects/{slug}/members/{email}` | List members. Owners add people or change roles (`email`, `role`: viewer, editor, owner) and remove them. A project always keeps one owner. |
 | `GET` · `POST /projects/{slug}/findings` | List findings (newest first) or add one: `title`, `description`, `objects` (system, IFC GlobalId, class). |
 | `POST /projects/{slug}/findings/from-clash` · `/from-change` | A finding for one clash from `/clashes/boxes`, or one change from `/models/compare` (`system`, `kind`, `item`). |
-| `GET` · `PATCH /projects/{slug}/findings/{number}` | One finding with its comments; editors change `priority` (low, medium, high) and `status` (open, in_progress, resolved, closed). |
+| `GET` · `PATCH` · `DELETE /projects/{slug}/findings/{number}` | One finding with its comments. Editors change `title`, `description`, `priority` (low, medium, high), `status` (open, in_progress, resolved, closed), `assignee` (a member's email, or null) and `due_date` (or null); only the fields sent change. The person who made it, or an owner, can delete it. |
 | `POST /projects/{slug}/findings/{number}/comments` | Editors add a comment (`body`). |
 
 | `POST /projects/{slug}/models` | Editors upload a new version of one building system's model: form fields `system` (e.g. `HVAC`) and `file` (`.ifc`, at most 200 MB). The file must open as IFC before it is stored. Versions count up per system. |
@@ -44,6 +44,11 @@ Settings come from environment variables (see [`.env.example`](../.env.example))
 | `GET /projects/{slug}/models/{system}/changes` | What changed in the system's newest version since the one before, with `from_version` and `to_version`. 404 with only one version. |
 
 | `DELETE /projects/{slug}?confirm={slug}` | Owners delete the project with its members, findings, versions and stored model files. `confirm` must repeat the slug. |
+
+| `GET /projects/{slug}/ai` | Whether the AI assistant is set up, and the review notice. |
+| `POST /projects/{slug}/ai/ask` | Ask about the project (`question`, optional `finding`). The answer cites evidence ids; unsupported sentences are listed. 20 questions an hour per person. |
+| `POST /projects/{slug}/ai/report` | A report summary draft for `findings` (up to 20 numbers) in `language`. Same checks; counts as one question. |
+| `GET /projects/{slug}/findings.bcf` | The findings as a BCF 2.1 file (`status` can be repeated to keep only some). Each finding is a topic with comments and a viewpoint that selects its objects; ids stay the same between exports. |
 
 All `/projects` endpoints need `Authorization: Bearer <token>` from the web app's `/api/auth/token`, and answer 401 without it. Viewers may read; editors and owners may change findings.
 

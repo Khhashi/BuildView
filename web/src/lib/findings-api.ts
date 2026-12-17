@@ -17,8 +17,22 @@ export type Finding = {
   status: FindingStatus;
   created_by: string;
   created_at: string;
+  /** Email of the member responsible, if anyone. */
+  assignee?: string | null;
+  /** "2027-01-15", if set. */
+  due_date?: string | null;
   objects: FindingObject[];
   comment_count: number;
+};
+
+/** Only the fields given change; null clears assignee or due_date. */
+export type FindingChanges = {
+  priority?: Priority;
+  status?: FindingStatus;
+  title?: string;
+  description?: string;
+  assignee?: string | null;
+  due_date?: string | null;
 };
 
 export type FindingComment = {
@@ -90,6 +104,44 @@ export function formatSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+export type AiEvidence = {
+  id: string;
+  label: string;
+  kind: "finding" | "object";
+  finding?: number | null;
+  system?: string | null;
+  guid?: string | null;
+};
+
+export type AiAnswer = {
+  answer: string;
+  evidence: AiEvidence[];
+  /** Sentences without a source, and references that were removed. */
+  unsupported: string[];
+  review_notice: string;
+  provider: string;
+};
+
+/** Splits an answer into text and the evidence it cites, e.g. "[finding:3]". */
+export function answerParts(
+  answer: string,
+  evidence: AiEvidence[],
+): ({ text: string } | { evidence: AiEvidence })[] {
+  const byId = new Map(evidence.map((e) => [e.id, e]));
+  const parts: ({ text: string } | { evidence: AiEvidence })[] = [];
+  let last = 0;
+  for (const match of answer.matchAll(/\[((?:finding|object):[^[\]\s]+)\]/g)) {
+    const found = byId.get(match[1]!);
+    if (!found) continue;
+    if (match.index > last)
+      parts.push({ text: answer.slice(last, match.index) });
+    parts.push({ evidence: found });
+    last = match.index + match[0].length;
+  }
+  if (last < answer.length) parts.push({ text: answer.slice(last) });
+  return parts;
+}
+
 /** Why a call failed, in terms the panel can act on. */
 export type ApiProblem =
   | "signed-out" // No token, or the API refused it (401).
@@ -109,6 +161,8 @@ export class ApiError extends Error {
 }
 
 const PROBLEMS: Record<number, ApiProblem> = {
+  429: "invalid",
+  502: "offline",
   401: "signed-out",
   404: "not-found",
   409: "taken",
@@ -165,6 +219,30 @@ export function findingsApi({
     return (await response.json()) as T;
   }
 
+  /** Downloads a file (not JSON) from the API with the sign-in token. */
+  async function file(path: string): Promise<Blob> {
+    const token = await getToken();
+    if (!token) throw new ApiError("signed-out", "Sign in to download this.");
+    let response: Response;
+    try {
+      response = await doFetch(`${baseUrl}${path}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } catch {
+      throw new ApiError(
+        "offline",
+        "Could not reach the BuildView API. Try again.",
+      );
+    }
+    if (!response.ok) {
+      throw new ApiError(
+        PROBLEMS[response.status] ?? "offline",
+        await detailOf(response),
+      );
+    }
+    return response.blob();
+  }
+
   const json = (body: unknown) => JSON.stringify(body);
   const base = (slug: string) => `/projects/${encodeURIComponent(slug)}`;
 
@@ -188,6 +266,22 @@ export function findingsApi({
     deleteProject: (slug: string) =>
       call<void>(`${base(slug)}?confirm=${encodeURIComponent(slug)}`, {
         method: "DELETE",
+      }),
+    aiStatus: (slug: string) =>
+      call<{
+        enabled: boolean;
+        provider: string | null;
+        review_notice: string;
+      }>(`${base(slug)}/ai`),
+    ask: (slug: string, question: string, finding?: number) =>
+      call<AiAnswer>(`${base(slug)}/ai/ask`, {
+        method: "POST",
+        body: json({ question, ...(finding ? { finding } : {}) }),
+      }),
+    reportDraft: (slug: string, findings: number[], language: string) =>
+      call<AiAnswer>(`${base(slug)}/ai/report`, {
+        method: "POST",
+        body: json({ findings, language }),
       }),
     myProjects: () => call<ApiProject[]>("/projects"),
     createNamedProject: (name: string) =>
@@ -263,15 +357,18 @@ export function findingsApi({
         method: "POST",
         body: json(change),
       }),
-    update: (
-      slug: string,
-      number: number,
-      changes: { priority?: Priority; status?: FindingStatus },
-    ) =>
+    update: (slug: string, number: number, changes: FindingChanges) =>
       call<FindingDetail>(`${base(slug)}/findings/${number}`, {
         method: "PATCH",
         body: json(changes),
       }),
+    /** The findings as a BCF 2.1 file for other BIM tools. */
+    bcf: (slug: string, statuses: FindingStatus[]) =>
+      file(
+        `${base(slug)}/findings.bcf?${statuses.map((s) => `status=${s}`).join("&")}`,
+      ),
+    deleteFinding: (slug: string, number: number) =>
+      call<void>(`${base(slug)}/findings/${number}`, { method: "DELETE" }),
     comment: (slug: string, number: number, body: string) =>
       call<FindingDetail>(`${base(slug)}/findings/${number}/comments`, {
         method: "POST",
