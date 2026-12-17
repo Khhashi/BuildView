@@ -14,6 +14,10 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- An AI summary on the findings report: a draft in the chosen language that cites each finding and lists anything it cannot back up, for the team to check before sending.
+- An AI assistant in the 3D viewer: ask about the model or explain a finding. It uses only read-only tools for the one project, every fact links to the finding or object it comes from, made-up references are removed and unsupported sentences are listed, and every answer is marked as a draft for a qualified engineer. Works with Gemini's free tier or Claude, and stays off without a key.
+- BCF export: download findings as a BCF 2.1 file (checked against the buildingSMART schema) to open them in Solibri, BIMcollab, Revit and other BIM tools, with status, priority, responsible person, due date, comments and the linked objects selected.
+- Findings can be edited (title and description), given a responsible member and a due date, and deleted by the person who made them or an owner. Finding numbers are never used twice, even after a delete. The report and CSV show who is responsible and when it is due.
 - Automatic accessibility checks (axe-core, WCAG 2.1 AA) on the main pages and in the full-process test.
 - CodeQL security scans on every pull request and Dependabot pull requests for package updates.
 - Uploaded models can be kept in the PostgreSQL database when Cloudflare R2 is not set up, so uploads work on free Neon and Render without a storage account.

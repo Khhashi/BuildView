@@ -187,3 +187,66 @@ def test_findings_from_a_clash_and_a_change(as_user):
     assert owner.post("/projects/house/findings/from-change", json=missing).status_code == 422
     bad_guid = {**clash, "a": {**clash["a"], "guid": "short"}}
     assert owner.post("/projects/house/findings/from-clash", json=bad_guid).status_code == 422
+
+
+@needs_database
+def test_editors_edit_findings_and_set_who_is_responsible(as_user):
+    owner = as_user("owner@example.com")
+    editor = as_user("editor@example.com")
+    viewer = as_user("viewer@example.com")
+    make_project(owner)
+    owner.put("/projects/house/members", json={"email": "editor@example.com", "role": "editor"})
+    owner.put("/projects/house/members", json={"email": "viewer@example.com", "role": "viewer"})
+    owner.post("/projects/house/findings", json={"title": "Pipe in wall", "description": "Old"})
+
+    changed = editor.patch(
+        "/projects/house/findings/1",
+        json={
+            "title": " Pipe through wall W2 ",
+            "description": "Seen on level 2.",
+            "assignee": "Editor@Example.com",
+            "due_date": "2027-01-15",
+        },
+    ).json()
+    assert changed["title"] == "Pipe through wall W2"
+    assert changed["description"] == "Seen on level 2."
+    assert (changed["assignee"], changed["due_date"]) == ("editor@example.com", "2027-01-15")
+
+    # Fields that are not sent stay; null clears.
+    kept = editor.patch("/projects/house/findings/1", json={"status": "in_progress"}).json()
+    assert (kept["assignee"], kept["due_date"], kept["status"]) == (
+        "editor@example.com",
+        "2027-01-15",
+        "in_progress",
+    )
+    cleared = editor.patch(
+        "/projects/house/findings/1", json={"assignee": None, "due_date": None}
+    ).json()
+    assert (cleared["assignee"], cleared["due_date"]) == (None, None)
+
+    outsider = editor.patch("/projects/house/findings/1", json={"assignee": "x@example.com"})
+    assert outsider.status_code == 422
+    assert editor.patch("/projects/house/findings/1", json={"title": "  "}).status_code == 422
+    assert viewer.patch("/projects/house/findings/1", json={"title": "Mine"}).status_code == 404
+    listed = viewer.get("/projects/house/findings").json()[0]
+    assert listed["title"] == "Pipe through wall W2" and listed["assignee"] is None
+
+
+@needs_database
+def test_the_maker_or_an_owner_deletes_a_finding(as_user):
+    owner = as_user("owner@example.com")
+    editor = as_user("editor@example.com")
+    make_project(owner)
+    owner.put("/projects/house/members", json={"email": "editor@example.com", "role": "editor"})
+    owner.post("/projects/house/findings", json={"title": "Owner's finding"})
+    editor.post("/projects/house/findings", json={"title": "Editor's finding"})
+    editor.post("/projects/house/findings/2/comments", json={"body": "Note"})
+
+    assert editor.delete("/projects/house/findings/1").status_code == 404
+    assert editor.delete("/projects/house/findings/2").status_code == 204
+    assert owner.delete("/projects/house/findings/1").status_code == 204
+    assert owner.get("/projects/house/findings").json() == []
+    assert owner.delete("/projects/house/findings/1").status_code == 404
+    # Numbers are not reused.
+    made = owner.post("/projects/house/findings", json={"title": "New"}).json()
+    assert made["number"] == 3

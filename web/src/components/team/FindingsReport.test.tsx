@@ -44,6 +44,11 @@ const api = {
   get: vi.fn(async (_slug: string, n: number) =>
     all.find((f) => f.number === n)!,
   ),
+  aiStatus: vi.fn(async () => ({
+    enabled: false,
+    provider: null,
+    review_notice: "",
+  })),
 } as unknown as FindingsApi;
 
 describe("FindingsReport", () => {
@@ -60,5 +65,23 @@ describe("FindingsReport", () => {
     fireEvent.click(screen.getByLabelText("Closed"));
     expect(await screen.findByText("#1 Finding 1")).toBeTruthy();
     expect(screen.getByText(/2 of 2 findings/)).toBeTruthy();
+  });
+});
+
+describe("FindingsReport BCF", () => {
+  it("downloads the shown statuses as BCF", async () => {
+    const bcf = vi.fn(async () => new Blob(["zip"]));
+    const withBcf = { ...api, bcf } as unknown as FindingsApi;
+    URL.createObjectURL = vi.fn(() => "blob:x");
+    URL.revokeObjectURL = vi.fn();
+    render(<FindingsReport slug="house" api={withBcf} />);
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Download BCF" }),
+    );
+
+    await vi.waitFor(() =>
+      expect(bcf).toHaveBeenCalledWith("house", ["open", "in_progress"]),
+    );
   });
 });

@@ -52,10 +52,10 @@ describe("findings report", () => {
 
     expect(csv.startsWith("﻿")).toBe(true);
     expect(lines[0]).toBe(
-      '"Number","Title","Status","Priority","Objects","Made by","Made on","Comments","Link"',
+      '"Number","Title","Status","Priority","Responsible","Due","Objects","Made by","Made on","Comments","Link"',
     );
     expect(lines[1]).toBe(
-      '"1","Duct ""A"" × beam, level 2","Open","Medium","HVAC IfcDuctSegment 0DUCT00000000000000000","kari@example.com","2026-12-16","2","https://app.example/projects/house/model?finding=1"',
+      '"1","Duct ""A"" × beam, level 2","Open","Medium","","","HVAC IfcDuctSegment 0DUCT00000000000000000","kari@example.com","2026-12-16","2","https://app.example/projects/house/model?finding=1"',
     );
     expect(lines[2]).toContain(`"'=HYPERLINK(evil)"`);
   });

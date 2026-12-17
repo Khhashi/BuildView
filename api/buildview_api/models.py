@@ -2,11 +2,12 @@
 `alembic revision --autogenerate -m "..."` from api/, then check the file."""
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     LargeBinary,
@@ -33,6 +34,8 @@ class Project(Base):
     name: Mapped[str] = mapped_column(String(200))
     description: Mapped[str] = mapped_column(Text, default="", server_default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    #: The last finding number given out. Numbers are never used twice.
+    last_finding_number: Mapped[int] = mapped_column(default=0, server_default="0")
 
     members: Mapped[list["Member"]] = relationship(
         back_populates="project", cascade="all, delete-orphan", passive_deletes=True
@@ -80,6 +83,10 @@ class Finding(Base):
     status: Mapped[str] = mapped_column(String(12), default="open", server_default="open")
     #: Email of the member who made it.
     created_by: Mapped[str] = mapped_column(String(320))
+    #: Email of the member responsible for it, if anyone.
+    assignee: Mapped[str | None] = mapped_column(String(320), default=None)
+    #: When it should be dealt with, if set.
+    due_date: Mapped[date | None] = mapped_column(Date, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (

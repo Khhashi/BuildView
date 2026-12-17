@@ -38,6 +38,10 @@ Put unit tests next to the code they test and name them `*.test.ts` or `*.test.t
 - **CodeQL** (`.github/workflows/codeql.yml`) scans the TypeScript, Python and workflow files on every pull request, on `main` and every Monday. Findings appear in the pull request and under **Security > Code scanning**; on public repositories GitHub's Copilot Autofix suggests fixes for free.
 - **Dependabot** (`.github/dependabot.yml`) opens pull requests for package updates every Monday (npm and pip, small updates grouped) and once a month for the Docker image and GitHub Actions. Security fixes come straight away. Package and Docker updates run the tests for the folder they change (`web/` or `api/`). GitHub Actions updates only run the workflows whose files they change, so for those check which jobs actually ran before merging; a green CodeQL scan alone does not mean the app was tested. Ask CodeRabbit to review each one (`@coderabbitai review`).
 
+## BCF export
+
+`api/tests/test_bcf.py` checks the content of exported BCF files. The files were also checked once against the official BCF 2.1 XML schemas from [buildingSMART/BCF-XML](https://github.com/buildingSMART/BCF-XML/tree/release_2_1/Schemas) (`markup.xsd`, `visinfo.xsd`, `project.xsd`, `version.xsd`); do that again with `lxml` after changing `bcf.py`.
+
 ## Speed
 
 `api/tests/test_speed.py` checks a made-up building of about 860 objects with 288 known clashes on every run, and that the clash search does not compare every pair. For bigger models, run `python -m scripts.benchmark --bays 24 --floors 10` from `api/`. The building ([`make_grid.py`](../api/tests/cases/make_grid.py)) has beams, ducts and walls on a 6 m grid, so the right number of clashes is known.
