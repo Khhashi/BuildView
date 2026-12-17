@@ -37,7 +37,10 @@ function fakeApi(overrides: Partial<FindingsApi> = {}): FindingsApi {
       role: "editor" as const,
     })),
     createProject: vi.fn(),
-    members: vi.fn(),
+    members: vi.fn(async () => [
+      { email: "kari@example.com", role: "owner" },
+      { email: "ola@example.com", role: "editor" },
+    ]),
     setMember: vi.fn(),
     removeMember: vi.fn(),
     list: vi.fn(async () => [finding(1), finding(2, { priority: "high" })]),
@@ -207,5 +210,79 @@ describe("FindingsPanel", () => {
     ).toBe(true);
     expect(screen.queryByLabelText("Comment")).toBeNull();
     expect(onAccess).toHaveBeenCalledWith(false);
+  });
+});
+
+describe("FindingsPanel editing", () => {
+  it("edits the text, sets who is responsible and when it is due", async () => {
+    const updated = (changes: Partial<Finding>) => ({
+      ...finding(1, changes),
+      comments: [],
+    });
+    const api = fakeApi({
+      list: vi.fn(async () => [finding(1)]),
+      update: vi.fn(async (_s: string, _n: number, changes: Partial<Finding>) =>
+        updated(changes),
+      ),
+    });
+    renderPanel(api);
+
+    fireEvent.click(await screen.findByRole("button", { name: /^#1/ }));
+    fireEvent.change(await screen.findByLabelText("Responsible"), {
+      target: { value: "ola@example.com" },
+    });
+    await waitFor(() =>
+      expect(api.update).toHaveBeenCalledWith("house", 1, {
+        assignee: "ola@example.com",
+      }),
+    );
+    fireEvent.change(screen.getByLabelText("Due"), {
+      target: { value: "2027-01-15" },
+    });
+    await waitFor(() =>
+      expect(api.update).toHaveBeenCalledWith("house", 1, {
+        due_date: "2027-01-15",
+      }),
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Edit title and description" }),
+    );
+    fireEvent.change(screen.getByLabelText("Title"), {
+      target: { value: " New title " },
+    });
+    fireEvent.change(screen.getByLabelText("Description"), {
+      target: { value: "Details" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(api.update).toHaveBeenCalledWith("house", 1, {
+        title: "New title",
+        description: "Details",
+      }),
+    );
+  });
+
+  it("deletes a finding after asking", async () => {
+    let list = [finding(1), finding(2)];
+    const api = fakeApi({
+      list: vi.fn(async () => list),
+      deleteFinding: vi.fn(async (_s: string, n: number) => {
+        list = list.filter((f) => f.number !== n);
+      }),
+    });
+    renderPanel(api);
+
+    fireEvent.click(await screen.findByRole("button", { name: /^#2/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Delete…" }));
+    expect(
+      screen.getByText("Delete finding #2 and its comments?"),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: /^#2/ })).toBeNull(),
+    );
+    expect(api.deleteFinding).toHaveBeenCalledWith("house", 2);
   });
 });

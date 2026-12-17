@@ -2,6 +2,8 @@
 database you do not mind losing, e.g. postgresql://postgres@localhost:5432/buildview_test.
 GitHub Actions starts one. Without it the tests are skipped."""
 
+from pathlib import Path
+
 import pytest
 from sqlalchemy import inspect, select
 from sqlalchemy.exc import IntegrityError
@@ -24,7 +26,7 @@ def test_postgres_addresses_use_the_psycopg_driver():
 def test_migrations_create_the_projects_table(migrated):
     columns = {column["name"] for column in inspect(migrated).get_columns("projects")}
 
-    assert columns == {"id", "slug", "name", "description", "created_at"}
+    assert columns == {"id", "slug", "name", "description", "created_at", "last_finding_number"}
 
 
 @needs_database
@@ -55,3 +57,32 @@ def test_models_match_the_migrations(migrated):
         differences = compare_metadata(MigrationContext.configure(connection), Base.metadata)
 
     assert differences == []
+
+
+@needs_database
+def test_the_finding_counter_starts_after_existing_findings(migrated):
+    """Migration 0008 sets each project's counter to its highest finding number."""
+    from alembic import command
+    from alembic.config import Config
+    from sqlalchemy import text
+
+    config = Config(str(Path(__file__).parents[1] / "alembic.ini"))
+    with migrated.begin() as connection:
+        config.attributes["connection"] = connection
+        command.downgrade(config, "0007")
+    with migrated.begin() as db:
+        db.execute(
+            text("INSERT INTO projects (id, slug, name) VALUES (gen_random_uuid(), 'p', 'P')")
+        )
+        db.execute(
+            text(
+                "INSERT INTO findings (id, project_id, number, title, created_by) "
+                "SELECT gen_random_uuid(), id, n, 'F', 'a@b.c' "
+                "FROM projects, (VALUES (3), (7)) AS v(n)"
+            )
+        )
+    with migrated.begin() as connection:
+        config.attributes["connection"] = connection
+        command.upgrade(config, "head")
+    with migrated.connect() as db:
+        assert db.scalar(text("SELECT last_finding_number FROM projects WHERE slug = 'p'")) == 7

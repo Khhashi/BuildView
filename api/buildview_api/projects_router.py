@@ -4,7 +4,7 @@ outsiders cannot tell which projects exist."""
 
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
@@ -19,8 +19,10 @@ from buildview_api.finding_sources import finding_from_change, finding_from_clas
 from buildview_api.findings import (
     PRIORITIES,
     STATUSES,
+    UNCHANGED,
     add_comment,
     create_finding,
+    delete_finding,
     list_findings,
     update_finding,
 )
@@ -124,8 +126,15 @@ class ChangeIn(BaseModel):
 
 
 class FindingUpdate(BaseModel):
+    """Only the fields that are sent change. Send null for assignee or due_date
+    to clear them."""
+
     priority: Literal[PRIORITIES] | None = None  # type: ignore[valid-type]
     status: Literal[STATUSES] | None = None  # type: ignore[valid-type]
+    title: str | None = Field(default=None, max_length=200)
+    description: str | None = Field(default=None, max_length=5000)
+    assignee: str | None = Field(default=None, max_length=320)
+    due_date: date | None = None
 
 
 class CommentIn(BaseModel):
@@ -152,6 +161,8 @@ class FindingOut(BaseModel):
     status: str
     created_by: str
     created_at: datetime
+    assignee: str | None = None
+    due_date: date | None = None
     objects: list[ObjectOut]
     comment_count: int
 
@@ -169,6 +180,8 @@ def finding_out(finding: Finding) -> FindingOut:
         status=finding.status,
         created_by=finding.created_by,
         created_at=finding.created_at,
+        assignee=finding.assignee,
+        due_date=finding.due_date,
         objects=[
             ObjectOut(system=o.system, guid=o.guid, ifc_class=o.ifc_class) for o in finding.objects
         ],
@@ -328,12 +341,34 @@ def finding(slug: str, number: int, user: CurrentUser, session: DbSession) -> Fi
 def change_finding(
     slug: str, number: int, body: FindingUpdate, user: CurrentUser, session: DbSession
 ) -> FindingDetail:
-    """Changes priority and/or status. Editors and owners only."""
+    """Changes title, description, priority, status, who is responsible or the due
+    date. Editors and owners only."""
     with answers(session):
         found, _ = project_for(session, slug, user.email, Action.EDIT_FINDINGS)
         target = _finding(session, found.id, number)
-        update_finding(session, target.id, user.email, priority=body.priority, status=body.status)
+        sent = body.model_fields_set
+        update_finding(
+            session,
+            target.id,
+            user.email,
+            priority=body.priority,
+            status=body.status,
+            title=body.title,
+            description=body.description,
+            assignee=body.assignee if "assignee" in sent else UNCHANGED,
+            due_date=body.due_date if "due_date" in sent else UNCHANGED,
+        )
     return finding_detail(target)
+
+
+@router.delete("/{slug}/findings/{number}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_finding(slug: str, number: int, user: CurrentUser, session: DbSession) -> Response:
+    """Deletes a finding with its comments. The person who made it, or an owner."""
+    with answers(session):
+        found, _ = project_for(session, slug, user.email, Action.VIEW)
+        target = _finding(session, found.id, number)
+        delete_finding(session, target.id, user.email)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post(

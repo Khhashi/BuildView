@@ -17,8 +17,22 @@ export type Finding = {
   status: FindingStatus;
   created_by: string;
   created_at: string;
+  /** Email of the member responsible, if anyone. */
+  assignee?: string | null;
+  /** "2027-01-15", if set. */
+  due_date?: string | null;
   objects: FindingObject[];
   comment_count: number;
+};
+
+/** Only the fields given change; null clears assignee or due_date. */
+export type FindingChanges = {
+  priority?: Priority;
+  status?: FindingStatus;
+  title?: string;
+  description?: string;
+  assignee?: string | null;
+  due_date?: string | null;
 };
 
 export type FindingComment = {
@@ -319,15 +333,13 @@ export function findingsApi({
         method: "POST",
         body: json(change),
       }),
-    update: (
-      slug: string,
-      number: number,
-      changes: { priority?: Priority; status?: FindingStatus },
-    ) =>
+    update: (slug: string, number: number, changes: FindingChanges) =>
       call<FindingDetail>(`${base(slug)}/findings/${number}`, {
         method: "PATCH",
         body: json(changes),
       }),
+    deleteFinding: (slug: string, number: number) =>
+      call<void>(`${base(slug)}/findings/${number}`, { method: "DELETE" }),
     comment: (slug: string, number: number, body: string) =>
       call<FindingDetail>(`${base(slug)}/findings/${number}/comments`, {
         method: "POST",
