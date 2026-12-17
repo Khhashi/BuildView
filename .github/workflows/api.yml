@@ -1,0 +1,95 @@
+name: API
+
+on:
+  pull_request:
+    paths:
+      - "api/**"
+      - ".github/workflows/api.yml"
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+      - ".github/workflows/api.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, format and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: buildview_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/buildview_test
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: api/pyproject.toml
+
+      - name: Install
+        run: pip install -e ".[dev]"
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Format
+        run: ruff format --check .
+
+      - name: Tests
+        run: pytest
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build -t buildview-api:ci api
+
+      - name: Start the image and call /health
+        run: |
+          docker run -d --name api -p 8000:8000 buildview-api:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health; then
+              echo
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://localhost:8000/health
+
+      - name: Read a sample model inside the container
+        run: |
+          curl -fsS -F "file=@web/public/samples/building-hvac.ifc" \
+            http://localhost:8000/models/summary | tee summary.json
+          grep -q '"element_total":6' summary.json
+          docker exec api python -c "import ifcopenshell.geom"
+
+      - name: Check that the API does not run as root
+        run: test "$(docker exec api id -u)" != "0"
+
+      - name: Show logs if something failed
+        if: failure()
+        run: docker logs api || true

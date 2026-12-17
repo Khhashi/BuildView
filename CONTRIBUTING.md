@@ -12,7 +12,7 @@ cd BuildView
 git checkout -b feature/short-description
 ```
 
-The app has not been built yet. We will add local setup steps to the [README](README.md) when code is ready.
+See [Run BuildView locally](docs/DEVELOPMENT.md) for how to run the web app locally.
 
 ## Open a pull request
 
@@ -20,7 +20,7 @@ The app has not been built yet. We will add local setup steps to the [README](RE
 2. Keep each pull request focused on one issue, with about 150–200 lines of code. If an issue needs more, split it into smaller sub-issues first.
 3. Add tests when app code is available.
 4. Explain what you changed and why. Update any affected documents.
-5. Run the checks that apply before asking for review.
+5. Run `npm run check` in `web/` before asking for review. Use `npm run format` to fix formatting.
 
 ## Code and commits
 

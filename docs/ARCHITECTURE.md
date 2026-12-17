@@ -2,7 +2,7 @@
 
 **[README](../README.md)** | **[Testing](TESTING.md)** | **[Deployment](DEPLOYMENT.md)**
 
-This is a proposed design. The app has not been built yet.
+This is the design. The web app, the 3D viewer and the first API endpoints are built. The rest is planned.
 
 ## 1. Goal
 
@@ -42,7 +42,28 @@ flowchart LR
 - Have qualified people review engineering decisions and changes.
 - Keep project data separate. Treat uploaded models as untrusted files.
 
-## 5. Planned build order
+## 5. 3D viewer
+
+The viewer uses That Open Engine (`@thatopen/components` and `@thatopen/fragments`) on top of Three.js. IFC files are turned into Fragments in the browser by web-ifc (WebAssembly).
+
+- The viewer code is in `web/src/components/viewer/`. `engine.ts` holds the 3D logic and does not depend on React.
+- The Fragments worker and the web-ifc WASM files are copied from `node_modules` to `web/public/vendor/` before every `dev` and `build` run, so they are served by BuildView and not by a CDN.
+- Models from the same project are loaded with coordination turned on, so architecture, structure and services line up.
+
+## 6. API
+
+The API is in `api/` (FastAPI, IfcOpenShell). See the [API README](../api/README.md) for the endpoints.
+
+- `ifc_reader.py` opens IFC files and sums them up: schema, units, floors, object counts.
+- `clashes.py` finds objects from different building systems whose bounding boxes overlap by more than a tolerance. It uses a sweep along one axis so it does not compare every pair.
+- `exact.py` checks the pairs from the box check with the real shapes: triangle against triangle (separating axis test), plus a test for an object fully inside another. Touching surfaces do not count.
+- `compare.py` matches objects between two model versions (by GlobalId, or by class, name and place) and describes what changed.
+- `models.py` holds the database tables (Alembic migrations in `api/migrations/`). `access.py` decides who may do what in a project: each member is a viewer, editor or owner, and people who are not members may do nothing.
+- `storage.py` keeps model files behind a small `ModelStorage` interface: `R2Storage` for Cloudflare R2 (private bucket, signed links that expire) and `MemoryStorage` for tests. Another provider only needs a new class.
+- `auth.py` checks the sign-in token the web app sends (Better Auth's jwt plugin, EdDSA, 15 minutes) with the web app's public keys. `projects.py` and `projects_router.py` hold projects, members and findings; every endpoint there needs a signed-in member, and outsiders get 404.
+- Uploaded files go through `uploads.py`: only `.ifc`, at most 200 MB, read into a temporary folder and deleted afterwards.
+
+## 7. Planned build order
 
 1. Build the Next.js workspace and add a licensed IFC sample.
 2. Add model viewing, navigation and filters for floors and building systems.

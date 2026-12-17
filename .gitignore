@@ -16,6 +16,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+*.egg-info/
 
 # Local secrets
 .env
@@ -28,7 +29,12 @@ __pycache__/
 *.ifc
 *.ifczip
 !samples/*.ifc
+!/web/public/samples/*.ifc
+!/api/tests/cases/*.ifc
 
 # OS and editor files
 .DS_Store
 *.log
+
+# Viewer files copied from node_modules by web/scripts/copy-viewer-assets.mjs
+/web/public/vendor/

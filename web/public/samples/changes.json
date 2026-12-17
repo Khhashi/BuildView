@@ -1,0 +1,40 @@
+{
+  "system": "Architecture",
+  "added": [
+    {
+      "guid": "0BVGARDENWALL000000000",
+      "ifc_class": "IfcWall",
+      "name": "garden wall (version 2)"
+    }
+  ],
+  "removed": [
+    {
+      "guid": "0Q5LjisRjDwhFSOc_WQjlF",
+      "ifc_class": "IfcWall",
+      "name": "plumbing wall"
+    }
+  ],
+  "changed": [
+    {
+      "old_guid": "2e9pghUJbBqR4jTInsONQT",
+      "new_guid": "2e9pghUJbBqR4jTInsONQT",
+      "matched_by": "guid",
+      "ifc_class": "IfcFurniture",
+      "name": "kitchen",
+      "changes": [
+        "Moved 1 m"
+      ]
+    },
+    {
+      "old_guid": "3zR0BOEcLADRKln4HYporH",
+      "new_guid": "3zR0BOEcLADRKln4HYporH",
+      "matched_by": "guid",
+      "ifc_class": "IfcSlab",
+      "name": "ground floor slab",
+      "changes": [
+        "Renamed from floor"
+      ]
+    }
+  ],
+  "unchanged": 8
+}

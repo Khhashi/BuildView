@@ -1,0 +1,61 @@
+{
+  "name": "buildview-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint --max-warnings=0",
+    "typecheck": "next typegen && tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run typecheck && npm run format:check && npm test",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "predev": "node scripts/copy-viewer-assets.mjs",
+    "prebuild": "node scripts/copy-viewer-assets.mjs",
+    "e2e": "playwright test",
+    "auth:migrate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/migrate-auth.mts",
+    "e2e:full": "playwright test -c playwright.full.config.ts"
+  },
+  "dependencies": {
+    "@thatopen/components": "3.6",
+    "@thatopen/fragments": "3.6",
+    "better-auth": "^1.7.30",
+    "camera-controls": "^3.1.2",
+    "next": "16.5.1",
+    "pg": "^8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "three": "^0.187.0",
+    "web-ifc": "^0.0.81"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^20",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "eslint-config-prettier": "^10.2.0",
+    "jsdom": "^27.4.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vite": "^7.3.8",
+    "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}
