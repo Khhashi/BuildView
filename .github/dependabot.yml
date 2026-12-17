@@ -19,6 +19,9 @@ updates:
 
   - package-ecosystem: pip
     directory: /api
+    # pyproject.toml uses ">=" ranges, which the newest version already meets.
+    # "increase" raises the lower bound, so updates still get a pull request.
+    versioning-strategy: increase
     schedule:
       interval: weekly
       day: monday

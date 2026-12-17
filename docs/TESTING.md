@@ -32,7 +32,7 @@ Put unit tests next to the code they test and name them `*.test.ts` or `*.test.t
 ## Security scans and updates
 
 - **CodeQL** (`.github/workflows/codeql.yml`) scans the TypeScript, Python and workflow files on every pull request, on `main` and every Monday. Findings appear in the pull request and under **Security > Code scanning**; on public repositories GitHub's Copilot Autofix suggests fixes for free.
-- **Dependabot** (`.github/dependabot.yml`) opens pull requests for package updates every Monday (npm and pip, small updates grouped) and once a month for the Docker image and GitHub Actions. Security fixes come straight away. Each one runs the tests and gets a CodeRabbit review.
+- **Dependabot** (`.github/dependabot.yml`) opens pull requests for package updates every Monday (npm and pip, small updates grouped) and once a month for the Docker image and GitHub Actions. Security fixes come straight away. Package and Docker updates run the tests for the folder they change (`web/` or `api/`). GitHub Actions updates only run the workflows whose files they change, so for those check which jobs actually ran before merging; a green CodeQL scan alone does not mean the app was tested. Ask CodeRabbit to review each one (`@coderabbitai review`).
 
 ## Speed
 
