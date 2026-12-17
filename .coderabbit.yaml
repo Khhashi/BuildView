@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit reviews pull requests in this repository (free for public repos).
+# Reference: https://docs.coderabbit.ai/reference/configuration
+language: en-US
+tone_instructions: >-
+  Be brief and concrete. Explain why something is a problem and suggest a fix.
+  Skip praise and style points that the linters already enforce.
+
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: true
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - main
+      # Pull requests are often stacked on each other's branches.
+      - "feature/.*"
+      - "docs/.*"
+  path_filters:
+    - "!**/package-lock.json"
+    - "!web/public/vendor/**"
+    - "!**/*.ifc"
+    - "!api/tests/cases/expected*.json"
+    - "!web/public/samples/*.json"
+    - "!**/*.webp"
+    - "!**/*.png"
+  path_instructions:
+    - path: "**/*"
+      instructions: |
+        BuildView is an IFC/BIM tool for construction teams: a Next.js web app (web/)
+        and a FastAPI service (api/). Prettier, ESLint, ruff, TypeScript strict,
+        Vitest, pytest and Playwright run in CI, so do not repeat what they check.
+        Focus on correctness, security, and whether user-facing text is plain and clear.
+    - path: "api/buildview_api/**"
+      instructions: |
+        - Every /projects endpoint must require CurrentUser and check access with
+          project_for(); people outside a project must get 404, never 403, so they
+          cannot tell which projects exist.
+        - Model files are untrusted input: check size and type, never trust names,
+          and never let a value reach a file path or SQL without checks.
+        - Database changes need an Alembic migration in api/migrations/versions.
+        - Errors should become clear HTTP answers (404, 409, 422, 503), not 500.
+    - path: "api/migrations/**"
+      instructions: |
+        Migrations run automatically when the API starts on Render. Check that they
+        are safe on a database that already has data, and that downgrade works.
+    - path: "api/tests/**"
+      instructions: |
+        Tests should check behaviour with known answers. Prefer real PostgreSQL
+        (needs_database) over mocks for anything that touches the database.
+    - path: "web/src/**"
+      instructions: |
+        - Next.js 16 App Router with cacheComponents: anything that reads request
+          data (params, headers) must be inside Suspense.
+        - Callbacks passed to components that reload in useEffect must be stable
+          (useCallback), or they cause endless reloads.
+        - Never put secrets in NEXT_PUBLIC_* variables. Sign-in tokens go only to
+          the BuildView API as a Bearer header.
+        - Check accessibility: labels for inputs, real buttons and links, and text
+          people can understand without knowing the code.
+    - path: "web/e2e*/**"
+      instructions: |
+        Playwright tests should use roles and labels, not CSS classes, and must not
+        depend on timing (no fixed waits).
+    - path: ".github/workflows/**"
+      instructions: |
+        Check permissions are as narrow as possible and that no secret is printed
+        or exposed to pull requests from forks.
+
+chat:
+  auto_reply: true

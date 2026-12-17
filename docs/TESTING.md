@@ -25,6 +25,10 @@ Put unit tests next to the code they test and name them `*.test.ts` or `*.test.t
 - **Security:** `api/tests/test_project_separation.py` checks that members of one project get 404 for every read and change in another (also for findings with the same number, signed file links pointed at another file, and odd slugs), and that missing and forbidden projects answer the same. `api/tests/test_auth.py` checks sign-in tokens (expired, wrong audience or issuer, unsigned, unverified email). `api/tests/test_untrusted_models.py` sends broken and hostile files (random bytes, zip, cut-off, deeply nested, UTF-16, HTML, very long names, odd file names) and checks they are refused cleanly or read as plain data, and that the size limit stops reading early.
 - **Geometry samples:** Test known clashes, clearances, touching objects, units and coordinate changes. The first cases are in [`api/tests/cases/`](../api/tests/cases/README.md) and run with `pytest`.
 
+## Code review
+
+[CodeRabbit](https://www.coderabbit.ai/) reviews pull requests once its GitHub app is installed on the repository (free for public repositories). Its settings and the review rules for each part of the code are in [`.coderabbit.yaml`](../.coderabbit.yaml). While the repository has fewer than 10 stars, a review may need to be started by commenting `@coderabbitai review` on the pull request.
+
 ## Speed
 
 `api/tests/test_speed.py` checks a made-up building of about 860 objects with 288 known clashes on every run, and that the clash search does not compare every pair. For bigger models, run `python -m scripts.benchmark --bays 24 --floors 10` from `api/`. The building ([`make_grid.py`](../api/tests/cases/make_grid.py)) has beams, ducts and walls on a 6 m grid, so the right number of clashes is known.
