@@ -2,24 +2,27 @@
 
 # BuildView
 
-![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![IFC](https://img.shields.io/badge/IFC-openBIM-345B7E)
 [![API checks](https://github.com/Khhashi/BuildView/actions/workflows/api.yml/badge.svg)](https://github.com/Khhashi/BuildView/actions/workflows/api.yml)
 [![Web app checks](https://github.com/Khhashi/BuildView/actions/workflows/web.yml/badge.svg)](https://github.com/Khhashi/BuildView/actions/workflows/web.yml)
 [![MIT License](https://img.shields.io/badge/License-MIT-64748B)](LICENSE)
 
-BuildView is a tool for construction teams. It helps people view 3D building models, find design clashes and review changes before construction.
+A tool for construction teams: view 3D building models, find clashes between building systems and review changes before construction starts.
 
-**[Wiki](https://github.com/Khhashi/BuildView/wiki)** | **[Roadmap](docs/ROADMAP.md)** | **[Architecture](docs/ARCHITECTURE.md)** | **[Testing](docs/TESTING.md)** | **[Deployment](docs/DEPLOYMENT.md)** | **[Contributing](CONTRIBUTING.md)**
+**[Live demo ↗](https://buildview-ashy.vercel.app)** | **[Features](docs/FEATURES.md)** | **[Getting started](docs/DEVELOPMENT.md)** | **[Roadmap](docs/ROADMAP.md)** | **[Architecture](docs/ARCHITECTURE.md)**
 
 > [!NOTE]
 > **Early development:** The 3D viewer, model checks and the team workspace work. The demo runs at **[buildview-ashy.vercel.app](https://buildview-ashy.vercel.app)** (web) and **[buildview-api.onrender.com](https://buildview-api.onrender.com/health)** (API). Sign-in, uploads and findings turn on there once the database and sign-in keys are added (R2 is optional: without it, models are kept in the database). The AI assistant turns on with a Gemini or Claude key.
+> **Early development:** The 3D viewer, model checks and the team workspace work. AI is not built yet. See [known limits](docs/FEATURES.md#known-limits).
 
-![The BuildView 3D viewer with floor and system filters, a clash list and a roof slab clashing with the chimney](assets/screenshot-viewer.webp)
+<table>
+  <tr><th width="70%">Web</th><th width="30%">Mobile</th></tr>
+  <tr>
+    <td align="center"><a href="https://buildview-ashy.vercel.app"><img src="assets/screenshot-viewer.webp" alt="The BuildView 3D viewer on a large screen, with floor and system filters, a clash list and a roof slab clashing with the chimney" width="100%" /></a></td>
+    <td align="center"><a href="https://buildview-ashy.vercel.app"><img src="assets/screenshot-mobile.webp" alt="The BuildView 3D viewer on a phone, showing the roof slab clashing with the chimney" width="220" /></a></td>
+  </tr>
+</table>
 
-## Features
+Click a screenshot to open the live demo.
 
 | Feature | Status |
 | --- | --- |
@@ -37,18 +40,26 @@ BuildView is a tool for construction teams. It helps people view 3D building mod
 | Findings from clashes and changes, with priority, status and comments, shown in 3D | Works |
 | AI assistant that explains findings with links to the model data (Gemini free tier or Claude) | Works, turned on by a key |
 | AI report drafts | Planned (phase 5) |
+## Why I built BuildView
 
-The sample project uses a small house from buildingSMART (CC BY 4.0, see [image and model sources](docs/IMAGE-SOURCES.md)).
+On building projects, clashes between architecture, structure and HVAC are often found late, when they are expensive to fix. The tools that find them early are mostly heavy desktop software. I wanted to see how far an open, browser-based tool built on openBIM (IFC) could go, and to combine 3D on the web with real geometry checks in Python.
 
-## Technology
+## Highlights
 
-**In use:** Next.js 16, React 19, TypeScript and Tailwind CSS 4 for the web app; Three.js and That Open Engine for 3D viewing; Python 3.12, FastAPI and IfcOpenShell for model checks; Vitest and pytest for tests; Docker and GitHub Actions for builds.
+- View several IFC models in 3D at once, with floor and system filters and object details.
+- Clash check between building systems and comparison of model versions.
+- Team projects with roles, uploads per building system and findings with comments shown in 3D.
+- Open IFC files from your own computer without uploading them.
 
-**Also in use:** Better Auth for sign-in, PostgreSQL (Neon) with SQLAlchemy and Alembic for data, Cloudflare R2 for model files, Vercel for the web app and Render for the API.
+**Technology:** Next.js 16, React 19, TypeScript · Three.js, That Open Engine · Python 3.12, FastAPI, IfcOpenShell · PostgreSQL · Vercel, Render
 
 **AI:** Claude or Gemini with tool calls to the project's own data.
+## Documentation
 
-## Run the web app locally
+- [Features and known limits](docs/FEATURES.md)
+- [Run BuildView locally](docs/DEVELOPMENT.md) · [API README](api/README.md)
+- [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Testing](docs/TESTING.md) · [Deployment](docs/DEPLOYMENT.md)
+- [Wiki](https://github.com/Khhashi/BuildView/wiki) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [Image sources](docs/IMAGE-SOURCES.md)
 
 You need Node.js 20.19 or newer.
 
@@ -104,3 +115,4 @@ Setting up the hosted services is described in [Deployment](docs/DEPLOYMENT.md).
 - **[Changelog](CHANGELOG.md)** – project changes
 - **[MIT License](LICENSE)** – license terms
 - **[Image sources](docs/IMAGE-SOURCES.md)** – where images and models come from
+[MIT License](LICENSE)

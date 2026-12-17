@@ -12,7 +12,7 @@ cd BuildView
 git checkout -b feature/short-description
 ```
 
-See the [README](README.md) for how to run the web app locally.
+See [Run BuildView locally](docs/DEVELOPMENT.md) for how to run the web app locally.
 
 ## Open a pull request
 
