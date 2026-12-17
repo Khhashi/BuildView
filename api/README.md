@@ -48,6 +48,7 @@ Settings come from environment variables (see [`.env.example`](../.env.example))
 | `GET /projects/{slug}/ai` | Whether the AI assistant is set up, and the review notice. |
 | `POST /projects/{slug}/ai/ask` | Ask about the project (`question`, optional `finding`). The answer cites evidence ids; unsupported sentences are listed. 20 questions an hour per person. |
 | `POST /projects/{slug}/ai/report` | A report summary draft for `findings` (up to 20 numbers) in `language`. Same checks; counts as one question. |
+| `GET /projects/{slug}/findings.bcf` | The findings as a BCF 2.1 file (`status` can be repeated to keep only some). Each finding is a topic with comments and a viewpoint that selects its objects; ids stay the same between exports. |
 
 All `/projects` endpoints need `Authorization: Bearer <token>` from the web app's `/api/auth/token`, and answer 401 without it. Viewers may read; editors and owners may change findings.
 

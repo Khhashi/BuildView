@@ -67,3 +67,21 @@ describe("FindingsReport", () => {
     expect(screen.getByText(/2 of 2 findings/)).toBeTruthy();
   });
 });
+
+describe("FindingsReport BCF", () => {
+  it("downloads the shown statuses as BCF", async () => {
+    const bcf = vi.fn(async () => new Blob(["zip"]));
+    const withBcf = { ...api, bcf } as unknown as FindingsApi;
+    URL.createObjectURL = vi.fn(() => "blob:x");
+    URL.revokeObjectURL = vi.fn();
+    render(<FindingsReport slug="house" api={withBcf} />);
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Download BCF" }),
+    );
+
+    await vi.waitFor(() =>
+      expect(bcf).toHaveBeenCalledWith("house", ["open", "in_progress"]),
+    );
+  });
+});
