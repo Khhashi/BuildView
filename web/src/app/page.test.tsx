@@ -1,31 +1,46 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import Home from "./page";
 
 afterEach(cleanup);
 
 describe("Home page", () => {
-  it("shows the BuildView heading", () => {
+  it("shows what you can do with BuildView", () => {
     render(<Home />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "BuildView" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Review building models in 3D",
+      }),
     ).toBeDefined();
   });
 
-  it("says that the app is in early development", () => {
+  it("links to the viewer and project list", () => {
     render(<Home />);
 
-    expect(screen.getByRole("status").textContent).toContain(
-      "early development",
-    );
+    expect(
+      screen.getByRole("link", { name: "Open IFC files" }).getAttribute("href"),
+    ).toBe("/viewer");
+    expect(
+      screen
+        .getByRole("link", { name: "Browse projects" })
+        .getAttribute("href"),
+    ).toBe("/projects");
   });
 
-  it("lists the four planned features", () => {
+  it("links directly to the sample projects", () => {
     render(<Home />);
 
-    const items = within(screen.getByRole("list")).getAllByRole("listitem");
-    expect(items).toHaveLength(4);
-    expect(items[0]?.textContent).toContain("IFC building models");
+    expect(
+      screen
+        .getByRole("link", { name: /Review model clashes/ })
+        .getAttribute("href"),
+    ).toBe("/projects/sample-building");
+    expect(
+      screen
+        .getByRole("link", { name: /Compare model versions/ })
+        .getAttribute("href"),
+    ).toBe("/projects/sample-building-v2");
   });
 });
