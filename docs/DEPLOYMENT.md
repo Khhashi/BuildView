@@ -116,6 +116,15 @@ For local work without R2, set `LOCAL_STORAGE_DIR` for the API; files are then k
 
 **Without R2 (free, no card):** when neither R2 nor `LOCAL_STORAGE_DIR` is set but `DATABASE_URL` is, uploaded models are kept in the `model_files` table in PostgreSQL. Links point back to the API (`RENDER_EXTERNAL_URL` on Render, or `PUBLIC_API_URL`) and are signed for 5 minutes. Neon's free plan has room for a few hundred MB of models; move to R2 for bigger projects by setting the R2 values (files already in the database are not moved).
 
+## AI assistant
+
+The assistant is off until the API has `GEMINI_API_KEY` or `ANTHROPIC_API_KEY`.
+
+- **Free:** make a key at [Google AI Studio](https://aistudio.google.com/apikey) and set `GEMINI_API_KEY` on Render. On the free tier Google may use prompts and answers to improve its products, and the limits are low; model data from the project is sent with each question. Check Google's current terms for your country before using it with client projects.
+- **Claude:** set `ANTHROPIC_API_KEY` (paid, per use). It is used instead of Gemini when both are set.
+
+Each person can ask 20 questions an hour. The assistant only reads the project the person is a member of, through five read-only tools (findings, one finding, clashes, one object, changes between versions). Every fact in an answer must cite what the tools returned; other references are removed and sentences without a source are listed, and every answer says it is a draft for a qualified engineer to check.
+
 ## Environment variables
 
 Keep secrets in Vercel's or Render's environment settings, or in GitHub secrets. Never commit them. [`.env.example`](../.env.example) lists the names without values. For local work, copy it to `web/.env.local` (Next.js reads it by itself) and to `api/.env` (start the API with `uvicorn buildview_api.main:app --reload --env-file .env`). Empty values count as not set. A feature that needs a missing setting stops with a message that names it.
@@ -129,7 +138,9 @@ Keep secrets in Vercel's or Render's environment settings, or in GitHub secrets.
 | `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | API | R2 access keys, limited to the BuildView bucket |
 | `R2_BUCKET` | API | Bucket name |
 | `LOCAL_STORAGE_DIR` / `PUBLIC_API_URL` | API | Local work only: keep uploaded models in a folder when R2 is not set up, with signed links back to the API |
-| `ANTHROPIC_API_KEY` | API | Claude API key |
+| `GEMINI_API_KEY` | API | Gemini key for the AI assistant (Google AI Studio has a free tier) |
+| `ANTHROPIC_API_KEY` | API | Claude key for the AI assistant; used instead of Gemini when set |
+| `AI_MODEL` | API | Optional model name; defaults to `gemini-flash-latest` or `claude-sonnet-5-5` |
 | `NEXT_PUBLIC_API_URL` | Web | Address of the API |
 | `DATABASE_URL` | Web | The same database, for the sign-in tables |
 | `BETTER_AUTH_SECRET` | Web | Sign-in secret |

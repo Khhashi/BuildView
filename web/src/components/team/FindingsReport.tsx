@@ -18,6 +18,7 @@ import {
   reportFindings,
 } from "@/lib/findings-report";
 import { useApi } from "@/lib/use-api";
+import { ReportDraft } from "./ReportDraft";
 
 type Loaded = { project: ApiProject; findings: FindingDetail[] };
 
@@ -174,6 +175,11 @@ export function FindingsReport({
               </p>
             )}
           </div>
+          <ReportDraft
+            api={api}
+            slug={slug}
+            findings={shown.map((f) => f.number)}
+          />
           {shown.length === 0 ? (
             <p className="opacity-70">No findings with the chosen statuses.</p>
           ) : (

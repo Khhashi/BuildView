@@ -32,6 +32,8 @@ type Props = {
   onFindings?: (findings: Finding[]) => void;
   /** Opens this finding and shows it in 3D once the list has loaded (from a link). */
   initialFinding?: number;
+  /** Tells the viewer which finding is open, or null. */
+  onActive?: (number: number | null) => void;
 };
 
 type State =
@@ -61,10 +63,18 @@ export function FindingsPanel({
   onAccess,
   onFindings,
   initialFinding,
+  onActive,
 }: Props) {
   const [open, setOpen] = useState(isWide);
   const [state, setState] = useState<State>({ kind: "loading" });
-  const [active, setActive] = useState<number | null>(null);
+  const [active, setActiveState] = useState<number | null>(null);
+  const setActive = useCallback(
+    (number: number | null) => {
+      setActiveState(number);
+      onActive?.(number);
+    },
+    [onActive],
+  );
   const [reload, setReload] = useState(0);
   const openedInitial = useRef(false);
 
@@ -86,7 +96,7 @@ export function FindingsPanel({
       setState({ kind: "problem", error: asApiError(error) });
       onAccess?.(false);
     }
-  }, [api, slug, onAccess, onFindings, initialFinding, onShow]);
+  }, [api, slug, onAccess, onFindings, initialFinding, onShow, setActive]);
 
   useEffect(() => {
     let current = true;

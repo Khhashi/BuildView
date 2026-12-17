@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from sqlalchemy.exc import DataError
 
 from buildview_api import __version__
+from buildview_api.ai_router import router as ai_router
 from buildview_api.clashes_router import router as clashes_router
 from buildview_api.demo_router import router as demo_router
 from buildview_api.health import CheckResult, run_checks
@@ -55,6 +56,7 @@ app.include_router(projects_router)
 app.include_router(versions_router)
 app.include_router(files_router)
 app.include_router(checks_router)
+app.include_router(ai_router)
 
 
 class ServiceInfo(BaseModel):

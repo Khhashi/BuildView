@@ -44,6 +44,11 @@ const api = {
   get: vi.fn(async (_slug: string, n: number) =>
     all.find((f) => f.number === n)!,
   ),
+  aiStatus: vi.fn(async () => ({
+    enabled: false,
+    provider: null,
+    review_notice: "",
+  })),
 } as unknown as FindingsApi;
 
 describe("FindingsReport", () => {
