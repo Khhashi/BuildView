@@ -240,6 +240,11 @@ export function findingsApi({
         method: "POST",
         body: json({ question, ...(finding ? { finding } : {}) }),
       }),
+    reportDraft: (slug: string, findings: number[], language: string) =>
+      call<AiAnswer>(`${base(slug)}/ai/report`, {
+        method: "POST",
+        body: json({ findings, language }),
+      }),
     myProjects: () => call<ApiProject[]>("/projects"),
     createNamedProject: (name: string) =>
       call<ApiProject>("/projects", { method: "POST", body: json({ name }) }),

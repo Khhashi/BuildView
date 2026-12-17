@@ -47,7 +47,7 @@ Help construction teams view building models, find design conflicts and review c
 
 - [x] Connect AI to checked analysis tools. *Five read-only tools for one project; Claude or Gemini (free tier).*
 - [x] Explain findings using evidence from the model checks.
-- [ ] Draft reports that link to the affected objects.
+- [x] Draft reports that link to the affected objects. *AI summary on the findings report, with links to each finding.*
 - [x] Require a qualified person to review engineering advice. *Every answer is marked as a draft for a qualified engineer.*
 - [x] Test access rules, untrusted input and claims without evidence.
 

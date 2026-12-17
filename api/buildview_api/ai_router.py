@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
 from buildview_api.access import Action
-from buildview_api.ai_answers import REVIEW_NOTICE, ask
+from buildview_api.ai_answers import REPORT_PROMPT, REVIEW_NOTICE, ask
 from buildview_api.ai_providers import Provider, ProviderError, provider_from
 from buildview_api.ai_tools import ProjectTools
 from buildview_api.auth import CurrentUser
@@ -52,6 +52,13 @@ class QuestionIn(BaseModel):
     finding: int | None = Field(default=None, ge=1)
 
 
+class ReportIn(BaseModel):
+    #: The findings to cover, by number.
+    findings: list[int] = Field(min_length=1, max_length=20)
+    #: Language to write in, e.g. "Norwegian". English if left out.
+    language: str = Field(default="English", min_length=2, max_length=30, pattern=r"^[\w ]+$")
+
+
 class EvidenceOut(BaseModel):
     id: str
     label: str
@@ -79,28 +86,14 @@ def ai_status(slug: str, user: CurrentUser, session: DbSession) -> StatusOut:
         return StatusOut(enabled=False, provider=None)
 
 
-@router.post("/ask", response_model=AnswerOut)
-def ask_question(
-    slug: str,
-    body: QuestionIn,
-    user: CurrentUser,
-    session: DbSession,
-    storage: Storage,
-    provider: Annotated[Provider, Depends(get_provider)],
+def _answer(
+    provider: Provider, session, project, storage, question: str, system: str | None = None
 ) -> AnswerOut:
-    """Answers a question about the project. Members only; viewers may ask."""
-    project = _project(session, slug, user.email, Action.VIEW)
-    if not _within_limit(user.email):
-        raise HTTPException(
-            status.HTTP_429_TOO_MANY_REQUESTS,
-            f"You can ask {QUESTIONS_PER_HOUR} questions an hour. Try again later.",
-        )
-    question = body.question.strip()
-    if body.finding is not None:
-        question = f"About finding {body.finding}: {question}"
     tools = ProjectTools(session, project.id, storage)
     try:
-        answer = ask(provider, tools, question)
+        answer = (
+            ask(provider, tools, question, system) if system else ask(provider, tools, question)
+        )
     except ProviderError as error:
         raise HTTPException(
             status.HTTP_502_BAD_GATEWAY, "The AI service did not answer. Try again in a minute."
@@ -114,3 +107,50 @@ def ask_question(
         review_notice=answer.review_notice,
         provider=provider.name,
     )
+
+
+def _check_limit(email: str) -> None:
+    if not _within_limit(email):
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            f"You can ask {QUESTIONS_PER_HOUR} questions an hour. Try again later.",
+        )
+
+
+@router.post("/ask", response_model=AnswerOut)
+def ask_question(
+    slug: str,
+    body: QuestionIn,
+    user: CurrentUser,
+    session: DbSession,
+    storage: Storage,
+    provider: Annotated[Provider, Depends(get_provider)],
+) -> AnswerOut:
+    """Answers a question about the project. Members only; viewers may ask."""
+    project = _project(session, slug, user.email, Action.VIEW)
+    _check_limit(user.email)
+    question = body.question.strip()
+    if body.finding is not None:
+        question = f"About finding {body.finding}: {question}"
+    return _answer(provider, session, project, storage, question)
+
+
+@router.post("/report", response_model=AnswerOut)
+def draft_report(
+    slug: str,
+    body: ReportIn,
+    user: CurrentUser,
+    session: DbSession,
+    storage: Storage,
+    provider: Annotated[Provider, Depends(get_provider)],
+) -> AnswerOut:
+    """A draft report text for the chosen findings, citing each one. It counts as
+    one question. The team must check and edit it before sending it on."""
+    project = _project(session, slug, user.email, Action.VIEW)
+    _check_limit(user.email)
+    numbers = ", ".join(str(n) for n in sorted(set(body.findings)))
+    request = (
+        f"Write a report draft in {body.language} about findings {numbers}. "
+        "Look each one up with get_finding first."
+    )
+    return _answer(provider, session, project, storage, request, REPORT_PROMPT)

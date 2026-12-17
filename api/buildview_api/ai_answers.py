@@ -25,7 +25,7 @@ REVIEW_NOTICE = (
     "construction advice before anyone acts on it."
 )
 
-SYSTEM_PROMPT = """You help construction teams understand problems found in their
+RULES = """You help construction teams understand problems found in their
 building models (IFC). You can only read this one project, through the tools.
 
 Rules:
@@ -36,8 +36,20 @@ Rules:
 - If the tools do not have the answer, say so plainly.
 - You may suggest what to check or who should decide, but do not present design
   changes as decided. A qualified engineer makes those decisions.
-- Answer in the language of the question, in short plain sentences, at most about
+"""
+
+SYSTEM_PROMPT = (
+    RULES
+    + """- Answer in the language of the question, in short plain sentences, at most about
   200 words. No headings."""
+)
+
+REPORT_PROMPT = (
+    RULES
+    + """- Write in the language asked for. Start with two or three sentences on the
+  overall situation, then one short paragraph per finding: what it is, where, and
+  what the team should check next. At most about 400 words. No headings."""
+)
 
 
 @dataclass
@@ -100,14 +112,16 @@ def check_answer(text: str, seen: dict[str, Evidence]) -> CheckedAnswer:
     return CheckedAnswer(cleaned, list(cited.values()), unsupported)
 
 
-def ask(provider: Provider, tools: ProjectTools, question: str) -> CheckedAnswer:
+def ask(
+    provider: Provider, tools: ProjectTools, question: str, system: str = SYSTEM_PROMPT
+) -> CheckedAnswer:
     """Lets the AI call the project's tools until it answers, then checks it."""
     available = {tool.name: tool for tool in tools.tools()}
     seen: dict[str, Evidence] = {}
     turns = [Turn("user", question)]
     calls = 0
     for _ in range(MAX_ROUNDS):
-        reply = provider.reply(SYSTEM_PROMPT, turns, list(available.values()))
+        reply = provider.reply(system, turns, list(available.values()))
         turns.append(Turn("assistant", reply.text, reply.tool_calls))
         if not reply.tool_calls:
             answer = check_answer(reply.text, seen)
