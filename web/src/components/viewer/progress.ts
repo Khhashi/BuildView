@@ -48,6 +48,9 @@ export function describeLoadError(error: unknown): string {
   if (error instanceof ModelLoadError) {
     return error.message;
   }
+  if (error instanceof Error && /WebGL context/i.test(error.message)) {
+    return "The 3D viewer could not start WebGL. Try a browser or device with WebGL 2 enabled.";
+  }
   if (error instanceof TypeError) {
     return "The model could not be downloaded. Check your connection and try again.";
   }
