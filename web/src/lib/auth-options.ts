@@ -51,6 +51,7 @@ export function authOptions(config: AuthConfig): BetterAuthOptions {
         }
       : undefined,
     socialProviders: {
+      ...(config.github && { github: config.github }),
       ...(config.microsoft && {
         microsoft: { ...config.microsoft, prompt: "select_account" as const },
       }),
