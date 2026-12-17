@@ -88,7 +88,7 @@ We only add a service when a feature needs it.
 1. **Sprint 1:** GitHub Actions only. Nothing is hosted.
 2. **Demo:** Next.js on Vercel. The sample model (GLB) and its clash results (JSON) are prepared ahead of time and stored in R2. No database.
 3. **Team workspace:** FastAPI on Render and Neon PostgreSQL, for uploads, status, owners and comments.
-4. **Sign-in:** Better Auth in Next.js with Microsoft and Google accounts. See [Sign-in](#sign-in).
+4. **Sign-in:** Better Auth in Next.js with Microsoft, Google and GitHub accounts. See [Sign-in](#sign-in).
 
 ## Sign-in
 
@@ -98,6 +98,7 @@ Sign-in uses [Better Auth](https://www.better-auth.com/) in the web app. It stay
 2. Make a secret with `openssl rand -base64 32` and save it as `BETTER_AUTH_SECRET` on Vercel.
 3. Choose one or more sign-in methods on Vercel, for Production:
    - **Email and password:** set `RESEND_API_KEY` to a sending key and `AUTH_EMAIL_FROM` to an address on a verified Resend domain. Disable link tracking for verification emails. Users verify their email before signing in. Signing in with a correct password before verification sends a fresh link.
+   - **GitHub:** create an [OAuth App](https://github.com/settings/applications/new) with the web app URL and the callback `https://<your domain>/api/auth/callback/github`. Save the client ID and secret in Vercel Production. Use the verified address on your GitHub account for project invitations.
    - **Microsoft or Google:** register the app with the provider. The redirect address is `https://<your domain>/api/auth/callback/microsoft` or `/google`. Save the client id and secret on Vercel.
 4. Create the sign-in tables once, from your own computer: put the same values in `web/.env.local` and run `npm run auth:migrate` in `web/` (`-- --dry` prints the SQL first). Run it again after upgrading `better-auth`.
 5. Redeploy on Vercel.
@@ -148,6 +149,7 @@ Keep secrets in Vercel's or Render's environment settings, or in GitHub secrets.
 | `BETTER_AUTH_SECRET` | Web | Sign-in secret |
 | `BETTER_AUTH_URL` | Web | Address of the app. Defaults to the Vercel production domain |
 | `MICROSOFT_CLIENT_ID` / `MICROSOFT_CLIENT_SECRET` / `MICROSOFT_TENANT_ID` | Web | Microsoft sign-in. Tenant defaults to `common` |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | Web | GitHub sign-in |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Web | Google sign-in |
 
 ## Before launch
