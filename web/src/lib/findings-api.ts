@@ -179,6 +179,30 @@ export function findingsApi({
     return (await response.json()) as T;
   }
 
+  /** Downloads a file (not JSON) from the API with the sign-in token. */
+  async function file(path: string): Promise<Blob> {
+    const token = await getToken();
+    if (!token) throw new ApiError("signed-out", "Sign in to download this.");
+    let response: Response;
+    try {
+      response = await doFetch(`${baseUrl}${path}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } catch {
+      throw new ApiError(
+        "offline",
+        "Could not reach the BuildView API. Try again.",
+      );
+    }
+    if (!response.ok) {
+      throw new ApiError(
+        PROBLEMS[response.status] ?? "offline",
+        await detailOf(response),
+      );
+    }
+    return response.blob();
+  }
+
   const json = (body: unknown) => JSON.stringify(body);
   const base = (slug: string) => `/projects/${encodeURIComponent(slug)}`;
 
@@ -282,6 +306,11 @@ export function findingsApi({
         method: "PATCH",
         body: json(changes),
       }),
+    /** The findings as a BCF 2.1 file for other BIM tools. */
+    bcf: (slug: string, statuses: FindingStatus[]) =>
+      file(
+        `${base(slug)}/findings.bcf?${statuses.map((s) => `status=${s}`).join("&")}`,
+      ),
     deleteFinding: (slug: string, number: number) =>
       call<void>(`${base(slug)}/findings/${number}`, { method: "DELETE" }),
     comment: (slug: string, number: number, body: string) =>

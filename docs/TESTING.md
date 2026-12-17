@@ -29,6 +29,10 @@ Put unit tests next to the code they test and name them `*.test.ts` or `*.test.t
 
 [CodeRabbit](https://www.coderabbit.ai/) reviews pull requests once its GitHub app is installed on the repository (free for public repositories). Its settings and the review rules for each part of the code are in [`.coderabbit.yaml`](../.coderabbit.yaml). While the repository has fewer than 10 stars, a review may need to be started by commenting `@coderabbitai review` on the pull request.
 
+## BCF export
+
+`api/tests/test_bcf.py` checks the content of exported BCF files. The files were also checked once against the official BCF 2.1 XML schemas from [buildingSMART/BCF-XML](https://github.com/buildingSMART/BCF-XML/tree/release_2_1/Schemas) (`markup.xsd`, `visinfo.xsd`, `project.xsd`, `version.xsd`); do that again with `lxml` after changing `bcf.py`.
+
 ## Speed
 
 `api/tests/test_speed.py` checks a made-up building of about 860 objects with 288 known clashes on every run, and that the clash search does not compare every pair. For bigger models, run `python -m scripts.benchmark --bays 24 --floors 10` from `api/`. The building ([`make_grid.py`](../api/tests/cases/make_grid.py)) has beams, ducts and walls on a 6 m grid, so the right number of clashes is known.

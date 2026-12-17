@@ -14,6 +14,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- BCF export: download findings as a BCF 2.1 file (checked against the buildingSMART schema) to open them in Solibri, BIMcollab, Revit and other BIM tools, with status, priority, responsible person, due date, comments and the linked objects selected.
 - Findings can be edited (title and description), given a responsible member and a due date, and deleted by the person who made them or an owner. Finding numbers are never used twice, even after a delete. The report and CSV show who is responsible and when it is due.
 - Uploaded models can be kept in the PostgreSQL database when Cloudflare R2 is not set up, so uploads work on free Neon and Render without a storage account.
 - Team projects can switch the clash list to the exact check of the real shapes.

@@ -45,6 +45,8 @@ Settings come from environment variables (see [`.env.example`](../.env.example))
 
 | `DELETE /projects/{slug}?confirm={slug}` | Owners delete the project with its members, findings, versions and stored model files. `confirm` must repeat the slug. |
 
+| `GET /projects/{slug}/findings.bcf` | The findings as a BCF 2.1 file (`status` can be repeated to keep only some). Each finding is a topic with comments and a viewpoint that selects its objects; ids stay the same between exports. |
+
 All `/projects` endpoints need `Authorization: Bearer <token>` from the web app's `/api/auth/token`, and answer 401 without it. Viewers may read; editors and owners may change findings.
 
 Try it with a sample model:

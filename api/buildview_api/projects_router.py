@@ -7,13 +7,14 @@ from contextlib import contextmanager
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from buildview_api.access import Action, NotAllowedError, Role
 from buildview_api.auth import CurrentUser
+from buildview_api.bcf import export_bcf
 from buildview_api.db import get_session
 from buildview_api.finding_sources import finding_from_change, finding_from_clash
 from buildview_api.findings import (
@@ -36,6 +37,7 @@ from buildview_api.projects import (
     remove_member,
     set_member,
 )
+from buildview_api.settings import load_settings
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 DbSession = Annotated[Session, Depends(get_session)]
@@ -284,6 +286,33 @@ def findings(slug: str, user: CurrentUser, session: DbSession) -> list[FindingOu
         found, _ = project_for(session, slug, user.email, Action.VIEW)
         result = list_findings(session, found.id, user.email)
     return [finding_out(f) for f in result]
+
+
+@router.get("/{slug}/findings.bcf")
+def findings_bcf(
+    slug: str,
+    user: CurrentUser,
+    session: DbSession,
+    status_filter: Annotated[list[str] | None, Query(alias="status")] = None,
+) -> Response:
+    """The findings as a BCF 2.1 file for other BIM tools. `status` (repeatable)
+    keeps only those statuses."""
+    with answers(session):
+        found, _ = project_for(session, slug, user.email, Action.VIEW)
+        result = list_findings(session, found.id, user.email)
+    if status_filter:
+        unknown = set(status_filter) - set(STATUSES)
+        if unknown:
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_CONTENT, f"Unknown status: {', '.join(unknown)}"
+            )
+        result = [f for f in result if f.status in status_filter]
+    data = export_bcf(found, result, load_settings().web_app_url)
+    return Response(
+        data,
+        media_type="application/octet-stream",
+        headers={"Content-Disposition": f'attachment; filename="{found.slug}-findings.bcf"'},
+    )
 
 
 @router.post("/{slug}/findings", response_model=FindingOut, status_code=status.HTTP_201_CREATED)
