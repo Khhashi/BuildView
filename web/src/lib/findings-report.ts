@@ -42,6 +42,8 @@ export function findingsCsv(
     "Title",
     "Status",
     "Priority",
+    "Responsible",
+    "Due",
     "Objects",
     "Made by",
     "Made on",
@@ -53,6 +55,8 @@ export function findingsCsv(
     f.title,
     STATUS_LABELS[f.status],
     PRIORITY_LABELS[f.priority],
+    f.assignee ?? "",
+    f.due_date ?? "",
     f.objects
       .map((o) => `${o.system} ${o.ifc_class} ${o.guid}`.replace(/\s+/g, " "))
       .join("; "),

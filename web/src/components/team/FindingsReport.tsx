@@ -174,6 +174,8 @@ export function FindingsReport({
                   <p className="text-xs opacity-70">
                     Made by {f.created_by} on{" "}
                     {new Date(f.created_at).toLocaleDateString()}
+                    {f.assignee && ` · Responsible: ${f.assignee}`}
+                    {f.due_date && ` · Due ${f.due_date}`}
                   </p>
                   {f.comments.length > 0 && (
                     <ul className="mt-2 flex flex-col gap-1 text-sm">

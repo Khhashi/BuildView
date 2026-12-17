@@ -33,7 +33,7 @@ Settings come from environment variables (see [`.env.example`](../.env.example))
 | `GET` · `PUT /projects/{slug}/members` · `DELETE /projects/{slug}/members/{email}` | List members. Owners add people or change roles (`email`, `role`: viewer, editor, owner) and remove them. A project always keeps one owner. |
 | `GET` · `POST /projects/{slug}/findings` | List findings (newest first) or add one: `title`, `description`, `objects` (system, IFC GlobalId, class). |
 | `POST /projects/{slug}/findings/from-clash` · `/from-change` | A finding for one clash from `/clashes/boxes`, or one change from `/models/compare` (`system`, `kind`, `item`). |
-| `GET` · `PATCH /projects/{slug}/findings/{number}` | One finding with its comments; editors change `priority` (low, medium, high) and `status` (open, in_progress, resolved, closed). |
+| `GET` · `PATCH` · `DELETE /projects/{slug}/findings/{number}` | One finding with its comments. Editors change `title`, `description`, `priority` (low, medium, high), `status` (open, in_progress, resolved, closed), `assignee` (a member's email, or null) and `due_date` (or null); only the fields sent change. The person who made it, or an owner, can delete it. |
 | `POST /projects/{slug}/findings/{number}/comments` | Editors add a comment (`body`). |
 
 | `POST /projects/{slug}/models` | Editors upload a new version of one building system's model: form fields `system` (e.g. `HVAC`) and `file` (`.ifc`, at most 200 MB). The file must open as IFC before it is stored. Versions count up per system. |
