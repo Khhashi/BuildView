@@ -104,6 +104,44 @@ export function formatSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+export type AiEvidence = {
+  id: string;
+  label: string;
+  kind: "finding" | "object";
+  finding?: number | null;
+  system?: string | null;
+  guid?: string | null;
+};
+
+export type AiAnswer = {
+  answer: string;
+  evidence: AiEvidence[];
+  /** Sentences without a source, and references that were removed. */
+  unsupported: string[];
+  review_notice: string;
+  provider: string;
+};
+
+/** Splits an answer into text and the evidence it cites, e.g. "[finding:3]". */
+export function answerParts(
+  answer: string,
+  evidence: AiEvidence[],
+): ({ text: string } | { evidence: AiEvidence })[] {
+  const byId = new Map(evidence.map((e) => [e.id, e]));
+  const parts: ({ text: string } | { evidence: AiEvidence })[] = [];
+  let last = 0;
+  for (const match of answer.matchAll(/\[((?:finding|object):[^[\]\s]+)\]/g)) {
+    const found = byId.get(match[1]!);
+    if (!found) continue;
+    if (match.index > last)
+      parts.push({ text: answer.slice(last, match.index) });
+    parts.push({ evidence: found });
+    last = match.index + match[0].length;
+  }
+  if (last < answer.length) parts.push({ text: answer.slice(last) });
+  return parts;
+}
+
 /** Why a call failed, in terms the panel can act on. */
 export type ApiProblem =
   | "signed-out" // No token, or the API refused it (401).
@@ -123,6 +161,8 @@ export class ApiError extends Error {
 }
 
 const PROBLEMS: Record<number, ApiProblem> = {
+  429: "invalid",
+  502: "offline",
   401: "signed-out",
   404: "not-found",
   409: "taken",
@@ -202,6 +242,22 @@ export function findingsApi({
     deleteProject: (slug: string) =>
       call<void>(`${base(slug)}?confirm=${encodeURIComponent(slug)}`, {
         method: "DELETE",
+      }),
+    aiStatus: (slug: string) =>
+      call<{
+        enabled: boolean;
+        provider: string | null;
+        review_notice: string;
+      }>(`${base(slug)}/ai`),
+    ask: (slug: string, question: string, finding?: number) =>
+      call<AiAnswer>(`${base(slug)}/ai/ask`, {
+        method: "POST",
+        body: json({ question, ...(finding ? { finding } : {}) }),
+      }),
+    reportDraft: (slug: string, findings: number[], language: string) =>
+      call<AiAnswer>(`${base(slug)}/ai/report`, {
+        method: "POST",
+        body: json({ findings, language }),
       }),
     myProjects: () => call<ApiProject[]>("/projects"),
     createNamedProject: (name: string) =>
