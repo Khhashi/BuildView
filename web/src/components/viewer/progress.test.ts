@@ -67,6 +67,14 @@ describe("describeLoadError", () => {
     );
   });
 
+  it("explains when the renderer cannot create a WebGL context", () => {
+    expect(
+      describeLoadError(
+        new Error("THREE.WebGLRenderer: Error creating WebGL context."),
+      ),
+    ).toMatch(/WebGL 2 enabled/);
+  });
+
   it("explains network errors", () => {
     expect(describeLoadError(new TypeError("Failed to fetch"))).toMatch(
       /connection/,
