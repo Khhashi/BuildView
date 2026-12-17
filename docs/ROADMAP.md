@@ -59,7 +59,7 @@ Help construction teams view building models, find design conflicts and review c
 - [x] Check access rules, upload limits and separation between projects.
 - [ ] Test speed with realistic building models.
 - [ ] Launch a demo with licensed sample data.
-- [x] Publish setup steps and known limits. *In the README.*
+- [x] Publish setup steps and known limits. *In [Getting started](DEVELOPMENT.md) and [Features](FEATURES.md#known-limits).*
 
 **Done when:** A working demo is available and its limits are clear.
 
