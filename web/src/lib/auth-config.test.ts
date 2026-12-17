@@ -19,6 +19,15 @@ describe("authConfigFrom", () => {
     expect(config?.providers).toEqual([{ id: "email", label: "Email" }]);
   });
 
+  it("allows GitHub sign-in without an email provider", () => {
+    const env = { ...base, GITHUB_CLIENT_ID: "id" };
+    expect(authConfigFrom(env)).toBeNull();
+
+    const config = authConfigFrom({ ...env, GITHUB_CLIENT_SECRET: "secret" });
+    expect(config?.providers).toEqual([{ id: "github", label: "GitHub" }]);
+    expect(config?.github).toEqual({ clientId: "id", clientSecret: "secret" });
+  });
+
   it("is off when nothing is set", () => {
     expect(authConfigFrom({})).toBeNull();
   });
