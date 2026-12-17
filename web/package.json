@@ -33,11 +33,12 @@
     "web-ifc": "^0.0.81"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.0",
-    "@tailwindcss/turbopack": "4.3.3",
+    "@tailwindcss/turbopack": "4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
-    "@types/node": "^20",
+    "@types/node": "^22.20.8",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -49,11 +50,11 @@
     "jsdom": "^27.4.0",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "tailwindcss": "4.3.3",
+    "tailwindcss": "4.3.5",
     "typescript": "^5",
-    "vite": "^7.3.8",
-    "vite-tsconfig-paths": "^5.1.4",
-    "vitest": "^4.1.12"
+    "vite": "^8.4.4",
+    "vite-tsconfig-paths": "^6.1.1",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=20.19"

@@ -32,6 +32,8 @@ type Props = {
   onFindings?: (findings: Finding[]) => void;
   /** Opens this finding and shows it in 3D once the list has loaded (from a link). */
   initialFinding?: number;
+  /** Tells the viewer which finding is open, or null. */
+  onActive?: (number: number | null) => void;
 };
 
 type State =
@@ -61,10 +63,18 @@ export function FindingsPanel({
   onAccess,
   onFindings,
   initialFinding,
+  onActive,
 }: Props) {
   const [open, setOpen] = useState(isWide);
   const [state, setState] = useState<State>({ kind: "loading" });
-  const [active, setActive] = useState<number | null>(null);
+  const [active, setActiveState] = useState<number | null>(null);
+  const setActive = useCallback(
+    (number: number | null) => {
+      setActiveState(number);
+      onActive?.(number);
+    },
+    [onActive],
+  );
   const [reload, setReload] = useState(0);
   const openedInitial = useRef(false);
 
@@ -86,7 +96,7 @@ export function FindingsPanel({
       setState({ kind: "problem", error: asApiError(error) });
       onAccess?.(false);
     }
-  }, [api, slug, onAccess, onFindings, initialFinding, onShow]);
+  }, [api, slug, onAccess, onFindings, initialFinding, onShow, setActive]);
 
   useEffect(() => {
     let current = true;
@@ -171,6 +181,10 @@ export function FindingsPanel({
                     if (active !== finding.number) void onShow(finding.objects);
                   }}
                   onChange={replace}
+                  onDeleted={() => {
+                    setActive(null);
+                    setReload((n) => n + 1);
+                  }}
                 />
               ))}
             </ol>
@@ -245,6 +259,7 @@ function FindingRow({
   active,
   onOpen,
   onChange,
+  onDeleted,
 }: {
   finding: Finding;
   api: FindingsApi;
@@ -253,6 +268,7 @@ function FindingRow({
   active: boolean;
   onOpen: () => void;
   onChange: (finding: Finding) => void;
+  onDeleted: (number: number) => void;
 }) {
   const done = finding.status === "resolved" || finding.status === "closed";
   return (
@@ -276,6 +292,8 @@ function FindingRow({
           <span className="block truncate text-xs opacity-70">
             {STATUS_LABELS[finding.status]} ·{" "}
             {PRIORITY_LABELS[finding.priority]} priority
+            {finding.assignee && ` · ${finding.assignee.split("@")[0]}`}
+            {finding.due_date && ` · due ${finding.due_date}`}
             {finding.comment_count > 0 && ` · ${finding.comment_count} 💬`}
           </span>
         </span>
@@ -287,6 +305,7 @@ function FindingRow({
           slug={slug}
           canEdit={canEdit}
           onChange={onChange}
+          onDeleted={onDeleted}
         />
       )}
     </li>
@@ -299,17 +318,34 @@ function FindingDetails({
   slug,
   canEdit,
   onChange,
+  onDeleted,
 }: {
   number: number;
   api: FindingsApi;
   slug: string;
   canEdit: boolean;
   onChange: (finding: Finding) => void;
+  onDeleted: (number: number) => void;
 }) {
   const [detail, setDetail] = useState<FindingDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
+  const [members, setMembers] = useState<string[]>([]);
+  const [editing, setEditing] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  useEffect(() => {
+    if (!canEdit) return;
+    let current = true;
+    api
+      .members(slug)
+      .then((list) => current && setMembers(list.map((m) => m.email)))
+      .catch(() => current && setMembers([]));
+    return () => {
+      current = false;
+    };
+  }, [api, slug, canEdit]);
 
   useEffect(() => {
     let current = true;
@@ -347,10 +383,35 @@ function FindingDetails({
   const select =
     "rounded border border-brand-300 bg-transparent px-1 py-0.5 dark:border-brand-500/50";
 
+  async function remove() {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.deleteFinding(slug, number);
+      onDeleted(number);
+    } catch (e) {
+      setError(asApiError(e).message);
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-2 px-3 pb-3 text-xs">
-      {detail.description && (
-        <p className="whitespace-pre-line">{detail.description}</p>
+      {editing ? (
+        <EditForm
+          detail={detail}
+          busy={busy}
+          onCancel={() => setEditing(false)}
+          onSave={(title, description) =>
+            void save(() =>
+              api.update(slug, number, { title, description }),
+            ).then((ok) => ok && setEditing(false))
+          }
+        />
+      ) : (
+        detail.description && (
+          <p className="whitespace-pre-line">{detail.description}</p>
+        )
       )}
       <div className="flex flex-wrap gap-2">
         <label className="flex items-center gap-1">
@@ -394,6 +455,45 @@ function FindingDetails({
               </option>
             ))}
           </select>
+        </label>
+        <label className="flex items-center gap-1">
+          Responsible
+          <select
+            className={`${select} max-w-40`}
+            value={detail.assignee ?? ""}
+            disabled={!canEdit || busy}
+            onChange={(e) =>
+              void save(() =>
+                api.update(slug, number, { assignee: e.target.value || null }),
+              )
+            }
+          >
+            <option value="">Nobody</option>
+            {[
+              ...new Set([
+                ...members,
+                ...(detail.assignee ? [detail.assignee] : []),
+              ]),
+            ].map((email) => (
+              <option key={email} value={email}>
+                {email}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex items-center gap-1">
+          Due
+          <input
+            type="date"
+            className={select}
+            value={detail.due_date ?? ""}
+            disabled={!canEdit || busy}
+            onChange={(e) =>
+              void save(() =>
+                api.update(slug, number, { due_date: e.target.value || null }),
+              )
+            }
+          />
         </label>
       </div>
       <p className="opacity-70">
@@ -442,11 +542,109 @@ function FindingDetails({
           </button>
         </form>
       )}
+      {canEdit && !editing && (
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="underline underline-offset-2"
+          >
+            Edit title and description
+          </button>
+          {!confirmDelete ? (
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(true)}
+              className="text-red-700 underline underline-offset-2 dark:text-red-400"
+            >
+              Delete…
+            </button>
+          ) : (
+            <span className="flex items-center gap-2">
+              Delete finding #{number} and its comments?
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void remove()}
+                className="rounded bg-red-700 px-2 py-0.5 font-medium text-white disabled:opacity-50"
+              >
+                Delete
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(false)}
+                className="underline underline-offset-2"
+              >
+                Keep
+              </button>
+            </span>
+          )}
+        </div>
+      )}
       {error && (
         <p role="alert" className="text-red-700 dark:text-red-400">
           {error}
         </p>
       )}
     </div>
+  );
+}
+
+function EditForm({
+  detail,
+  busy,
+  onSave,
+  onCancel,
+}: {
+  detail: FindingDetail;
+  busy: boolean;
+  onSave: (title: string, description: string) => void;
+  onCancel: () => void;
+}) {
+  const [title, setTitle] = useState(detail.title);
+  const [description, setDescription] = useState(detail.description);
+  const field =
+    "rounded border border-brand-300 bg-transparent px-2 py-1 dark:border-brand-500/50";
+  return (
+    <form
+      className="flex flex-col gap-1"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (title.trim()) onSave(title.trim(), description);
+      }}
+    >
+      <input
+        aria-label="Title"
+        value={title}
+        maxLength={200}
+        required
+        onChange={(e) => setTitle(e.target.value)}
+        className={field}
+      />
+      <textarea
+        aria-label="Description"
+        value={description}
+        maxLength={5000}
+        rows={3}
+        onChange={(e) => setDescription(e.target.value)}
+        className={field}
+      />
+      <div className="flex gap-2">
+        <button
+          type="submit"
+          disabled={busy || !title.trim()}
+          className="rounded bg-brand-900 px-2 py-1 font-medium text-white disabled:opacity-50"
+        >
+          Save
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="underline underline-offset-2"
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
   );
 }

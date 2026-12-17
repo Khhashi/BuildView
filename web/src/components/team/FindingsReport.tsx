@@ -18,6 +18,7 @@ import {
   reportFindings,
 } from "@/lib/findings-report";
 import { useApi } from "@/lib/use-api";
+import { ReportDraft } from "./ReportDraft";
 
 type Loaded = { project: ApiProject; findings: FindingDetail[] };
 
@@ -35,6 +36,7 @@ export function FindingsReport({
   const api = useApi(given);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [bcfError, setBcfError] = useState<string | null>(null);
   const [statuses, setStatuses] = useState<FindingStatus[]>([
     "open",
     "in_progress",
@@ -70,16 +72,29 @@ export function FindingsReport({
     ? (reportFindings(loaded.findings, statuses) as FindingDetail[])
     : [];
 
-  function downloadCsv() {
-    const csv = findingsCsv(shown, window.location.origin, slug);
-    const url = URL.createObjectURL(
-      new Blob([csv], { type: "text/csv;charset=utf-8" }),
-    );
+  function save(blob: Blob, extension: string) {
+    const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${slug}-findings-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `${slug}-findings-${new Date().toISOString().slice(0, 10)}.${extension}`;
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  function downloadCsv() {
+    const csv = findingsCsv(shown, window.location.origin, slug);
+    save(new Blob([csv], { type: "text/csv;charset=utf-8" }), "csv");
+  }
+
+  async function downloadBcf() {
+    setBcfError(null);
+    try {
+      save(await api.bcf(slug, statuses), "bcf");
+    } catch (e) {
+      setBcfError(
+        e instanceof ApiError ? e.message : "Could not make the BCF file.",
+      );
+    }
   }
 
   return (
@@ -141,8 +156,30 @@ export function FindingsReport({
               >
                 Download CSV
               </button>
+              <button
+                type="button"
+                className={button}
+                onClick={() => void downloadBcf()}
+                disabled={shown.length === 0}
+                title="BCF 2.1, for Solibri, BIMcollab, Revit and other BIM tools"
+              >
+                Download BCF
+              </button>
             </div>
+            {bcfError && (
+              <p
+                role="alert"
+                className="w-full text-sm text-red-700 dark:text-red-400"
+              >
+                {bcfError}
+              </p>
+            )}
           </div>
+          <ReportDraft
+            api={api}
+            slug={slug}
+            findings={shown.map((f) => f.number)}
+          />
           {shown.length === 0 ? (
             <p className="opacity-70">No findings with the chosen statuses.</p>
           ) : (
@@ -174,6 +211,8 @@ export function FindingsReport({
                   <p className="text-xs opacity-70">
                     Made by {f.created_by} on{" "}
                     {new Date(f.created_at).toLocaleDateString()}
+                    {f.assignee && ` · Responsible: ${f.assignee}`}
+                    {f.due_date && ` · Due ${f.due_date}`}
                   </p>
                   {f.comments.length > 0 && (
                     <ul className="mt-2 flex flex-col gap-1 text-sm">
