@@ -45,11 +45,11 @@ Help construction teams view building models, find design conflicts and review c
 
 ## Phase 5 – AI assistant
 
-- [ ] Connect AI to checked analysis tools.
-- [ ] Explain findings using evidence from the model checks.
+- [x] Connect AI to checked analysis tools. *Five read-only tools for one project; Claude or Gemini (free tier).*
+- [x] Explain findings using evidence from the model checks.
 - [ ] Draft reports that link to the affected objects.
-- [ ] Require a qualified person to review engineering advice.
-- [ ] Test access rules, untrusted input and claims without evidence.
+- [x] Require a qualified person to review engineering advice. *Every answer is marked as a draft for a qualified engineer.*
+- [x] Test access rules, untrusted input and claims without evidence.
 
 **Done when:** AI output links to checked model data and cannot change models on its own.
 

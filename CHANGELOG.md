@@ -14,6 +14,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- An AI assistant in the 3D viewer: ask about the model or explain a finding. It uses only read-only tools for the one project, every fact links to the finding or object it comes from, made-up references are removed and unsupported sentences are listed, and every answer is marked as a draft for a qualified engineer. Works with Gemini's free tier or Claude, and stays off without a key.
 - CodeQL security scans on every pull request and Dependabot pull requests for package updates.
 - Uploaded models can be kept in the PostgreSQL database when Cloudflare R2 is not set up, so uploads work on free Neon and Render without a storage account.
 - Team projects can switch the clash list to the exact check of the real shapes.
