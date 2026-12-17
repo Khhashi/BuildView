@@ -29,12 +29,13 @@ reviews:
     - "!web/public/samples/*.json"
     - "!**/*.webp"
     - "!**/*.png"
-  instructions: |
-    BuildView is an IFC/BIM tool for construction teams: a Next.js web app (web/)
-    and a FastAPI service (api/). Prettier, ESLint, ruff, TypeScript strict,
-    Vitest, pytest and Playwright run in CI, so do not repeat what they check.
-    Focus on correctness, security, and whether user-facing text is plain and clear.
   path_instructions:
+    - path: "**/*"
+      instructions: |
+        BuildView is an IFC/BIM tool for construction teams: a Next.js web app (web/)
+        and a FastAPI service (api/). Prettier, ESLint, ruff, TypeScript strict,
+        Vitest, pytest and Playwright run in CI, so do not repeat what they check.
+        Focus on correctness, security, and whether user-facing text is plain and clear.
     - path: "api/buildview_api/**"
       instructions: |
         - Every /projects endpoint must require CurrentUser and check access with
