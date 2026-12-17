@@ -6,6 +6,7 @@
 | `assets/buildview-banner.webp` | AI-made BuildView banner |
 | `assets/buildview-banner-rounded.svg` | Rounded version of the BuildView banner |
 | `assets/screenshot-viewer.webp` | Screenshot of the BuildView 3D viewer showing the buildingSMART sample house (CC BY 4.0, see below) |
+| `assets/screenshot-mobile.webp` | Screenshot of the BuildView 3D viewer on a phone, showing the buildingSMART sample house (CC BY 4.0, see below) |
 
 ## Sample models in the web app
 
