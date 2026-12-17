@@ -21,6 +21,8 @@ A clash is a pipe or duct whose bounding box overlaps a wall, floor, roof, beam 
 
 ## Upload
 
+Run `python upload.py out/ --dry-run` to check that both output files exist and see their destination keys without R2 credentials. The uploader sends only `model.glb` and `clashes.json`.
+
 Create a private R2 bucket in an EU location and an API token with access to that bucket only. Then:
 
 ```bash
