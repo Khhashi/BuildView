@@ -9,6 +9,16 @@ const base = {
 };
 
 describe("authConfigFrom", () => {
+  it("requires both mail settings for email sign-in", () => {
+    const env = { ...base, RESEND_API_KEY: "test" };
+    expect(authConfigFrom(env)).toBeNull();
+    const config = authConfigFrom({
+      ...env,
+      AUTH_EMAIL_FROM: "test@example.org",
+    });
+    expect(config?.providers).toEqual([{ id: "email", label: "Email" }]);
+  });
+
   it("is off when nothing is set", () => {
     expect(authConfigFrom({})).toBeNull();
   });

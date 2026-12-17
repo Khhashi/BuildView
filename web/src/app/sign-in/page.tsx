@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EmailSignIn } from "@/components/auth/EmailSignIn";
 import { SignInButtons } from "@/components/auth/SignInButtons";
 import { signInProviders } from "@/lib/auth";
 
@@ -19,7 +20,10 @@ export default function SignInPage() {
             Use your work or personal account. You see the projects you are a
             member of.
           </p>
-          <SignInButtons providers={providers} />
+          {providers.some((p) => p.id === "email") && <EmailSignIn />}
+          <SignInButtons
+            providers={providers.filter((p) => p.id !== "email")}
+          />
         </>
       ) : (
         <p className="text-brand-900/80 dark:text-brand-300">
