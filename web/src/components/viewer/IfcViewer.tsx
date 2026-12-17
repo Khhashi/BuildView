@@ -9,6 +9,7 @@ import {
   type Finding,
   type FindingObject,
 } from "@/lib/findings-api";
+import { AiPanel } from "./AiPanel";
 import { FindingsPanel } from "./FindingsPanel";
 import { createViewer, type ModelSource, type Viewer } from "./engine";
 import { LoadStatus } from "./LoadStatus";
@@ -63,6 +64,7 @@ export default function IfcViewer({
   const [canMakeFindings, setCanMakeFindings] = useState(false);
   const [findingsVersion, setFindingsVersion] = useState(0);
   const [findings, setFindings] = useState<Finding[]>([]);
+  const [openFinding, setOpenFinding] = useState<number | null>(null);
   // A link like …/model?finding=3 opens that finding.
   const [initialFinding] = useState(
     () =>
@@ -238,6 +240,30 @@ export default function IfcViewer({
               onAccess={setCanMakeFindings}
               onFindings={setFindings}
               initialFinding={initialFinding}
+              onActive={setOpenFinding}
+            />
+          )}
+          {api && project && (
+            <AiPanel
+              api={api}
+              slug={project.slug}
+              finding={openFinding}
+              onEvidence={(evidence) => {
+                if (evidence.kind === "finding") {
+                  const match = findings.find(
+                    (f) => f.number === evidence.finding,
+                  );
+                  if (match) void showFinding(match.objects);
+                } else if (evidence.system && evidence.guid) {
+                  void showFinding([
+                    {
+                      system: evidence.system,
+                      guid: evidence.guid,
+                      ifc_class: "",
+                    },
+                  ]);
+                }
+              }}
             />
           )}
           {clashes && (

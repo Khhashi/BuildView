@@ -15,7 +15,7 @@ BuildView is a tool for construction teams. It helps people view 3D building mod
 **[Wiki](https://github.com/Khhashi/BuildView/wiki)** | **[Roadmap](docs/ROADMAP.md)** | **[Architecture](docs/ARCHITECTURE.md)** | **[Testing](docs/TESTING.md)** | **[Deployment](docs/DEPLOYMENT.md)** | **[Contributing](CONTRIBUTING.md)**
 
 > [!NOTE]
-> **Early development:** The 3D viewer, model checks and the team workspace work. The demo runs at **[buildview-ashy.vercel.app](https://buildview-ashy.vercel.app)** (web) and **[buildview-api.onrender.com](https://buildview-api.onrender.com/health)** (API). Sign-in, uploads and findings turn on there once the database and sign-in keys are added (R2 is optional: without it, models are kept in the database). AI is not built yet.
+> **Early development:** The 3D viewer, model checks and the team workspace work. The demo runs at **[buildview-ashy.vercel.app](https://buildview-ashy.vercel.app)** (web) and **[buildview-api.onrender.com](https://buildview-api.onrender.com/health)** (API). Sign-in, uploads and findings turn on there once the database and sign-in keys are added (R2 is optional: without it, models are kept in the database). The AI assistant turns on with a Gemini or Claude key.
 
 ![The BuildView 3D viewer with floor and system filters, a clash list and a roof slab clashing with the chimney](assets/screenshot-viewer.webp)
 
@@ -35,7 +35,8 @@ BuildView is a tool for construction teams. It helps people view 3D building mod
 | Upload model versions per building system, with progress | Works |
 | Clash and change lists for uploaded versions | Works |
 | Findings from clashes and changes, with priority, status and comments, shown in 3D | Works |
-| AI explanations and report drafts | Planned (phase 5) |
+| AI assistant that explains findings with links to the model data (Gemini free tier or Claude) | Works, turned on by a key |
+| AI report drafts | Planned (phase 5) |
 
 The sample project uses a small house from buildingSMART (CC BY 4.0, see [image and model sources](docs/IMAGE-SOURCES.md)).
 
@@ -45,7 +46,7 @@ The sample project uses a small house from buildingSMART (CC BY 4.0, see [image 
 
 **Also in use:** Better Auth for sign-in, PostgreSQL (Neon) with SQLAlchemy and Alembic for data, Cloudflare R2 for model files, Vercel for the web app and Render for the API.
 
-**Planned:** Claude API and MCP for AI tools.
+**AI:** Claude or Gemini with tool calls to the project's own data.
 
 ## Run the web app locally
 
@@ -88,7 +89,7 @@ Setting up the hosted services is described in [Deployment](docs/DEPLOYMENT.md).
 - **Comparison:** the 3D view shows the newest version of each system only, so removed objects are listed but cannot be shown.
 - **Sign-in:** members are found by email, so people must sign in with an account whose email the provider has verified. Some Microsoft work accounts need extra settings (see Deployment).
 - **Free hosting:** the API on Render's free plan sleeps after 15 minutes without traffic, so the first request after a pause can take about a minute. Vercel's Hobby plan is for non-commercial use.
-- **No AI yet:** explanations and report drafts are planned (phase 5).
+- **AI:** answers are drafts. The assistant reads only the project's data, cites it, and lists anything it cannot back up, but it can still be wrong. AI report drafts are not built yet.
 
 ## Project documents
 
