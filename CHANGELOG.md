@@ -14,6 +14,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- CodeQL security scans on every pull request and Dependabot pull requests for package updates.
 - Uploaded models can be kept in the PostgreSQL database when Cloudflare R2 is not set up, so uploads work on free Neon and Render without a storage account.
 - Team projects can switch the clash list to the exact check of the real shapes.
 - Owners can delete a project, with its findings, team and stored model files, after typing its address to confirm.
