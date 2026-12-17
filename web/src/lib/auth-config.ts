@@ -6,7 +6,7 @@
  * This file only uses relative imports so scripts/migrate-auth.mts can load it.
  */
 
-export type ProviderId = "microsoft" | "google" | "email";
+export type ProviderId = "microsoft" | "google" | "github" | "email";
 
 export type Provider = {
   id: ProviderId;
@@ -20,6 +20,7 @@ export type AuthConfig = {
   providers: Provider[];
   mail?: { apiKey: string; from: string };
   microsoft?: { clientId: string; clientSecret: string; tenantId: string };
+  github?: { clientId: string; clientSecret: string };
   google?: { clientId: string; clientSecret: string };
 };
 
@@ -76,6 +77,13 @@ export function authConfigFrom(env: Env): AuthConfig | null {
   if (googleId && googleSecret) {
     config.google = { clientId: googleId, clientSecret: googleSecret };
     config.providers.push({ id: "google", label: "Google" });
+  }
+
+  const githubId = read(env, "GITHUB_CLIENT_ID");
+  const githubSecret = read(env, "GITHUB_CLIENT_SECRET");
+  if (githubId && githubSecret) {
+    config.github = { clientId: githubId, clientSecret: githubSecret };
+    config.providers.push({ id: "github", label: "GitHub" });
   }
 
   return config.providers.length > 0 ? config : null;
