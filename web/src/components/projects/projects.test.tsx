@@ -42,23 +42,40 @@ describe("ProjectList", () => {
 });
 
 describe("ProjectOverview", () => {
-  it("shows the project name and an empty screen for each section", () => {
+  it("points to the other samples when there is no model", () => {
     render(<ProjectOverview project={demo} />);
 
     expect(
       screen.getByRole("heading", { level: 1, name: "Demo" }),
     ).toBeDefined();
-    for (const name of ["3D model", "Clashes", "Model versions", "Findings"]) {
-      expect(screen.getByRole("region", { name })).toBeDefined();
-    }
     expect(screen.queryByRole("link", { name: "Open 3D model" })).toBeNull();
+    expect(
+      screen
+        .getByRole("link", { name: "sample projects" })
+        .getAttribute("href"),
+    ).toBe("/projects");
   });
 
-  it("links to the 3D viewer when the project has models", () => {
-    const models = [{ name: "Architecture", url: "/a.ifc" }];
-    render(<ProjectOverview project={{ ...demo, models }} />);
+  it("shows only the parts the project has, each with a link", () => {
+    const models = [
+      { name: "Architecture", url: "/a.ifc" },
+      { name: "HVAC", url: "/h.ifc" },
+    ];
+    render(
+      <ProjectOverview project={{ ...demo, models, clashesUrl: "/c.json" }} />,
+    );
 
-    const link = screen.getByRole("link", { name: "Open 3D model" });
-    expect(link.getAttribute("href")).toBe("/projects/demo/model");
+    expect(
+      screen.getByRole("link", { name: "Open 3D model" }).getAttribute("href"),
+    ).toBe("/projects/demo/model");
+    expect(
+      screen.getByText(/Checked between Architecture, HVAC/),
+    ).toBeDefined();
+    expect(
+      screen.getByRole("link", { name: "Show clashes" }).getAttribute("href"),
+    ).toBe("/projects/demo/model");
+    expect(screen.queryByRole("region", { name: "Changes" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Findings" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Model versions" })).toBeNull();
   });
 });

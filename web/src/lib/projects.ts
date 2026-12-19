@@ -45,7 +45,7 @@ const projects: Project[] = [
     id: "duplex-demo",
     name: "Duplex demo",
     description:
-      "A two-family house with architecture, structure and building services. Its prepared model and clash results will load from cloud storage (#78).",
+      "A two-family house with architecture, structure and building services. Its model is not available yet.",
     models: [],
   },
 ];

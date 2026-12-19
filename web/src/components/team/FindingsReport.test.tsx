@@ -1,6 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { FindingDetail, FindingsApi } from "@/lib/findings-api";
+import {
+  ApiError,
+  type FindingDetail,
+  type FindingsApi,
+} from "@/lib/findings-api";
 import { FindingsReport } from "./FindingsReport";
 
 afterEach(cleanup);
@@ -65,6 +69,24 @@ describe("FindingsReport", () => {
     fireEvent.click(screen.getByLabelText("Closed"));
     expect(await screen.findByText("#1 Finding 1")).toBeTruthy();
     expect(screen.getByText(/2 of 2 findings/)).toBeTruthy();
+  });
+});
+
+describe("FindingsReport signed out", () => {
+  it("offers a way to sign in", async () => {
+    const signedOut = {
+      ...api,
+      project: vi.fn(async () => {
+        throw new ApiError("signed-out", "Sign in first.");
+      }),
+    } as unknown as FindingsApi;
+    render(<FindingsReport slug="house" api={signedOut} />);
+
+    expect(
+      (await screen.findByRole("link", { name: "Sign in" })).getAttribute(
+        "href",
+      ),
+    ).toBe("/sign-in");
   });
 });
 
