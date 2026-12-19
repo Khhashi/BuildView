@@ -226,7 +226,7 @@ export default function IfcViewer({
         role="img"
       />
       <LoadStatus status={status} onRetry={retry} />
-      {viewer && <ViewerToolbar viewer={viewer} />}
+      {viewer && <ViewerToolbar viewer={viewer} projectName={project?.name} />}
       {viewer && (
         <div className="absolute top-2 left-2 z-10 flex w-72 max-w-[calc(100%-1rem)] flex-col gap-2 max-sm:top-14">
           <ViewerFilters viewer={viewer} />
