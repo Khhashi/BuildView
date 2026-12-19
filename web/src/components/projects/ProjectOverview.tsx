@@ -20,7 +20,10 @@ export function ProjectOverview({
   showTeam?: boolean;
 }) {
   const modelHref = `/projects/${project.id}/model`;
-  const systems = project.models.map((model) => model.name);
+  // The previous version of a system is only used to show removed objects.
+  const systems = project.models
+    .filter((model) => !model.previousOf)
+    .map((model) => model.name);
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-6">

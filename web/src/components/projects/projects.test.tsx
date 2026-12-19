@@ -60,6 +60,7 @@ describe("ProjectOverview", () => {
     const models = [
       { name: "Architecture", url: "/a.ifc" },
       { name: "HVAC", url: "/h.ifc" },
+      { name: "HVAC (previous)", url: "/h1.ifc", previousOf: "HVAC" },
     ];
     render(
       <ProjectOverview project={{ ...demo, models, clashesUrl: "/c.json" }} />,
@@ -74,6 +75,7 @@ describe("ProjectOverview", () => {
     expect(
       screen.getByRole("link", { name: "Show clashes" }).getAttribute("href"),
     ).toBe("/projects/demo/model");
+    expect(screen.queryByText("HVAC (previous)")).toBeNull();
     expect(screen.queryByRole("region", { name: "Changes" })).toBeNull();
     expect(screen.queryByRole("region", { name: "Findings" })).toBeNull();
     expect(screen.queryByRole("region", { name: "Model versions" })).toBeNull();
