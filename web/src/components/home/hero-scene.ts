@@ -22,6 +22,39 @@ export function sceneRadius(edges: HeroEdges) {
 }
 
 /**
+ * The building seen from the same corner as the 3D drawing, flattened to 2D
+ * lines for an SVG. Used when the browser cannot draw WebGL.
+ */
+export function flatDrawing(edges: HeroEdges) {
+  const radius = sceneRadius(edges) || 1;
+  const eye = new THREE.Vector3(radius * 2, radius * 1.4, radius * 2);
+  const forward = new THREE.Vector3(0, radius * 0.25, 0).sub(eye).normalize();
+  const right = forward
+    .clone()
+    .cross(new THREE.Vector3(0, 1, 0))
+    .normalize();
+  const up = right.clone().cross(forward);
+  const lines: Record<string, string> = {};
+  for (const [system, values] of Object.entries(edges)) {
+    const parts: string[] = [];
+    for (let i = 0; i + 5 < values.length; i += 6) {
+      const ends = [0, 3].map((o) => {
+        const [x = 0, y = 0, z = 0] = values.slice(i + o, i + o + 3);
+        const point = new THREE.Vector3(x, y, z).divideScalar(100).sub(eye);
+        // SVG's y axis points down.
+        return `${point.dot(right).toFixed(2)} ${(-point.dot(up)).toFixed(2)}`;
+      });
+      parts.push(`M${ends[0]}L${ends[1]}`);
+    }
+    lines[system] = parts.join("");
+  }
+  const half = radius * 1.05;
+  return { lines, viewBox: `${-half} ${-half} ${half * 2} ${half * 2}` };
+}
+
+export const SYSTEM_COLOURS = COLOURS;
+
+/**
  * Draws the building as line work in `container` and turns it slowly, unless
  * the person prefers less motion. Returns a function that stops and cleans up.
  * Throws if the browser cannot draw WebGL.
@@ -82,9 +115,13 @@ export function drawHero(container: HTMLElement, edges: HeroEdges) {
     visible = entries.some((entry) => entry.isIntersecting);
   });
   seen.observe(container);
+  // Turn by the time since the last frame, so a pause does not make it jump.
+  let last: number | null = null;
   renderer.setAnimationLoop((time) => {
+    const elapsed = last === null ? 0 : time - last;
+    last = time;
     if (!visible || still.matches) return;
-    building.rotation.y = time / 9000;
+    building.rotation.y += elapsed / 9000;
     renderer.render(scene, camera);
   });
 
