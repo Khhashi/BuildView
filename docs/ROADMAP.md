@@ -55,7 +55,7 @@ Help construction teams view building models, find design conflicts and review c
 
 ## Phase 6 – First release
 
-- [x] Test the full process, from upload to report. *A browser test with database, API and sign-in runs on every pull request ([Testing](TESTING.md)).*
+- [x] Test the full process, from upload to report. *A browser test with database, API and sign-in runs on every pull request that changes the web app, the API or the test itself ([Testing](TESTING.md)).*
 - [x] Check access rules, upload limits and separation between projects.
 - [x] Test speed with realistic building models. *Up to 18 000 objects with a known answer ([Testing](TESTING.md#speed)).*
 - [x] Launch a demo with licensed sample data. *At [buildview-ashy.vercel.app](https://buildview-ashy.vercel.app) with buildingSMART sample files (CC BY 4.0).*
