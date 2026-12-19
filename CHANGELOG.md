@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Changed
 
+- The menu sits in the top bar instead of a side column, so pages and the 3D view use the full width. The logo leads to the front page.
 - The front page shows the sample building as a turning line drawing on a blueprint grid instead of a screenshot. It stands still for people who prefer less motion.
 - New look: a blueprint-blue frame around light pages, IBM Plex fonts (served from the app, no outside requests), and an amber mark on the current page in the menu.
 - Sample project pages show only what each project has (clashes or changes), each with a link to it, instead of empty sections that said "No clash results yet". The findings report has a sign-in link when signed out, and samples without a model are left out of the project list.
