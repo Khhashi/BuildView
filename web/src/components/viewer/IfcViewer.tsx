@@ -233,7 +233,7 @@ export default function IfcViewer({
   }
 
   return (
-    <div className="relative h-full min-h-[28rem] w-full flex-1 overflow-hidden rounded-lg border border-brand-100 bg-brand-50 dark:border-brand-900 dark:bg-brand-900/20">
+    <div className="relative h-full min-h-[24rem] w-full flex-1 overflow-hidden bg-brand-50 dark:bg-brand-900/20">
       <div
         ref={containerRef}
         className="absolute inset-0"

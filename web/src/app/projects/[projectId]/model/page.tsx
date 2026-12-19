@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TeamModelViewer } from "@/components/team/TeamModelViewer";
+import { ModelFrame } from "@/components/viewer/ModelFrame";
 import ModelViewer from "@/components/viewer/ModelViewer";
 import { signInProviders } from "@/lib/auth";
 import { getProject, listProjects } from "@/lib/projects";
@@ -36,22 +36,13 @@ export default async function ModelPage(
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-4 p-4 md:p-6">
-      <div>
-        <Link
-          href={`/projects/${project.id}`}
-          className="text-sm underline-offset-4 hover:underline"
-        >
-          ← {project.name}
-        </Link>
-        <h1 className="mt-1 text-xl font-semibold">3D model</h1>
-        <p className="text-sm opacity-80">
-          {project.models
-            .filter((model) => !model.previousOf)
-            .map((model) => model.name)
-            .join(", ")}
-        </p>
-      </div>
+    <ModelFrame
+      backHref={`/projects/${project.id}`}
+      backLabel={project.name}
+      models={project.models
+        .filter((model) => !model.previousOf)
+        .map((model) => model.name)}
+    >
       <ModelViewer
         models={project.models}
         clashesUrl={project.clashesUrl}
@@ -63,6 +54,6 @@ export default async function ModelPage(
             : undefined
         }
       />
-    </div>
+    </ModelFrame>
   );
 }
