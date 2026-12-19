@@ -10,6 +10,7 @@
 | Open IFC files from your own computer, without uploading them | Works |
 | Camera views, object selection and object details (properties and quantities) | Works |
 | Floor and building system filters | Works |
+| Save the 3D view as a PNG image | Works |
 | Section cut through the model (horizontal, front to back, side to side) | Works |
 | Clash check between building systems with an adjustable tolerance (bounding boxes) | Works, in the API and as a list in the viewer |
 | Compare two model versions: added, removed and changed objects | Works, in the API and as a list in the viewer |

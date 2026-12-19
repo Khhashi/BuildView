@@ -33,6 +33,9 @@ test("open the sample project and show a clash in 3D", async ({ page }) => {
   await expect(first).toHaveAttribute("aria-current", "true");
   await expect(clashes.getByRole("alert")).toHaveCount(0);
 
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save image" }).click();
+  expect((await download).suggestedFilename()).toMatch(/\.png$/);
   const section = page.getByRole("combobox", { name: "Section" });
   await section.selectOption("horizontal");
   await page.getByRole("slider", { name: "Section position" }).fill("30");
