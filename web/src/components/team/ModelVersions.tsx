@@ -100,6 +100,23 @@ export function ModelVersions({
   );
 }
 
+/**
+ * Starts the clash check and comparison for the new version in the background,
+ * so the API has kept the results by the time someone opens the 3D model.
+ * Failures do not matter here: the 3D view asks again.
+ */
+export function warmChecks(
+  api: FindingsApi,
+  slug: string,
+  made: ModelVersion,
+  systemsBefore: string[],
+) {
+  const systems = new Set([...systemsBefore, made.system]);
+  if (systems.size >= 2) void api.clashes(slug).catch(() => undefined);
+  if (made.version > 1)
+    void api.changes(slug, made.system).catch(() => undefined);
+}
+
 function UploadForm({
   slug,
   api,
@@ -139,6 +156,7 @@ function UploadForm({
       });
       setFile(null);
       setInputKey((n) => n + 1);
+      warmChecks(api, slug, made, systems);
       await onUploaded();
     } catch (e) {
       setMessage({

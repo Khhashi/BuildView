@@ -41,6 +41,14 @@ const CHANGE_STYLES: Record<"added" | "changed", FRAGS.MaterialDefinition> = {
   changed: { ...SELECTED_STYLE, color: new THREE.Color("#d97706") },
 };
 
+/** Removed objects, shown from the previous version: red and see-through. */
+const REMOVED_STYLE: FRAGS.MaterialDefinition = {
+  ...SELECTED_STYLE,
+  color: new THREE.Color("#dc2626"),
+  opacity: 0.6,
+  transparent: true,
+};
+
 /** An object named by its model and IFC GlobalId, as in clash results. */
 export type ObjectRef = { system: string; guid: string };
 
@@ -51,6 +59,13 @@ const WASM_PATH = "/vendor/web-ifc/";
 export type ModelSource = {
   name: string;
   url: string;
+  /** Gets a new link just before the download, for links that expire. */
+  freshUrl?: () => Promise<string>;
+  /**
+   * Set for the previous version of a system, e.g. "Architecture". It stays
+   * hidden and is only used to show objects that the newest version removed.
+   */
+  previousOf?: string;
 };
 
 export type StageCallback = (stage: LoadStage, fraction: number | null) => void;
@@ -81,6 +96,8 @@ export type Viewer = {
   showChange: (ref: ObjectRef, kind: "added" | "changed") => Promise<boolean>;
   /** Highlights the objects of a finding and zooms to them. False if none are found. */
   showObjects: (refs: ObjectRef[]) => Promise<boolean>;
+  /** Shows an object the newest version removed, from the previous version. */
+  showRemoved: (ref: ObjectRef) => Promise<boolean>;
   /** Attributes, type, property sets and quantities of one object. */
   getItemData: (selection: Selection) => Promise<FRAGS.ItemData | null>;
   dispose: () => void;
@@ -137,9 +154,16 @@ export async function createViewer(
     wasm: { path: WASM_PATH, absolute: true },
   });
 
-  async function loadIfc({ name, url }: ModelSource, onStage?: StageCallback) {
+  /** Previous versions by system, e.g. "Architecture" → "Architecture (previous)". */
+  const previous = new Map<string, string>();
+
+  async function loadIfc(
+    { name, url, freshUrl, previousOf }: ModelSource,
+    onStage?: StageCallback,
+  ) {
     onStage?.("downloading", 0);
-    const bytes = await download(url, name, (fraction) =>
+    const href = freshUrl ? await freshUrl() : url;
+    const bytes = await download(href, name, (fraction) =>
       onStage?.("downloading", fraction),
     );
     onStage?.("converting", 0);
@@ -149,11 +173,33 @@ export async function createViewer(
         progressCallback: (fraction) => onStage?.("converting", fraction),
       },
     });
+    if (previousOf) {
+      previous.set(previousOf, name);
+      const model = fragments.list.get(name);
+      if (model) model.object.visible = false;
+    }
+  }
+
+  const isPrevious = (name: string) => [...previous.values()].includes(name);
+
+  // Counts requests to show a removed object, so a slow one cannot show the
+  // previous version after the person has moved on.
+  let removedRequest = 0;
+
+  /** Hides the previous versions again after a removed object was shown. */
+  function hidePrevious() {
+    removedRequest += 1;
+    for (const name of previous.values()) {
+      const model = fragments.list.get(name);
+      if (model) model.object.visible = false;
+    }
   }
 
   function modelsBox() {
     const box = new THREE.Box3();
-    for (const model of fragments.list.values()) box.union(model.box);
+    for (const [name, model] of fragments.list) {
+      if (!isPrevious(name)) box.union(model.box);
+    }
     return box;
   }
 
@@ -175,6 +221,7 @@ export async function createViewer(
   }
 
   async function select(selection: Selection | null) {
+    hidePrevious();
     await fragments.resetHighlight();
     if (selection)
       await fragments.highlight(SELECTED_STYLE, toModelIdMap(selection));
@@ -200,11 +247,13 @@ export async function createViewer(
     } else {
       await hider.set(true);
     }
+    // Showing every floor must not bring back the previous versions.
+    hidePrevious();
     await fragments.core.update(true);
   }
 
   function listSystems() {
-    return [...fragments.list.keys()];
+    return [...fragments.list.keys()].filter((name) => !isPrevious(name));
   }
 
   // Hiding the model's 3D object, instead of its items, keeps this
@@ -241,7 +290,9 @@ export async function createViewer(
       map: Record<string, Set<number>>;
       style: FRAGS.MaterialDefinition;
     }[],
+    keepPrevious = false,
   ) {
+    if (!keepPrevious) hidePrevious();
     await fragments.resetHighlight();
     await fragments.highlight(GHOST_STYLE, await allVisibleItems());
     const box = new THREE.Box3();
@@ -278,6 +329,27 @@ export async function createViewer(
     );
     if (maps.length === 0) return false;
     await focus(maps.map((map) => ({ map, style: CLASH_FIRST_STYLE })));
+    return true;
+  }
+
+  async function showRemoved({ system, guid }: ObjectRef) {
+    hidePrevious();
+    const request = removedRequest;
+    const current = () => request === removedRequest;
+    const name = previous.get(system);
+    const model = name ? fragments.list.get(name) : undefined;
+    if (!name || !model) return false;
+    const ids = (await fragments.guidsToModelIdMap([guid]))[name];
+    if (!ids || ids.size === 0) return false;
+    // Show only the removed object from the previous version, so it does not
+    // overlap the rest of the newest version.
+    const all = new Set(await model.getItemsIdsWithGeometry());
+    if (!current()) return true;
+    await hider.set(false, { [name]: all });
+    await hider.set(true, { [name]: ids });
+    if (!current()) return true;
+    model.object.visible = true;
+    await focus([{ map: { [name]: ids }, style: REMOVED_STYLE }], true);
     return true;
   }
 
@@ -360,6 +432,7 @@ export async function createViewer(
     showClash,
     showChange,
     showObjects,
+    showRemoved,
     getItemData,
     dispose: () => {
       canvas.removeEventListener("pointerdown", onPointerDown);
