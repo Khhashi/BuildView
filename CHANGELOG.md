@@ -15,6 +15,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- "Save image" in the 3D viewer saves what the view shows as a PNG, named after the project and the day.
 - Section tool in the 3D view: cut the model horizontally, front to back or side to side, and move the cut with a slider.
 - Removed objects in a version comparison can be shown in 3D: the previous version loads hidden, and choosing a removed object shows just that object from it, in red.
 - Clash and comparison results for uploaded versions are kept in the database, so each check runs once instead of on every view, and the web app starts them right after an upload.
