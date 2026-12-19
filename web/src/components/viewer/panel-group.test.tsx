@@ -5,11 +5,14 @@ import { PanelGroup, usePanelOpen } from "./panel-group";
 afterEach(cleanup);
 
 function Panel({ id }: { id: string }) {
-  const [open, setOpen] = usePanelOpen(id);
+  const [open, setOpen, openAutomatically] = usePanelOpen(id);
   return (
-    <button aria-expanded={open} onClick={() => setOpen(!open)}>
-      {id}
-    </button>
+    <>
+      <button aria-expanded={open} onClick={() => setOpen(!open)}>
+        {id}
+      </button>
+      <button onClick={openAutomatically}>auto {id}</button>
+    </>
   );
 }
 
@@ -58,6 +61,22 @@ describe("PanelGroup", () => {
         <Panel id="clashes" />
       </PanelGroup>,
     );
+    expect(expanded("findings")).toBe("false");
+  });
+
+  it("opens automatically only until the person chooses a panel", () => {
+    render(
+      <PanelGroup>
+        <Panel id="findings" />
+        <Panel id="clashes" />
+      </PanelGroup>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "auto findings" }));
+    expect(expanded("findings")).toBe("true");
+
+    fireEvent.click(screen.getByRole("button", { name: "clashes" }));
+    fireEvent.click(screen.getByRole("button", { name: "auto findings" }));
+    expect(expanded("clashes")).toBe("true");
     expect(expanded("findings")).toBe("false");
   });
 

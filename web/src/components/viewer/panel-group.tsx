@@ -17,6 +17,8 @@ import { isWide } from "./screen";
 type Group = {
   open: string | null;
   setOpen: Dispatch<SetStateAction<string | null>>;
+  /** Opens a panel unless the person has already opened or closed one. */
+  openIfUntouched: (id: string) => void;
 };
 
 const PanelGroupContext = createContext<Group | null>(null);
@@ -45,7 +47,13 @@ export function PanelGroup({
     touched.current = true;
     setOpenState(next);
   }, []);
-  const group = useMemo(() => ({ open, setOpen }), [open, setOpen]);
+  const openIfUntouched = useCallback((id: string) => {
+    if (!touched.current) setOpenState(id);
+  }, []);
+  const group = useMemo(
+    () => ({ open, setOpen, openIfUntouched }),
+    [open, setOpen, openIfUntouched],
+  );
   return (
     <PanelGroupContext.Provider value={group}>
       {children}
@@ -57,7 +65,9 @@ export function PanelGroup({
  * Whether the panel `id` is open, and a way to open or close it. Outside a
  * PanelGroup each panel keeps its own state, open on wide screens.
  */
-export function usePanelOpen(id: string): [boolean, (open: boolean) => void] {
+export function usePanelOpen(
+  id: string,
+): [boolean, (open: boolean) => void, () => void] {
   const group = useContext(PanelGroupContext);
   const [own, setOwn] = useState(isWide);
   const setGroupOpen = group?.setOpen;
@@ -69,5 +79,11 @@ export function usePanelOpen(id: string): [boolean, (open: boolean) => void] {
     },
     [id, setGroupOpen],
   );
-  return [group ? group.open === id : own, setOpen];
+  const openIfUntouched = group?.openIfUntouched;
+  // For opens the person did not ask for, such as a linked finding loading.
+  const openAutomatically = useCallback(() => {
+    if (openIfUntouched) openIfUntouched(id);
+    else setOwn(true);
+  }, [id, openIfUntouched]);
+  return [group ? group.open === id : own, setOpen, openAutomatically];
 }

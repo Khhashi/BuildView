@@ -65,7 +65,7 @@ export function FindingsPanel({
   initialFinding,
   onActive,
 }: Props) {
-  const [open, setOpen] = usePanelOpen("findings");
+  const [open, setOpen, openAutomatically] = usePanelOpen("findings");
   const [state, setState] = useState<State>({ kind: "loading" });
   const [active, setActiveState] = useState<number | null>(null);
   const setActive = useCallback(
@@ -88,7 +88,7 @@ export function FindingsPanel({
       const linked = findings.find((f) => f.number === initialFinding);
       if (linked && !openedInitial.current) {
         openedInitial.current = true;
-        setOpen(true);
+        openAutomatically();
         setActive(linked.number);
         void onShow(linked.objects);
       }
@@ -104,7 +104,7 @@ export function FindingsPanel({
     initialFinding,
     onShow,
     setActive,
-    setOpen,
+    openAutomatically,
   ]);
 
   useEffect(() => {
@@ -154,52 +154,52 @@ export function FindingsPanel({
         <span aria-hidden>{open ? "▴" : "▾"}</span>
       </button>
 
-      {open && (
-        <div className="overflow-y-auto border-t border-brand-100 dark:border-brand-900">
-          {state.kind === "loading" && (
-            <p className="px-3 py-2 opacity-70">Loading…</p>
-          )}
-          {state.kind === "problem" && (
-            <Problem
-              error={state.error}
-              onStart={startProject}
-              onRetry={() => setReload((n) => n + 1)}
-            />
-          )}
-          {state.kind === "ready" && state.findings.length === 0 && (
-            <p className="px-3 py-2 opacity-70">
-              No findings yet.{" "}
-              {state.project.role !== "viewer" &&
-                "Choose a clash or a change and press “Make a finding”."}
-            </p>
-          )}
-          {state.kind === "ready" && (
-            <ol>
-              {sortFindings(state.findings).map((finding) => (
-                <FindingRow
-                  key={finding.number}
-                  finding={finding}
-                  api={api}
-                  slug={slug}
-                  canEdit={state.project.role !== "viewer"}
-                  active={active === finding.number}
-                  onOpen={() => {
-                    setActive(
-                      active === finding.number ? null : finding.number,
-                    );
-                    if (active !== finding.number) void onShow(finding.objects);
-                  }}
-                  onChange={replace}
-                  onDeleted={() => {
-                    setActive(null);
-                    setReload((n) => n + 1);
-                  }}
-                />
-              ))}
-            </ol>
-          )}
-        </div>
-      )}
+      {/* Kept mounted while closed, so unsaved text survives a switch. */}
+      <div
+        hidden={!open}
+        className="overflow-y-auto border-t border-brand-100 dark:border-brand-900"
+      >
+        {state.kind === "loading" && (
+          <p className="px-3 py-2 opacity-70">Loading…</p>
+        )}
+        {state.kind === "problem" && (
+          <Problem
+            error={state.error}
+            onStart={startProject}
+            onRetry={() => setReload((n) => n + 1)}
+          />
+        )}
+        {state.kind === "ready" && state.findings.length === 0 && (
+          <p className="px-3 py-2 opacity-70">
+            No findings yet.{" "}
+            {state.project.role !== "viewer" &&
+              "Choose a clash or a change and press “Make a finding”."}
+          </p>
+        )}
+        {state.kind === "ready" && (
+          <ol>
+            {sortFindings(state.findings).map((finding) => (
+              <FindingRow
+                key={finding.number}
+                finding={finding}
+                api={api}
+                slug={slug}
+                canEdit={state.project.role !== "viewer"}
+                active={active === finding.number}
+                onOpen={() => {
+                  setActive(active === finding.number ? null : finding.number);
+                  if (active !== finding.number) void onShow(finding.objects);
+                }}
+                onChange={replace}
+                onDeleted={() => {
+                  setActive(null);
+                  setReload((n) => n + 1);
+                }}
+              />
+            ))}
+          </ol>
+        )}
+      </div>
     </section>
   );
 }
