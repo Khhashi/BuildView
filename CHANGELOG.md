@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Changed
 
+- Sample project pages show only what each project has (clashes or changes), each with a link to it, instead of empty sections that said "No clash results yet". The findings report has a sign-in link when signed out, and samples without a model are left out of the project list.
 - The web app is hosted on Vercel (Frankfurt) instead of Render. The API stays on Render.
 
 ### Fixed
