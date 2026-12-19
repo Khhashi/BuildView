@@ -4,13 +4,14 @@ import { ViewerToolbar } from "./ViewerToolbar";
 
 afterEach(cleanup);
 
-function setup() {
+function setup(image: Blob | null = new Blob(["png"])) {
   const viewer = {
     fitAll: vi.fn(async () => {}),
     setView: vi.fn(async () => {}),
     setProjection: vi.fn(async () => {}),
+    snapshot: vi.fn(async () => image),
   };
-  render(<ViewerToolbar viewer={viewer} />);
+  render(<ViewerToolbar viewer={viewer} projectName="Sample building" />);
   return viewer;
 }
 
@@ -38,5 +39,34 @@ describe("ViewerToolbar", () => {
 
     fireEvent.click(button);
     expect(viewer.setProjection).toHaveBeenLastCalledWith("Perspective");
+  });
+
+  it("saves the view as a PNG named after the project", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 19));
+    URL.createObjectURL = vi.fn(() => "blob:view");
+    URL.revokeObjectURL = vi.fn();
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(function (this: HTMLAnchorElement) {
+        expect(this.download).toBe("sample-building-2026-12-19.png");
+        expect(this.href).toBe("blob:view");
+      });
+    const viewer = setup();
+
+    fireEvent.click(screen.getByRole("button", { name: "Save image" }));
+    await vi.waitFor(() => expect(click).toHaveBeenCalledOnce());
+    expect(viewer.snapshot).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("alert")).toBeNull();
+    click.mockRestore();
+    vi.useRealTimers();
+  });
+
+  it("says so when the image cannot be made", async () => {
+    setup(null);
+    fireEvent.click(screen.getByRole("button", { name: "Save image" }));
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "could not be saved",
+    );
   });
 });

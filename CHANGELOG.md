@@ -8,14 +8,20 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 - The front page shows the sample building as a turning line drawing on a blueprint grid instead of a screenshot. It stands still for people who prefer less motion.
 - New look: a blueprint-blue frame around light pages, IBM Plex fonts (served from the app, no outside requests), and an amber mark on the current page in the menu.
+- Sample project pages show only what each project has (clashes or changes), each with a link to it, instead of empty sections that said "No clash results yet". The findings report has a sign-in link when signed out, and samples without a model are left out of the project list.
 - The web app is hosted on Vercel (Frankfurt) instead of Render. The API stays on Render.
 
 ### Fixed
 
+- The 3D view fits the building itself: origin and geo-reference markers far from the building are left out, so the model no longer shows up small in a corner.
 - Text the database cannot store (such as a NUL character) in a web address, email or comment is refused with 422 instead of failing with 500.
 
 ### Added
 
+- "Save image" in the 3D viewer saves what the view shows as a PNG, named after the project and the day.
+- Section tool in the 3D view: cut the model horizontally, front to back or side to side, and move the cut with a slider.
+- Removed objects in a version comparison can be shown in 3D: the previous version loads hidden, and choosing a removed object shows just that object from it, in red.
+- Clash and comparison results for uploaded versions are kept in the database, so each check runs once instead of on every view, and the web app starts them right after an upload.
 - An AI summary on the findings report: a draft in the chosen language that cites each finding and lists anything it cannot back up, for the team to check before sending.
 - An AI assistant in the 3D viewer: ask about the model or explain a finding. It uses only read-only tools for the one project, every fact links to the finding or object it comes from, made-up references are removed and unsupported sentences are listed, and every answer is marked as a draft for a qualified engineer. Works with Gemini's free tier or Claude, and stays off without a key.
 - BCF export: download findings as a BCF 2.1 file (checked against the buildingSMART schema) to open them in Solibri, BIMcollab, Revit and other BIM tools, with status, priority, responsible person, due date, comments and the linked objects selected.

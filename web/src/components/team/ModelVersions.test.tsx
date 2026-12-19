@@ -35,6 +35,8 @@ function fakeApi(upload: FindingsApi["upload"]) {
       list = [made, ...list];
       return made;
     }),
+    clashes: vi.fn(async () => ({})),
+    changes: vi.fn(async () => ({})),
   } as unknown as FindingsApi & { upload: ReturnType<typeof vi.fn> };
 }
 
@@ -130,5 +132,31 @@ describe("ModelVersions", () => {
 
     expect(await screen.findByText("HVAC v1")).toBeTruthy();
     expect(screen.queryByLabelText("IFC file")).toBeNull();
+  });
+});
+
+describe("warmChecks", () => {
+  it("starts the checks the new version makes possible", async () => {
+    const { warmChecks } = await import("./ModelVersions");
+    const api = {
+      clashes: vi.fn(async () => ({})),
+      changes: vi.fn(async () => ({})),
+    } as unknown as FindingsApi & {
+      clashes: ReturnType<typeof vi.fn>;
+      changes: ReturnType<typeof vi.fn>;
+    };
+
+    warmChecks(api, "house", { ...v1, system: "HVAC", version: 1 }, []);
+    expect(api.clashes).not.toHaveBeenCalled();
+    expect(api.changes).not.toHaveBeenCalled();
+
+    warmChecks(api, "house", { ...v1, system: "Structure", version: 1 }, [
+      "HVAC",
+    ]);
+    expect(api.clashes).toHaveBeenCalledWith("house");
+    expect(api.changes).not.toHaveBeenCalled();
+
+    warmChecks(api, "house", { ...v1, system: "HVAC", version: 2 }, ["HVAC"]);
+    expect(api.changes).toHaveBeenCalledWith("house", "HVAC");
   });
 });

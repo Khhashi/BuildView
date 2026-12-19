@@ -49,10 +49,10 @@ export function LoadStatus({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
-        className="mt-2 h-1.5 overflow-hidden rounded-full bg-brand-100 dark:bg-brand-900"
+        className="mt-2 h-1.5 overflow-hidden rounded-full bg-brand-100 dark:bg-slate-700"
       >
         <div
-          className="h-full rounded-full bg-brand-500 transition-[width]"
+          className="h-full rounded-full bg-brand-500 transition-[width] dark:bg-brand-300"
           style={{ width: `${percent}%` }}
         />
       </div>

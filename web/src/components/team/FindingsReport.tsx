@@ -36,6 +36,7 @@ export function FindingsReport({
   const api = useApi(given);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [signedOut, setSignedOut] = useState(false);
   const [bcfError, setBcfError] = useState<string | null>(null);
   const [statuses, setStatuses] = useState<FindingStatus[]>([
     "open",
@@ -53,9 +54,10 @@ export function FindingsReport({
       if (current) setLoaded({ project, findings });
     })().catch((e: unknown) => {
       if (!current) return;
+      setSignedOut(e instanceof ApiError && e.problem === "signed-out");
       setProblem(
         e instanceof ApiError && e.problem === "signed-out"
-          ? "Sign in to see this report."
+          ? "You need to be signed in to see this report."
           : e instanceof ApiError && e.problem === "not-found"
             ? "This project does not exist, or you are not in its team."
             : e instanceof ApiError
@@ -116,7 +118,19 @@ export function FindingsReport({
           </p>
         )}
       </div>
-      {problem && <p>{problem}</p>}
+      {problem && (
+        <p>
+          {problem}
+          {signedOut && (
+            <>
+              {" "}
+              <Link href="/sign-in" className="underline underline-offset-4">
+                Sign in
+              </Link>
+            </>
+          )}
+        </p>
+      )}
       {!loaded && !problem && <p className="opacity-70">Loading…</p>}
       {loaded && (
         <>
