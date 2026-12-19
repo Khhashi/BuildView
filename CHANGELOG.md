@@ -15,6 +15,9 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- "Save image" in the 3D viewer saves what the view shows as a PNG, named after the project and the day.
+- Section tool in the 3D view: cut the model horizontally, front to back or side to side, and move the cut with a slider.
+- Removed objects in a version comparison can be shown in 3D: the previous version loads hidden, and choosing a removed object shows just that object from it, in red.
 - Clash and comparison results for uploaded versions are kept in the database, so each check runs once instead of on every view, and the web app starts them right after an upload.
 - An AI summary on the findings report: a draft in the chosen language that cites each finding and lists anything it cannot back up, for the team to check before sending.
 - An AI assistant in the 3D viewer: ask about the model or explain a finding. It uses only read-only tools for the one project, every fact links to the finding or object it comes from, made-up references are removed and unsupported sentences are listed, and every answer is marked as a draft for a qualified engineer. Works with Gemini's free tier or Claude, and stays off without a key.
