@@ -73,15 +73,19 @@ def segments(path: Path) -> np.ndarray:
     return np.stack([points[:, 0], points[:, 2], -points[:, 1]], axis=1)
 
 
+def centimetres(points: np.ndarray) -> list[int]:
+    """Segments in whole centimetres, without those that become a single point."""
+    pairs = np.round(points * 100).astype(int).reshape(-1, 2, 3)
+    keep = (pairs[:, 0] != pairs[:, 1]).any(axis=1)
+    return pairs[keep].reshape(-1).tolist()
+
+
 def main() -> None:
     systems = {name: segments(SAMPLES / file) for name, file in SYSTEMS.items()}
     every = np.concatenate(list(systems.values()))
     low, high = every.min(axis=0), every.max(axis=0)
     centre = np.array([(low[0] + high[0]) / 2, low[1], (low[2] + high[2]) / 2])
-    data = {
-        name: np.round((points - centre) * 100).astype(int).reshape(-1).tolist()
-        for name, points in systems.items()
-    }
+    data = {name: centimetres(points - centre) for name, points in systems.items()}
     out = SAMPLES / "hero-edges.json"
     out.write_text(json.dumps(data, separators=(",", ":")) + "\n")
     print(out, {name: len(v) // 6 for name, v in data.items()}, f"{out.stat().st_size} bytes")
