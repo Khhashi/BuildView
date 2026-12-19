@@ -415,6 +415,13 @@ export async function createViewer(
   }
 
   function snapshot() {
+    // Without a working WebGL context the image would be blank or old.
+    if (
+      !world.renderer!.enabled ||
+      world.renderer!.three.getContext().isContextLost()
+    ) {
+      return Promise.resolve(null);
+    }
     // The drawing buffer is cleared after each frame, so draw one right before
     // reading it.
     const renderer = world.renderer!.three;

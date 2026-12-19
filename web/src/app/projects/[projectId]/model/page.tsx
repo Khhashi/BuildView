@@ -56,6 +56,7 @@ export default async function ModelPage(
         models={project.models}
         clashesUrl={project.clashesUrl}
         changesUrl={project.changesUrl}
+        name={project.name}
         project={
           signInProviders().length > 0
             ? { slug: project.id, name: project.name }
