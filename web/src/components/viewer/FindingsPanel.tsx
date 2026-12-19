@@ -285,7 +285,7 @@ function FindingRow({
         />
         <span className="min-w-0 flex-1">
           <span
-            className={`block truncate ${done ? "line-through opacity-60" : ""}`}
+            className={`block truncate ${done ? "line-through opacity-75" : ""}`}
           >
             #{finding.number} {finding.title}
           </span>

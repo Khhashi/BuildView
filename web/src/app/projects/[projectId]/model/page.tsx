@@ -46,13 +46,17 @@ export default async function ModelPage(
         </Link>
         <h1 className="mt-1 text-xl font-semibold">3D model</h1>
         <p className="text-sm opacity-80">
-          {project.models.map((model) => model.name).join(", ")}
+          {project.models
+            .filter((model) => !model.previousOf)
+            .map((model) => model.name)
+            .join(", ")}
         </p>
       </div>
       <ModelViewer
         models={project.models}
         clashesUrl={project.clashesUrl}
         changesUrl={project.changesUrl}
+        name={project.name}
         project={
           signInProviders().length > 0
             ? { slug: project.id, name: project.name }

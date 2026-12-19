@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import ModelViewer from "@/components/viewer/ModelViewer";
 import type { ModelSource } from "@/components/viewer/engine";
 import { ApiError, latestVersions, type ApiProject } from "@/lib/findings-api";
@@ -15,6 +15,8 @@ export function TeamModelViewer({ slug }: { slug: string }) {
     models: ModelSource[];
     /** The system whose newest version was uploaded last, if it has an earlier one. */
     changedSystem: string | null;
+    /** Hidden earlier versions, only used to show removed objects. */
+    previous: ModelSource[];
   } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -34,8 +36,36 @@ export function TeamModelViewer({ slug }: { slug: string }) {
           url: (await api.versionLink(slug, v.system, v.version)).url,
         })),
       );
+      // The version before the newest change, hidden, to show removed objects.
+      // Its link is fetched just before its download, which comes last, and
+      // its name must not clash with a current system's.
+      let previousName = changed ? `${changed.system} (previous)` : "";
+      while (latest.some((v) => v.system === previousName))
+        previousName += " (previous)";
+      const previous: ModelSource[] = changed
+        ? [
+            {
+              name: previousName,
+              url: "",
+              freshUrl: async () =>
+                (
+                  await api.versionLink(
+                    slug,
+                    changed.system,
+                    changed.version - 1,
+                  )
+                ).url,
+              previousOf: changed.system,
+            },
+          ]
+        : [];
       if (current)
-        setLoaded({ project, models, changedSystem: changed?.system ?? null });
+        setLoaded({
+          project,
+          models,
+          previous,
+          changedSystem: changed?.system ?? null,
+        });
     })().catch((e: unknown) => {
       if (!current) return;
       setProblem(
@@ -58,6 +88,11 @@ export function TeamModelViewer({ slug }: { slug: string }) {
     [api, slug],
   );
   const changedSystem = loaded?.changedSystem ?? null;
+  // One array per load: the viewer loads its models again when this changes.
+  const viewerModels = useMemo(
+    () => (loaded ? [...loaded.models, ...loaded.previous] : []),
+    [loaded],
+  );
   const loadChanges = useCallback(
     async () => (changedSystem ? api.changes(slug, changedSystem) : null),
     [api, slug, changedSystem],
@@ -86,7 +121,7 @@ export function TeamModelViewer({ slug }: { slug: string }) {
       )}
       {loaded && loaded.models.length > 0 && (
         <ModelViewer
-          models={loaded.models}
+          models={viewerModels}
           project={{ slug, name: loaded.project.name }}
           loadClashes={loaded.models.length >= 2 ? loadClashes : undefined}
           loadChanges={loadChanges}
