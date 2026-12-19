@@ -40,15 +40,20 @@ export function PanelGroup({
   // Lists such as clashes arrive after the panels, so until the person opens
   // or closes a panel, follow the default as it changes.
   const touched = useRef(false);
+  // Also false once a panel opened by itself, such as a linked finding.
+  const followDefault = useRef(true);
   useEffect(() => {
-    if (!touched.current && isWide()) setOpenState(defaultOpen ?? null);
+    if (followDefault.current && isWide()) setOpenState(defaultOpen ?? null);
   }, [defaultOpen]);
   const setOpen = useCallback((next: SetStateAction<string | null>) => {
     touched.current = true;
+    followDefault.current = false;
     setOpenState(next);
   }, []);
   const openIfUntouched = useCallback((id: string) => {
-    if (!touched.current) setOpenState(id);
+    if (touched.current) return;
+    followDefault.current = false;
+    setOpenState(id);
   }, []);
   const group = useMemo(
     () => ({ open, setOpen, openIfUntouched }),

@@ -64,6 +64,23 @@ describe("PanelGroup", () => {
     expect(expanded("findings")).toBe("false");
   });
 
+  it("keeps an automatic open when the default changes later", () => {
+    const { rerender } = render(
+      <PanelGroup>
+        <Panel id="findings" />
+        <Panel id="clashes" />
+      </PanelGroup>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "auto findings" }));
+    rerender(
+      <PanelGroup defaultOpen="clashes">
+        <Panel id="findings" />
+        <Panel id="clashes" />
+      </PanelGroup>,
+    );
+    expect(expanded("findings")).toBe("true");
+  });
+
   it("opens automatically only until the person chooses a panel", () => {
     render(
       <PanelGroup>
