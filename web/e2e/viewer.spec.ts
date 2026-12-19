@@ -36,6 +36,11 @@ test("open the sample project and show a clash in 3D", async ({ page }) => {
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save image" }).click();
   expect((await download).suggestedFilename()).toMatch(/\.png$/);
+  const section = page.getByRole("combobox", { name: "Section" });
+  await section.selectOption("horizontal");
+  await page.getByRole("slider", { name: "Section position" }).fill("30");
+  await section.selectOption("off");
+  await expect(page.getByRole("slider")).toHaveCount(0);
 
   expect(errors).toEqual([]);
 });

@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ViewerFilters } from "./ViewerFilters";
 
@@ -10,6 +16,7 @@ function setup(floors: string[], systems = ["Architecture"]) {
     showFloor: vi.fn(async () => {}),
     listSystems: vi.fn(() => systems),
     setSystemVisible: vi.fn(async () => {}),
+    setSection: vi.fn(),
   };
   render(<ViewerFilters viewer={viewer} />);
   return viewer;
@@ -29,7 +36,8 @@ describe("ViewerFilters", () => {
 
   it("lists all floors after the All floors option", async () => {
     setup(["00 Ground", "01 First"]);
-    const options = await screen.findAllByRole("option");
+    const floor = await screen.findByRole("combobox", { name: "Floor" });
+    const options = within(floor).getAllByRole("option");
     expect(options.map((option) => option.textContent)).toEqual([
       "All floors",
       "00 Ground",
@@ -56,9 +64,28 @@ describe("ViewerFilters", () => {
     expect(screen.queryByRole("group", { name: "Systems" })).toBeNull();
   });
 
-  it("stays hidden when there are no floors and only one model", async () => {
+  it("offers only the section when there are no floors and only one model", async () => {
     const viewer = setup([]);
     await vi.waitFor(() => expect(viewer.listFloors).toHaveBeenCalled());
-    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Floor" })).toBeNull();
+    expect(screen.getByRole("combobox", { name: "Section" })).toBeTruthy();
+  });
+
+  it("cuts a section and moves it with the slider", async () => {
+    const viewer = setup([]);
+    const section = await screen.findByRole("combobox", { name: "Section" });
+    expect(screen.queryByRole("slider")).toBeNull();
+
+    fireEvent.change(section, { target: { value: "horizontal" } });
+    expect(viewer.setSection).toHaveBeenLastCalledWith("horizontal", 0.5);
+
+    fireEvent.change(screen.getByRole("slider", { name: "Section position" }), {
+      target: { value: "20" },
+    });
+    expect(viewer.setSection).toHaveBeenLastCalledWith("horizontal", 0.2);
+
+    fireEvent.change(section, { target: { value: "off" } });
+    expect(viewer.setSection).toHaveBeenLastCalledWith("off", 0.2);
+    expect(screen.queryByRole("slider")).toBeNull();
   });
 });

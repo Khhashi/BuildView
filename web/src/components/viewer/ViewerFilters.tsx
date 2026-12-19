@@ -1,22 +1,31 @@
 import { useEffect, useId, useState } from "react";
 import type { Viewer } from "./engine";
+import { sectionLabels, type SectionAxis } from "./section";
 
 type Props = {
   viewer: Pick<
     Viewer,
-    "listFloors" | "showFloor" | "listSystems" | "setSystemVisible"
+    | "listFloors"
+    | "showFloor"
+    | "listSystems"
+    | "setSystemVisible"
+    | "setSection"
   >;
 };
 
 const ALL = "";
 
-/** Filters for what the 3D view shows: one floor, and which building systems. */
+/** Filters for what the 3D view shows: one floor, which building systems, and a
+ * section cut through the model. */
 export function ViewerFilters({ viewer }: Props) {
   const floorId = useId();
   const [floors, setFloors] = useState<string[]>([]);
   const [floor, setFloor] = useState(ALL);
   const [systems] = useState(() => viewer.listSystems());
   const [hidden, setHidden] = useState<Set<string>>(new Set());
+  const sectionId = useId();
+  const [axis, setAxis] = useState<SectionAxis>("off");
+  const [position, setPosition] = useState(50);
 
   useEffect(() => {
     let current = true;
@@ -27,7 +36,12 @@ export function ViewerFilters({ viewer }: Props) {
   }, [viewer]);
 
   const showSystems = systems.length > 1;
-  if (floors.length === 0 && !showSystems) return null;
+
+  function changeSection(nextAxis: SectionAxis, nextPosition: number) {
+    setAxis(nextAxis);
+    setPosition(nextPosition);
+    viewer.setSection(nextAxis, nextPosition / 100);
+  }
 
   function changeFloor(next: string) {
     setFloor(next);
@@ -81,6 +95,40 @@ export function ViewerFilters({ viewer }: Props) {
           ))}
         </fieldset>
       )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <label htmlFor={sectionId} className="font-medium">
+          Section
+        </label>
+        <select
+          id={sectionId}
+          value={axis}
+          onChange={(event) =>
+            changeSection(event.target.value as SectionAxis, position)
+          }
+          className="rounded border border-brand-300 bg-transparent px-1.5 py-1 dark:border-brand-500"
+        >
+          {(Object.keys(sectionLabels) as SectionAxis[]).map((key) => (
+            <option key={key} value={key}>
+              {sectionLabels[key]}
+            </option>
+          ))}
+        </select>
+        {axis !== "off" && (
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={position}
+            aria-label="Section position"
+            aria-valuetext={`${position} %`}
+            onChange={(event) =>
+              changeSection(axis, Number(event.target.value))
+            }
+            className="w-32 accent-brand-900"
+          />
+        )}
+      </div>
     </div>
   );
 }
