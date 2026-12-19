@@ -20,6 +20,8 @@
     "e2e:full": "playwright test -c playwright.full.config.ts"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/ibm-plex-sans-condensed": "^5.3.1",
     "@thatopen/components": "3.6",
     "@thatopen/fragments": "3.6",
     "better-auth": "^1.7.30",
