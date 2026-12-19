@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from buildview_api import uploads
 from buildview_api.access import Action, NotAllowedError
 from buildview_api.auth import CurrentUser
+from buildview_api.check_cache import cached, changes_key, clash_key
 from buildview_api.clashes import DEFAULT_TOLERANCE_M, element_boxes
 from buildview_api.clashes_router import MAX_TOLERANCE_MM, BoxClashReport, clash_report
 from buildview_api.compare import model_objects
@@ -243,13 +244,19 @@ def project_clashes(
     With fewer than two systems there is nothing to compare, and the list is empty."""
     project = _project(session, slug, user.email, Action.VIEW)
     latest = _latest(session, project.id)
-    models, boxes = {}, {}
-    if len(latest) >= 2:
+    if len(latest) < 2:
+        return clash_report({}, {}, tolerance_mm, exact)
+
+    def compute() -> BoxClashReport:
+        models, boxes = {}, {}
         with tempfile.TemporaryDirectory(prefix="buildview-") as folder:
             for system, row in latest.items():
                 models[system] = _open(storage, row, Path(folder))
                 boxes[system] = element_boxes(models[system], system)
-    return clash_report(models, boxes, tolerance_mm, exact)
+        return clash_report(models, boxes, tolerance_mm, exact)
+
+    key = clash_key([row.id for row in latest.values()], tolerance_mm, exact)
+    return cached(session, project.id, key, BoxClashReport, compute)
 
 
 class ChangesOut(VersionDiffOut):
@@ -276,14 +283,18 @@ def system_changes(
     if len(rows) < 2:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no earlier version to compare.")
     new, old = rows
-    with tempfile.TemporaryDirectory(prefix="buildview-") as folder:
-        diff = version_diff(
-            model_objects(_open(storage, old, Path(folder))),
-            model_objects(_open(storage, new, Path(folder))),
+
+    def compute() -> ChangesOut:
+        with tempfile.TemporaryDirectory(prefix="buildview-") as folder:
+            diff = version_diff(
+                model_objects(_open(storage, old, Path(folder))),
+                model_objects(_open(storage, new, Path(folder))),
+            )
+        return ChangesOut(
+            **diff.model_dump(), system=system, from_version=old.version, to_version=new.version
         )
-    return ChangesOut(
-        **diff.model_dump(), system=system, from_version=old.version, to_version=new.version
-    )
+
+    return cached(session, project.id, changes_key(old.id, new.id), ChangesOut, compute)
 
 
 @checks_router.delete("", status_code=status.HTTP_204_NO_CONTENT)
