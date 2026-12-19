@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/app-shell/AppShell";
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-500.css";
+import "@fontsource/ibm-plex-sans/latin-600.css";
+import "@fontsource/ibm-plex-sans-condensed/latin-500.css";
+import "@fontsource/ibm-plex-sans-condensed/latin-600.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

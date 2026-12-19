@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isActive, navItems } from "./nav-items";
 
+// The current page gets an amber bar, like a revision mark on a drawing.
 const linkClass =
-  "block rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors hover:bg-brand-100 dark:hover:bg-brand-900/50";
-const activeClass =
-  "bg-brand-100 text-brand-900 dark:bg-brand-900/60 dark:text-brand-100";
+  "block border-l-2 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors hover:bg-blueprint-line/60 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal max-md:border-b-2 max-md:border-l-0";
+const activeClass = "border-signal bg-blueprint-line/40 text-white";
+const idleClass = "border-transparent";
 
 /** Links with the current page marked. Needs the URL, so it runs in the browser. */
 export function NavLinks() {
@@ -30,7 +31,7 @@ function LinkList({ pathname }: { pathname: string | null }) {
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`${linkClass} ${active ? activeClass : ""}`}
+              className={`${linkClass} ${active ? activeClass : idleClass}`}
             >
               {item.label}
             </Link>
