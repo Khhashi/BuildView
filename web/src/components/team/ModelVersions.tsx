@@ -80,7 +80,7 @@ export function ModelVersions({
                 {v.system} v{v.version}
               </span>
               <span className="opacity-80">{v.file_name}</span>
-              <span className="opacity-60">
+              <span className="opacity-75">
                 {formatSize(v.size_bytes)} · {v.element_total} objects ·{" "}
                 {v.uploaded_by} · {new Date(v.uploaded_at).toLocaleDateString()}
               </span>
