@@ -15,7 +15,7 @@ import {
   type FindingStatus,
   type Priority,
 } from "@/lib/findings-api";
-import { isWide } from "./screen";
+import { usePanelOpen } from "./panel-group";
 
 type Props = {
   api: FindingsApi;
@@ -65,7 +65,7 @@ export function FindingsPanel({
   initialFinding,
   onActive,
 }: Props) {
-  const [open, setOpen] = useState(isWide);
+  const [open, setOpen] = usePanelOpen("findings");
   const [state, setState] = useState<State>({ kind: "loading" });
   const [active, setActiveState] = useState<number | null>(null);
   const setActive = useCallback(
@@ -96,7 +96,16 @@ export function FindingsPanel({
       setState({ kind: "problem", error: asApiError(error) });
       onAccess?.(false);
     }
-  }, [api, slug, onAccess, onFindings, initialFinding, onShow, setActive]);
+  }, [
+    api,
+    slug,
+    onAccess,
+    onFindings,
+    initialFinding,
+    onShow,
+    setActive,
+    setOpen,
+  ]);
 
   useEffect(() => {
     let current = true;

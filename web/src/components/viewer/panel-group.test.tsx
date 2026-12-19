@@ -1,0 +1,74 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { PanelGroup, usePanelOpen } from "./panel-group";
+
+afterEach(cleanup);
+
+function Panel({ id }: { id: string }) {
+  const [open, setOpen] = usePanelOpen(id);
+  return (
+    <button aria-expanded={open} onClick={() => setOpen(!open)}>
+      {id}
+    </button>
+  );
+}
+
+const expanded = (name: string) =>
+  screen.getByRole("button", { name }).getAttribute("aria-expanded");
+
+describe("PanelGroup", () => {
+  it("keeps at most one panel open", () => {
+    render(
+      <PanelGroup defaultOpen="clashes">
+        <Panel id="findings" />
+        <Panel id="clashes" />
+      </PanelGroup>,
+    );
+    expect(expanded("clashes")).toBe("true");
+    expect(expanded("findings")).toBe("false");
+
+    fireEvent.click(screen.getByRole("button", { name: "findings" }));
+    expect(expanded("findings")).toBe("true");
+    expect(expanded("clashes")).toBe("false");
+
+    fireEvent.click(screen.getByRole("button", { name: "findings" }));
+    expect(expanded("findings")).toBe("false");
+    expect(expanded("clashes")).toBe("false");
+  });
+
+  it("follows a default that arrives later until a panel is used", () => {
+    const { rerender } = render(
+      <PanelGroup defaultOpen="findings">
+        <Panel id="findings" />
+        <Panel id="clashes" />
+      </PanelGroup>,
+    );
+    rerender(
+      <PanelGroup defaultOpen="clashes">
+        <Panel id="findings" />
+        <Panel id="clashes" />
+      </PanelGroup>,
+    );
+    expect(expanded("clashes")).toBe("true");
+
+    fireEvent.click(screen.getByRole("button", { name: "clashes" }));
+    rerender(
+      <PanelGroup defaultOpen="findings">
+        <Panel id="findings" />
+        <Panel id="clashes" />
+      </PanelGroup>,
+    );
+    expect(expanded("findings")).toBe("false");
+  });
+
+  it("lets panels outside a group open on their own", () => {
+    render(
+      <>
+        <Panel id="a" />
+        <Panel id="b" />
+      </>,
+    );
+    expect(expanded("a")).toBe("true");
+    expect(expanded("b")).toBe("true");
+  });
+});

@@ -6,7 +6,7 @@ import {
   type AiEvidence,
   type FindingsApi,
 } from "@/lib/findings-api";
-import { isWide } from "./screen";
+import { usePanelOpen } from "./panel-group";
 
 type Props = {
   api: FindingsApi;
@@ -24,7 +24,7 @@ type Props = {
  */
 export function AiPanel({ api, slug, finding, onEvidence }: Props) {
   const [enabled, setEnabled] = useState(false);
-  const [open, setOpen] = useState(isWide);
+  const [open, setOpen] = usePanelOpen("assistant");
   const [question, setQuestion] = useState("");
   const [aboutFinding, setAboutFinding] = useState(true);
   const [busy, setBusy] = useState(false);
