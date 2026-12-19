@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { ModelLoadError, type LoadStage } from "./progress";
 import { sortFloorNames } from "./filters";
 import { isClick, toModelIdMap, type Selection } from "./selection";
+import { isMarkerName, itemName } from "./markers";
 import { sectionPlane, type SectionAxis } from "./section";
 import { views, type Projection, type ViewName } from "./views";
 
@@ -184,6 +185,9 @@ export async function createViewer(
       const model = fragments.list.get(name);
       if (model) model.object.visible = false;
     }
+    const model = fragments.list.get(name);
+    const box = model && (await buildingBox(model).catch(() => null));
+    if (box) buildingBoxes.set(name, box);
   }
 
   const isPrevious = (name: string) => [...previous.values()].includes(name);
@@ -201,10 +205,33 @@ export async function createViewer(
     }
   }
 
+  // Boxes around each model without its origin and geo-reference markers.
+  const buildingBoxes = new Map<string, THREE.Box3>();
+
+  async function buildingBox(model: FRAGS.FragmentsModel) {
+    const proxies = await model.getItemsOfCategories([
+      /^IFCBUILDINGELEMENTPROXY$/,
+    ]);
+    const ids = Object.values(proxies).flat();
+    if (ids.length === 0) return null;
+    const data = await model.getItemsData(ids, {
+      attributesDefault: false,
+      attributes: ["Name"],
+    });
+    const markers = new Set(
+      ids.filter((_, i) => isMarkerName(itemName(data[i]))),
+    );
+    if (markers.size === 0) return null;
+    const keep = (await model.getItemsIdsWithGeometry()).filter(
+      (id) => !markers.has(id),
+    );
+    return keep.length > 0 ? model.getMergedBox(keep) : null;
+  }
+
   function modelsBox() {
     const box = new THREE.Box3();
     for (const [name, model] of fragments.list) {
-      if (!isPrevious(name)) box.union(model.box);
+      if (!isPrevious(name)) box.union(buildingBoxes.get(name) ?? model.box);
     }
     return box;
   }
