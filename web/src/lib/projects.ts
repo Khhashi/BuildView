@@ -38,6 +38,12 @@ const projects: Project[] = [
       { name: "Architecture", url: "/samples/building-architecture-v2.ifc" },
       { name: "Structure", url: "/samples/building-structural.ifc" },
       { name: "HVAC", url: "/samples/building-hvac.ifc" },
+      // Hidden; shows the objects version 2 removed.
+      {
+        name: "Architecture (previous)",
+        url: "/samples/building-architecture.ifc",
+        previousOf: "Architecture",
+      },
     ],
     changesUrl: "/samples/changes.json",
   },
@@ -45,7 +51,7 @@ const projects: Project[] = [
     id: "duplex-demo",
     name: "Duplex demo",
     description:
-      "A two-family house with architecture, structure and building services. Its prepared model and clash results will load from cloud storage (#78).",
+      "A two-family house with architecture, structure and building services. Its model is not available yet.",
     models: [],
   },
 ];

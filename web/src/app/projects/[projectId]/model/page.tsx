@@ -39,12 +39,15 @@ export default async function ModelPage(
     <ModelFrame
       backHref={`/projects/${project.id}`}
       backLabel={project.name}
-      models={project.models.map((model) => model.name)}
+      models={project.models
+        .filter((model) => !model.previousOf)
+        .map((model) => model.name)}
     >
       <ModelViewer
         models={project.models}
         clashesUrl={project.clashesUrl}
         changesUrl={project.changesUrl}
+        name={project.name}
         project={
           signInProviders().length > 0
             ? { slug: project.id, name: project.name }
