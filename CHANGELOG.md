@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Changed
 
+- The front page shows the sample building as a turning line drawing on a blueprint grid instead of a screenshot. It stands still for people who prefer less motion.
 - New look: a blueprint-blue frame around light pages, IBM Plex fonts (served from the app, no outside requests), and an amber mark on the current page in the menu.
 - The web app is hosted on Vercel (Frankfurt) instead of Render. The API stays on Render.
 
