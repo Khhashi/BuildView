@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { ModelLoadError, type LoadStage } from "./progress";
 import { sortFloorNames } from "./filters";
 import { isClick, toModelIdMap, type Selection } from "./selection";
+import { sectionPlane, type SectionAxis } from "./section";
 import { views, type Projection, type ViewName } from "./views";
 
 /** Colour for the selected object. */
@@ -79,6 +80,8 @@ export type Viewer = {
   showChange: (ref: ObjectRef, kind: "added" | "changed") => Promise<boolean>;
   /** Highlights the objects of a finding and zooms to them. False if none are found. */
   showObjects: (refs: ObjectRef[]) => Promise<boolean>;
+  /** Cuts the models along an axis; `fraction` 0–1 says where. "off" removes it. */
+  setSection: (axis: SectionAxis, fraction: number) => void;
   /** Attributes, type, property sets and quantities of one object. */
   getItemData: (selection: Selection) => Promise<FRAGS.ItemData | null>;
   dispose: () => void;
@@ -279,6 +282,25 @@ export async function createViewer(
     return true;
   }
 
+  const clipper = components.get(OBC.Clipper);
+  clipper.enabled = true;
+  let sectionId: string | null = null;
+
+  function setSection(axis: SectionAxis, fraction: number) {
+    // Moving a plane in place does not reach the fragments' materials, so each
+    // change replaces it.
+    if (sectionId) clipper.list.delete(sectionId);
+    sectionId = null;
+    if (axis === "off") return;
+    const box = modelsBox();
+    if (box.isEmpty()) return;
+    const { normal, point } = sectionPlane(axis, fraction, box);
+    sectionId = clipper.createFromNormalAndCoplanarPoint(world, normal, point);
+    const plane = clipper.list.get(sectionId);
+    // No drag handles: the slider moves the plane.
+    if (plane) plane.visible = false;
+  }
+
   async function getItemData(selection: Selection) {
     const data = await fragments.getData(toModelIdMap(selection), {
       attributesDefault: true,
@@ -347,6 +369,7 @@ export async function createViewer(
     showClash,
     showChange,
     showObjects,
+    setSection,
     getItemData,
     dispose: () => {
       canvas.removeEventListener("pointerdown", onPointerDown);
