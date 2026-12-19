@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { ModelFrame } from "@/components/viewer/ModelFrame";
 import ModelViewer from "@/components/viewer/ModelViewer";
 import type { ModelSource } from "@/components/viewer/engine";
 import { ApiError, latestVersions, type ApiProject } from "@/lib/findings-api";
@@ -63,27 +63,21 @@ export function TeamModelViewer({ slug }: { slug: string }) {
     [api, slug, changedSystem],
   );
 
+  const message = problem
+    ? problem
+    : !loaded
+      ? "Loading…"
+      : loaded.models.length === 0
+        ? "No models yet. Upload one on the project page."
+        : null;
+
   return (
-    <div className="flex flex-1 flex-col gap-4 p-4 md:p-6">
-      <div>
-        <Link
-          href={`/projects/${slug}`}
-          className="text-sm underline-offset-4 hover:underline"
-        >
-          ← {loaded?.project.name ?? "Project"}
-        </Link>
-        <h1 className="mt-1 text-xl font-semibold">3D model</h1>
-        {loaded && (
-          <p className="text-sm opacity-80">
-            {loaded.models.map((m) => m.name).join(", ")}
-          </p>
-        )}
-      </div>
-      {problem && <p>{problem}</p>}
-      {!loaded && !problem && <p className="opacity-70">Loading…</p>}
-      {loaded && loaded.models.length === 0 && (
-        <p>No models yet. Upload one on the project page.</p>
-      )}
+    <ModelFrame
+      backHref={`/projects/${slug}`}
+      backLabel={loaded?.project.name ?? "Project"}
+      models={loaded?.models.map((m) => m.name)}
+    >
+      {message && <p className="p-4">{message}</p>}
       {loaded && loaded.models.length > 0 && (
         <ModelViewer
           models={loaded.models}
@@ -92,6 +86,6 @@ export function TeamModelViewer({ slug }: { slug: string }) {
           loadChanges={loadChanges}
         />
       )}
-    </div>
+    </ModelFrame>
   );
 }
