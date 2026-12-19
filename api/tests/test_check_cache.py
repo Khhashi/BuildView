@@ -31,7 +31,7 @@ class DeletedProjectSession:
     def scalar(self, _statement):
         return None
 
-    def execute(self, _statement):
+    def execute(self, _statement):  # the insert
         raise IntegrityError("INSERT", {}, Exception("foreign key"))
 
     def commit(self):

@@ -11,7 +11,7 @@ import uuid
 from collections.abc import Callable
 
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -20,6 +20,10 @@ from buildview_api.models import CheckResult
 
 #: Change this when the clash or comparison code changes its results.
 RULES = "1"
+
+#: Results kept per project. Older ones are for versions or settings nobody is
+#: likely to ask for again, and are worked out again if they are.
+KEEP_PER_PROJECT = 20
 
 
 def clash_key(version_ids: list[uuid.UUID], tolerance_mm: float, exact: bool) -> str:
@@ -56,6 +60,17 @@ def cached[Result: BaseModel](
             .values(project_id=project_id, key=key, result=result.model_dump(mode="json"))
             # Two people asking at once both compute; the first one to finish is kept.
             .on_conflict_do_nothing()
+        )
+        newest = (
+            select(CheckResult.key)
+            .where(CheckResult.project_id == project_id)
+            .order_by(CheckResult.created_at.desc())
+            .limit(KEEP_PER_PROJECT)
+        )
+        session.execute(
+            delete(CheckResult).where(
+                CheckResult.project_id == project_id, CheckResult.key.not_in(newest)
+            )
         )
         session.commit()
     except IntegrityError:

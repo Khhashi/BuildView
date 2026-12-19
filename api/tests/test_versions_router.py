@@ -233,7 +233,7 @@ def test_clash_and_change_results_are_kept_and_reused(migrated, team, monkeypatc
     gives a new key, so the result is never out of date."""
     from sqlalchemy import text
 
-    from buildview_api import versions_router
+    from buildview_api import check_cache, versions_router
 
     owner, viewer, _ = team
     upload(owner, (CASES / "structure.ifc").read_bytes(), system="Structure", name="s.ifc")
@@ -266,6 +266,12 @@ def test_clash_and_change_results_are_kept_and_reused(migrated, team, monkeypatc
 
     with migrated.connect() as connection:
         assert connection.scalar(text("SELECT count(*) FROM check_results")) == 4
+
+    # Only the newest results are kept.
+    monkeypatch.setattr(check_cache, "KEEP_PER_PROJECT", 2)
+    viewer.get("/projects/house/clashes?tolerance_mm=5")
+    with migrated.connect() as connection:
+        assert connection.scalar(text("SELECT count(*) FROM check_results")) == 2
     owner.delete("/projects/house?confirm=house")
     with migrated.connect() as connection:
         assert connection.scalar(text("SELECT count(*) FROM check_results")) == 0
