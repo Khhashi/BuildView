@@ -19,7 +19,7 @@ describe("NavLinks", () => {
     expect(current.textContent).toBe("Projects");
     expect(
       screen
-        .getByRole("link", { name: "Overview" })
+        .getByRole("link", { name: "Open files" })
         .getAttribute("aria-current"),
     ).toBeNull();
   });
@@ -27,7 +27,7 @@ describe("NavLinks", () => {
   it("marks no link before the URL is known", () => {
     render(<NavLinksFallback />);
 
-    expect(screen.getAllByRole("link")).toHaveLength(3);
+    expect(screen.getAllByRole("link")).toHaveLength(2);
     expect(screen.queryByRole("link", { current: "page" })).toBeNull();
   });
 });

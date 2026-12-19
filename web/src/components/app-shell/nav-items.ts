@@ -3,8 +3,8 @@ export type NavItem = {
   label: string;
 };
 
+// The logo links to the front page, so it needs no menu item of its own.
 export const navItems: NavItem[] = [
-  { href: "/", label: "Overview" },
   { href: "/projects", label: "Projects" },
   { href: "/viewer", label: "Open files" },
 ];
