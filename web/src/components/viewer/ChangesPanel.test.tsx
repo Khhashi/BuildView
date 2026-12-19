@@ -67,3 +67,55 @@ describe("ChangesPanel", () => {
     expect(onShow).toHaveBeenLastCalledWith("kitchen", "changed");
   });
 });
+
+describe("ChangesPanel removed objects", () => {
+  it("shows a removed object from the previous version when it is loaded", async () => {
+    const onShowRemoved = vi.fn(async () => true);
+    render(
+      <ChangesPanel
+        report={report}
+        onShow={vi.fn(async () => true)}
+        onShowRemoved={onShowRemoved}
+      />,
+    );
+
+    const removed = report.removed[0]!;
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: new RegExp(removed.name ?? removed.ifc_class),
+      }),
+    );
+
+    await vi.waitFor(() =>
+      expect(onShowRemoved).toHaveBeenCalledWith(removed.guid),
+    );
+    expect(screen.getByText(/shown from the previous one/)).toBeTruthy();
+  });
+
+  it("only lists removed objects when the previous version is not loaded", () => {
+    render(<ChangesPanel report={report} onShow={vi.fn(async () => true)} />);
+
+    expect(screen.getByText("Not in this version")).toBeTruthy();
+  });
+});
+
+describe("ChangesPanel with slow answers", () => {
+  it("reports a missing object only for the newest choice", async () => {
+    let finishFirst: (shown: boolean) => void = () => {};
+    const onShow = vi
+      .fn()
+      .mockImplementationOnce(
+        () => new Promise<boolean>((resolve) => (finishFirst = resolve)),
+      )
+      .mockResolvedValue(true);
+    render(<ChangesPanel report={report} onShow={onShow} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: /Inner wall/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Kitchen/ }));
+    await vi.waitFor(() => expect(onShow).toHaveBeenCalledTimes(2));
+    finishFirst(false);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+});

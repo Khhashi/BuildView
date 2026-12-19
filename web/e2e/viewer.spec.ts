@@ -54,6 +54,14 @@ test("version 2 lists what changed since version 1", async ({ page }) => {
   ).toHaveAttribute("aria-current", "true");
   await expect(changes.getByRole("alert")).toHaveCount(0);
 
+  // The removed wall is shown from version 1, which loads hidden.
+  await changes.getByRole("button", { name: /plumbing wall/ }).click();
+  await expect(
+    changes.getByRole("button", { name: /plumbing wall/ }),
+  ).toHaveAttribute("aria-current", "true");
+  await expect(changes.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByLabel("Architecture (previous)")).toHaveCount(0);
+
   expect(errors).toEqual([]);
 });
 
