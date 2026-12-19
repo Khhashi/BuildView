@@ -15,33 +15,27 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to main content
       </a>
 
-      <header className="flex h-14 shrink-0 items-center border-b border-blueprint-line bg-blueprint px-4 text-white print:hidden">
+      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-blueprint-line bg-blueprint px-3 text-white sm:gap-6 sm:px-5 print:hidden">
         <Link
           href="/"
-          className="flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight"
+          className="flex shrink-0 items-center gap-2.5 font-display text-lg font-semibold tracking-tight"
         >
           <Image src="/buildview-logo.svg" alt="" width={28} height={28} />
-          BuildView
+          <span className="max-sm:sr-only">BuildView</span>
         </Link>
-        <div className="ml-auto">
-          <UserMenu enabled={signInProviders().length > 0} />
-        </div>
-      </header>
-
-      <div className="flex flex-1 flex-col md:flex-row">
-        <nav
-          aria-label="Main"
-          className="shrink-0 overflow-x-auto bg-blueprint p-2 text-brand-100 md:w-56 md:py-4 print:hidden"
-        >
+        <nav aria-label="Main" className="min-w-0 overflow-x-auto">
           <Suspense fallback={<NavLinksFallback />}>
             <NavLinks />
           </Suspense>
         </nav>
+        <div className="ml-auto shrink-0">
+          <UserMenu enabled={signInProviders().length > 0} />
+        </div>
+      </header>
 
-        <main id="main" className="flex flex-1 flex-col">
-          {children}
-        </main>
-      </div>
+      <main id="main" className="flex flex-1 flex-col">
+        {children}
+      </main>
     </div>
   );
 }
