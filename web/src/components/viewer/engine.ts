@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { ModelLoadError, type LoadStage } from "./progress";
 import { sortFloorNames } from "./filters";
 import { isClick, toModelIdMap, type Selection } from "./selection";
+import { sectionPlane, type SectionAxis } from "./section";
 import { views, type Projection, type ViewName } from "./views";
 
 /** Colour for the selected object. */
@@ -94,6 +95,8 @@ export type Viewer = {
   showChange: (ref: ObjectRef, kind: "added" | "changed") => Promise<boolean>;
   /** Highlights the objects of a finding and zooms to them. False if none are found. */
   showObjects: (refs: ObjectRef[]) => Promise<boolean>;
+  /** Cuts the models along an axis; `fraction` 0–1 says where. "off" removes it. */
+  setSection: (axis: SectionAxis, fraction: number) => void;
   /** Shows an object the newest version removed, from the previous version. */
   showRemoved: (ref: ObjectRef) => Promise<boolean>;
   /** Attributes, type, property sets and quantities of one object. */
@@ -142,6 +145,9 @@ export async function createViewer(
 
   fragments.list.onItemSet.add(({ value: model }) => {
     model.useCamera(world.camera.three);
+    // The renderer keeps this array up to date with the section plane, so
+    // clicks pass through what the section cuts away.
+    model.useClippingPlanes(world.renderer!.clippingPlanes);
     world.scene.three.add(model.object);
     void fragments.core.update(true);
   });
@@ -330,6 +336,32 @@ export async function createViewer(
     return true;
   }
 
+  const clipper = components.get(OBC.Clipper);
+  clipper.enabled = true;
+  let sectionId: string | null = null;
+
+  function setSection(axis: SectionAxis, fraction: number) {
+    // Moving a plane in place does not reach the fragments' materials, so each
+    // change replaces it.
+    if (sectionId) clipper.list.delete(sectionId);
+    sectionId = null;
+    if (axis !== "off") {
+      const box = modelsBox();
+      if (!box.isEmpty()) {
+        const { normal, point } = sectionPlane(axis, fraction, box);
+        sectionId = clipper.createFromNormalAndCoplanarPoint(
+          world,
+          normal,
+          point,
+        );
+        // No drag handles: the slider moves the plane.
+        const plane = clipper.list.get(sectionId);
+        if (plane) plane.visible = false;
+      }
+    }
+    void fragments.core.update(true);
+  }
+
   async function showRemoved({ system, guid }: ObjectRef) {
     hidePrevious();
     const request = removedRequest;
@@ -419,6 +451,7 @@ export async function createViewer(
     showClash,
     showChange,
     showObjects,
+    setSection,
     showRemoved,
     getItemData,
     dispose: () => {

@@ -14,6 +14,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Section tool in the 3D view: cut the model horizontally, front to back or side to side, and move the cut with a slider.
 - Removed objects in a version comparison can be shown in 3D: the previous version loads hidden, and choosing a removed object shows just that object from it, in red.
 - Clash and comparison results for uploaded versions are kept in the database, so each check runs once instead of on every view, and the web app starts them right after an upload.
 - An AI summary on the findings report: a draft in the chosen language that cites each finding and lists anything it cannot back up, for the team to check before sending.
