@@ -6,12 +6,14 @@ never change after upload, so a kept result is never out of date. Results go wit
 their project when it is deleted.
 """
 
+import hashlib
 import uuid
 from collections.abc import Callable
 
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from buildview_api.models import CheckResult
@@ -21,8 +23,11 @@ RULES = "1"
 
 
 def clash_key(version_ids: list[uuid.UUID], tolerance_mm: float, exact: bool) -> str:
+    # A digest keeps the key short however many systems a project has, and
+    # repr() keeps every digit of the tolerance.
     versions = ",".join(sorted(str(v) for v in version_ids))
-    return f"clashes:r{RULES}:{versions}:tol={tolerance_mm:g}:exact={int(exact)}"
+    digest = hashlib.sha256(versions.encode()).hexdigest()
+    return f"clashes:r{RULES}:{digest}:tol={tolerance_mm!r}:exact={int(exact)}"
 
 
 def changes_key(old_id: uuid.UUID, new_id: uuid.UUID) -> str:
@@ -45,11 +50,16 @@ def cached[Result: BaseModel](
     if row is not None:
         return model.model_validate(row)
     result = compute()
-    session.execute(
-        insert(CheckResult)
-        .values(project_id=project_id, key=key, result=result.model_dump(mode="json"))
-        # Two people asking at once both compute; the first one to finish is kept.
-        .on_conflict_do_nothing()
-    )
-    session.commit()
+    try:
+        session.execute(
+            insert(CheckResult)
+            .values(project_id=project_id, key=key, result=result.model_dump(mode="json"))
+            # Two people asking at once both compute; the first one to finish is kept.
+            .on_conflict_do_nothing()
+        )
+        session.commit()
+    except IntegrityError:
+        # The project was deleted while the check ran. The result is still
+        # correct for this request; there is just nothing to keep it with.
+        session.rollback()
     return result
