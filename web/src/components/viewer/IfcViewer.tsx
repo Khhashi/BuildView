@@ -22,6 +22,7 @@ import { parseChangeReport, type ChangeReport } from "./change-report";
 import { ChangesPanel } from "./ChangesPanel";
 import { ViewerFilters } from "./ViewerFilters";
 import { ViewerToolbar } from "./ViewerToolbar";
+import { PanelGroup } from "./panel-group";
 
 async function fetchJson(url: string): Promise<unknown> {
   const response = await fetch(url);
@@ -228,68 +229,74 @@ export default function IfcViewer({
       <LoadStatus status={status} onRetry={retry} />
       {viewer && <ViewerToolbar viewer={viewer} />}
       {viewer && (
-        <div className="absolute top-2 left-2 z-10 flex w-72 max-w-[calc(100%-1rem)] flex-col gap-2 max-sm:top-14">
-          <ViewerFilters viewer={viewer} />
-          {api && project && (
-            <FindingsPanel
-              api={api}
-              slug={project.slug}
-              name={project.name}
-              onShow={showFinding}
-              version={findingsVersion}
-              onAccess={setCanMakeFindings}
-              onFindings={setFindings}
-              initialFinding={initialFinding}
-              onActive={setOpenFinding}
-            />
-          )}
-          {api && project && (
-            <AiPanel
-              api={api}
-              slug={project.slug}
-              finding={openFinding}
-              onEvidence={(evidence) => {
-                if (evidence.kind === "finding") {
-                  const match = findings.find(
-                    (f) => f.number === evidence.finding,
-                  );
-                  if (match) void showFinding(match.objects);
-                } else if (evidence.system && evidence.guid) {
-                  void showFinding([
-                    {
-                      system: evidence.system,
-                      guid: evidence.guid,
-                      ifc_class: "",
-                    },
-                  ]);
+        <PanelGroup
+          defaultOpen={changes ? "changes" : clashes ? "clashes" : "findings"}
+        >
+          <div className="absolute top-2 left-2 z-10 flex w-72 max-w-[calc(100%-1rem)] flex-col gap-2 max-sm:top-14">
+            <ViewerFilters viewer={viewer} />
+            {api && project && (
+              <FindingsPanel
+                api={api}
+                slug={project.slug}
+                name={project.name}
+                onShow={showFinding}
+                version={findingsVersion}
+                onAccess={setCanMakeFindings}
+                onFindings={setFindings}
+                initialFinding={initialFinding}
+                onActive={setOpenFinding}
+              />
+            )}
+            {api && project && (
+              <AiPanel
+                api={api}
+                slug={project.slug}
+                finding={openFinding}
+                onEvidence={(evidence) => {
+                  if (evidence.kind === "finding") {
+                    const match = findings.find(
+                      (f) => f.number === evidence.finding,
+                    );
+                    if (match) void showFinding(match.objects);
+                  } else if (evidence.system && evidence.guid) {
+                    void showFinding([
+                      {
+                        system: evidence.system,
+                        guid: evidence.guid,
+                        ifc_class: "",
+                      },
+                    ]);
+                  }
+                }}
+              />
+            )}
+            {clashes && (
+              <ClashPanel
+                report={clashes}
+                onShow={showClash}
+                onMakeFinding={makeClashFinding}
+                exact={loadClashes ? { on: exact, checking } : undefined}
+                onExactChange={(on) => {
+                  setChecking(true);
+                  setExact(on);
+                }}
+                findingFor={(clash) =>
+                  findingAbout(findings, [clash.a, clash.b])
                 }
-              }}
-            />
-          )}
-          {clashes && (
-            <ClashPanel
-              report={clashes}
-              onShow={showClash}
-              onMakeFinding={makeClashFinding}
-              exact={loadClashes ? { on: exact, checking } : undefined}
-              onExactChange={(on) => {
-                setChecking(true);
-                setExact(on);
-              }}
-              findingFor={(clash) => findingAbout(findings, [clash.a, clash.b])}
-            />
-          )}
-          {changes && (
-            <ChangesPanel
-              report={changes}
-              onShow={showChange}
-              onMakeFinding={makeChangeFinding}
-              findingFor={(guid) =>
-                findingAbout(findings, [{ system: changes.system, guid }])
-              }
-            />
-          )}
-        </div>
+              />
+            )}
+            {changes && (
+              <ChangesPanel
+                report={changes}
+                onShow={showChange}
+                onMakeFinding={makeChangeFinding}
+                findingFor={(guid) =>
+                  findingAbout(findings, [{ system: changes.system, guid }])
+                }
+              />
+            )}
+          </div>
+        </PanelGroup>
       )}
       {viewer && selection && (
         <ObjectDetailsPanel

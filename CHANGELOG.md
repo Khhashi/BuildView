@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Changed
 
+- In the 3D view only one panel (clashes, findings, assistant or changes) is open at a time, so the panels no longer cover the model.
 - The 3D view fills the screen below the top bar, with one slim title row instead of a heading and margins around a box.
 - The menu sits in the top bar instead of a side column, so pages and the 3D view use the full width. The logo leads to the front page.
 - New look: a blueprint-blue frame around light pages, IBM Plex fonts (served from the app, no outside requests), and an amber mark on the current page in the menu.
