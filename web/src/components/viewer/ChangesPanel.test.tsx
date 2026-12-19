@@ -67,3 +67,34 @@ describe("ChangesPanel", () => {
     expect(onShow).toHaveBeenLastCalledWith("kitchen", "changed");
   });
 });
+
+describe("ChangesPanel removed objects", () => {
+  it("shows a removed object from the previous version when it is loaded", async () => {
+    const onShowRemoved = vi.fn(async () => true);
+    render(
+      <ChangesPanel
+        report={report}
+        onShow={vi.fn(async () => true)}
+        onShowRemoved={onShowRemoved}
+      />,
+    );
+
+    const removed = report.removed[0]!;
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: new RegExp(removed.name ?? removed.ifc_class),
+      }),
+    );
+
+    await vi.waitFor(() =>
+      expect(onShowRemoved).toHaveBeenCalledWith(removed.guid),
+    );
+    expect(screen.getByText(/shown from the previous one/)).toBeTruthy();
+  });
+
+  it("only lists removed objects when the previous version is not loaded", () => {
+    render(<ChangesPanel report={report} onShow={vi.fn(async () => true)} />);
+
+    expect(screen.getByText("Not in this version")).toBeTruthy();
+  });
+});

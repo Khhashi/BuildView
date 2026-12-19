@@ -171,6 +171,12 @@ export default function IfcViewer({
     return viewer ? viewer.showClash(clash.a, clash.b) : false;
   }
 
+  async function showRemoved(guid: string) {
+    setSelection(null);
+    if (!viewer || !changes) return false;
+    return viewer.showRemoved({ system: changes.system, guid });
+  }
+
   async function showChange(guid: string, kind: "added" | "changed") {
     setSelection(null);
     if (!viewer || !changes) return false;
@@ -283,6 +289,11 @@ export default function IfcViewer({
             <ChangesPanel
               report={changes}
               onShow={showChange}
+              onShowRemoved={
+                models.some((m) => m.previousOf === changes.system)
+                  ? showRemoved
+                  : undefined
+              }
               onMakeFinding={makeChangeFinding}
               findingFor={(guid) =>
                 findingAbout(findings, [{ system: changes.system, guid }])

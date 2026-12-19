@@ -38,6 +38,12 @@ const projects: Project[] = [
       { name: "Architecture", url: "/samples/building-architecture-v2.ifc" },
       { name: "Structure", url: "/samples/building-structural.ifc" },
       { name: "HVAC", url: "/samples/building-hvac.ifc" },
+      // Hidden; shows the objects version 2 removed.
+      {
+        name: "Architecture (previous)",
+        url: "/samples/building-architecture.ifc",
+        previousOf: "Architecture",
+      },
     ],
     changesUrl: "/samples/changes.json",
   },

@@ -20,6 +20,9 @@ type Props = {
   ) => Promise<number>;
   /** The finding already made for an object (by GlobalId), if any. */
   findingFor?: (guid: string) => number | undefined;
+  /** Shows a removed object from the previous version. Left out when that
+   * version is not loaded; removed objects are then only listed. */
+  onShowRemoved?: (guid: string) => Promise<boolean>;
 };
 
 const rowClass =
@@ -31,16 +34,21 @@ export function ChangesPanel({
   onShow,
   onMakeFinding,
   findingFor,
+  onShowRemoved,
 }: Props) {
   // Folded on phones at first, and again after choosing, so the model stays visible.
   const [open, setOpen] = useState(isWide);
   const [active, setActive] = useState<string | null>(null);
   const [missing, setMissing] = useState(false);
 
-  async function show(guid: string, kind: "added" | "changed") {
+  async function show(guid: string, kind: "added" | "changed" | "removed") {
     setActive(guid);
     if (!isWide()) setOpen(false);
-    setMissing(!(await onShow(guid, kind)));
+    const shown =
+      kind === "removed"
+        ? await onShowRemoved!(guid)
+        : await onShow(guid, kind);
+    setMissing(!shown);
   }
 
   const added = report.added.find((item) => item.guid === active);
@@ -109,14 +117,30 @@ export function ChangesPanel({
             ))}
           </Group>
           <Group title="Removed" dot="bg-red-600" count={report.removed.length}>
-            {report.removed.map((item) => (
-              <li key={item.guid} className="px-3 py-1.5">
-                {objectLabel(item)}
-                <span className="block text-xs opacity-70">
-                  Not in this version
-                </span>
-              </li>
-            ))}
+            {report.removed.map((item) =>
+              onShowRemoved ? (
+                <li key={item.guid}>
+                  <button
+                    type="button"
+                    aria-current={active === item.guid ? "true" : undefined}
+                    onClick={() => void show(item.guid, "removed")}
+                    className={rowClass}
+                  >
+                    {objectLabel(item)}
+                    <span className="text-xs opacity-70">
+                      Not in this version · shown from the previous one
+                    </span>
+                  </button>
+                </li>
+              ) : (
+                <li key={item.guid} className="px-3 py-1.5">
+                  {objectLabel(item)}
+                  <span className="block text-xs opacity-70">
+                    Not in this version
+                  </span>
+                </li>
+              ),
+            )}
           </Group>
           {onMakeFinding && activeItem && (
             <MakeFindingButton
