@@ -98,3 +98,24 @@ describe("ChangesPanel removed objects", () => {
     expect(screen.getByText("Not in this version")).toBeTruthy();
   });
 });
+
+describe("ChangesPanel with slow answers", () => {
+  it("reports a missing object only for the newest choice", async () => {
+    let finishFirst: (shown: boolean) => void = () => {};
+    const onShow = vi
+      .fn()
+      .mockImplementationOnce(
+        () => new Promise<boolean>((resolve) => (finishFirst = resolve)),
+      )
+      .mockResolvedValue(true);
+    render(<ChangesPanel report={report} onShow={onShow} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: /Inner wall/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Kitchen/ }));
+    await vi.waitFor(() => expect(onShow).toHaveBeenCalledTimes(2));
+    finishFirst(false);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+});

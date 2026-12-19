@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   changeSummary,
   objectLabel,
@@ -40,15 +40,18 @@ export function ChangesPanel({
   const [open, setOpen] = useState(isWide);
   const [active, setActive] = useState<string | null>(null);
   const [missing, setMissing] = useState(false);
+  // Only the newest choice may report that its object is missing.
+  const latest = useRef(0);
 
   async function show(guid: string, kind: "added" | "changed" | "removed") {
+    const request = ++latest.current;
     setActive(guid);
     if (!isWide()) setOpen(false);
     const shown =
       kind === "removed"
         ? await onShowRemoved!(guid)
         : await onShow(guid, kind);
-    setMissing(!shown);
+    if (request === latest.current) setMissing(!shown);
   }
 
   const added = report.added.find((item) => item.guid === active);

@@ -59,6 +59,8 @@ const WASM_PATH = "/vendor/web-ifc/";
 export type ModelSource = {
   name: string;
   url: string;
+  /** Gets a new link just before the download, for links that expire. */
+  freshUrl?: () => Promise<string>;
   /**
    * Set for the previous version of a system, e.g. "Architecture". It stays
    * hidden and is only used to show objects that the newest version removed.
@@ -154,11 +156,12 @@ export async function createViewer(
   const previous = new Map<string, string>();
 
   async function loadIfc(
-    { name, url, previousOf }: ModelSource,
+    { name, url, freshUrl, previousOf }: ModelSource,
     onStage?: StageCallback,
   ) {
     onStage?.("downloading", 0);
-    const bytes = await download(url, name, (fraction) =>
+    const href = freshUrl ? await freshUrl() : url;
+    const bytes = await download(href, name, (fraction) =>
       onStage?.("downloading", fraction),
     );
     onStage?.("converting", 0);
@@ -177,8 +180,13 @@ export async function createViewer(
 
   const isPrevious = (name: string) => [...previous.values()].includes(name);
 
+  // Counts requests to show a removed object, so a slow one cannot show the
+  // previous version after the person has moved on.
+  let removedRequest = 0;
+
   /** Hides the previous versions again after a removed object was shown. */
   function hidePrevious() {
+    removedRequest += 1;
     for (const name of previous.values()) {
       const model = fragments.list.get(name);
       if (model) model.object.visible = false;
@@ -237,6 +245,8 @@ export async function createViewer(
     } else {
       await hider.set(true);
     }
+    // Showing every floor must not bring back the previous versions.
+    hidePrevious();
     await fragments.core.update(true);
   }
 
@@ -321,6 +331,9 @@ export async function createViewer(
   }
 
   async function showRemoved({ system, guid }: ObjectRef) {
+    hidePrevious();
+    const request = removedRequest;
+    const current = () => request === removedRequest;
     const name = previous.get(system);
     const model = name ? fragments.list.get(name) : undefined;
     if (!name || !model) return false;
@@ -329,8 +342,10 @@ export async function createViewer(
     // Show only the removed object from the previous version, so it does not
     // overlap the rest of the newest version.
     const all = new Set(await model.getItemsIdsWithGeometry());
+    if (!current()) return true;
     await hider.set(false, { [name]: all });
     await hider.set(true, { [name]: ids });
+    if (!current()) return true;
     model.object.visible = true;
     await focus([{ map: { [name]: ids }, style: REMOVED_STYLE }], true);
     return true;

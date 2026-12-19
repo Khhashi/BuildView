@@ -118,7 +118,7 @@ export default function IfcViewer({
       if (cancelled) return viewer.dispose();
 
       for (const [i, model] of models.entries()) {
-        await viewer.loadIfc(model, (stage, fraction) => {
+        const load = viewer.loadIfc(model, (stage, fraction) => {
           if (cancelled) return;
           const progress = {
             model: model.name,
@@ -129,6 +129,12 @@ export default function IfcViewer({
           };
           setStatus({ state: "loading", progress });
         });
+        if (model.previousOf) {
+          // Only needed to show removed objects; the view works without it.
+          await load.catch((error: unknown) => console.warn(error));
+        } else {
+          await load;
+        }
         if (cancelled) return;
       }
       await viewer.setView("3d");

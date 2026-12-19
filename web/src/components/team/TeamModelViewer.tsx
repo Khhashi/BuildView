@@ -37,13 +37,24 @@ export function TeamModelViewer({ slug }: { slug: string }) {
         })),
       );
       // The version before the newest change, hidden, to show removed objects.
+      // Its link is fetched just before its download, which comes last, and
+      // its name must not clash with a current system's.
+      let previousName = changed ? `${changed.system} (previous)` : "";
+      while (latest.some((v) => v.system === previousName))
+        previousName += " (previous)";
       const previous: ModelSource[] = changed
         ? [
             {
-              name: `${changed.system} (previous)`,
-              url: (
-                await api.versionLink(slug, changed.system, changed.version - 1)
-              ).url,
+              name: previousName,
+              url: "",
+              freshUrl: async () =>
+                (
+                  await api.versionLink(
+                    slug,
+                    changed.system,
+                    changed.version - 1,
+                  )
+                ).url,
               previousOf: changed.system,
             },
           ]
