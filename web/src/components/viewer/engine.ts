@@ -76,6 +76,8 @@ export type Viewer = {
   loadIfc: (source: ModelSource, onStage?: StageCallback) => Promise<void>;
   /** Moves the camera so every loaded model is in view. */
   fitAll: (animate?: boolean) => Promise<void>;
+  /** A PNG of what the 3D view shows now, or null if the browser cannot make one. */
+  snapshot: () => Promise<Blob | null>;
   /** Looks at the models from a fixed direction, e.g. from above. */
   setView: (view: ViewName) => Promise<void>;
   setProjection: (projection: Projection) => Promise<void>;
@@ -412,6 +414,16 @@ export async function createViewer(
     return closest;
   }
 
+  function snapshot() {
+    // The drawing buffer is cleared after each frame, so draw one right before
+    // reading it.
+    const renderer = world.renderer!.three;
+    renderer.render(world.scene.three, world.camera.three);
+    return new Promise<Blob | null>((resolve) =>
+      renderer.domElement.toBlob(resolve, "image/png"),
+    );
+  }
+
   // Select the object under the pointer on click, but not after a drag,
   // because dragging moves the camera.
   const canvas = world.renderer.three.domElement;
@@ -441,6 +453,7 @@ export async function createViewer(
   return {
     loadIfc,
     fitAll,
+    snapshot,
     setView,
     setProjection,
     select,
