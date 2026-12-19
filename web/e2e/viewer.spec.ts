@@ -33,6 +33,12 @@ test("open the sample project and show a clash in 3D", async ({ page }) => {
   await expect(first).toHaveAttribute("aria-current", "true");
   await expect(clashes.getByRole("alert")).toHaveCount(0);
 
+  const section = page.getByRole("combobox", { name: "Section" });
+  await section.selectOption("horizontal");
+  await page.getByRole("slider", { name: "Section position" }).fill("30");
+  await section.selectOption("off");
+  await expect(page.getByRole("slider")).toHaveCount(0);
+
   expect(errors).toEqual([]);
 });
 
@@ -47,6 +53,14 @@ test("version 2 lists what changed since version 1", async ({ page }) => {
     changes.getByRole("button", { name: /kitchen/ }),
   ).toHaveAttribute("aria-current", "true");
   await expect(changes.getByRole("alert")).toHaveCount(0);
+
+  // The removed wall is shown from version 1, which loads hidden.
+  await changes.getByRole("button", { name: /plumbing wall/ }).click();
+  await expect(
+    changes.getByRole("button", { name: /plumbing wall/ }),
+  ).toHaveAttribute("aria-current", "true");
+  await expect(changes.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByLabel("Architecture (previous)")).toHaveCount(0);
 
   expect(errors).toEqual([]);
 });
