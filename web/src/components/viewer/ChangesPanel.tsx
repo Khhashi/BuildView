@@ -7,6 +7,7 @@ import {
   type ComparedObject,
 } from "./change-report";
 import { MakeFindingButton } from "./MakeFindingButton";
+import { usePanelOpen } from "./panel-group";
 import { isWide } from "./screen";
 
 type Props = {
@@ -37,7 +38,7 @@ export function ChangesPanel({
   onShowRemoved,
 }: Props) {
   // Folded on phones at first, and again after choosing, so the model stays visible.
-  const [open, setOpen] = useState(isWide);
+  const [open, setOpen] = usePanelOpen("changes");
   const [active, setActive] = useState<string | null>(null);
   const [missing, setMissing] = useState(false);
   // Only the newest choice may report that its object is missing.

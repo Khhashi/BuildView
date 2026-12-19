@@ -60,7 +60,9 @@ test("from upload to report", async ({ page }) => {
   await page.getByRole("button", { name: "Make a finding" }).click();
   await expect(page.getByText("Saved as finding #1.")).toBeVisible();
 
+  // One panel is open at a time, so open Findings to see the new one.
   const findings = page.getByRole("region", { name: "Findings" });
+  await findings.getByRole("button", { name: /^Findings/ }).click();
   await findings.getByRole("button", { name: /^#1 / }).click();
   await findings.getByLabel("Status").selectOption("in_progress");
   await findings.getByLabel("Comment").fill("Lower the slab by 50 mm.");

@@ -7,6 +7,7 @@ import {
   type ClashReport,
 } from "./clash-report";
 import { MakeFindingButton } from "./MakeFindingButton";
+import { usePanelOpen } from "./panel-group";
 import { isWide } from "./screen";
 
 type Props = {
@@ -32,7 +33,7 @@ export function ClashPanel({
   onExactChange,
 }: Props) {
   // Folded on phones at first, and again after choosing, so the model stays visible.
-  const [open, setOpen] = useState(isWide);
+  const [open, setOpen] = usePanelOpen("clashes");
   const [active, setActive] = useState<number | null>(null);
   const [missing, setMissing] = useState(false);
 

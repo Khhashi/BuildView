@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Changed
 
+- In the 3D view only one panel (clashes, findings, assistant or changes) is open at a time, so the panels no longer cover the model.
 - The 3D view fills the screen below the top bar, with one slim title row instead of a heading and margins around a box.
 - The menu sits in the top bar instead of a side column, so pages and the 3D view use the full width. The logo leads to the front page.
 - The front page shows the sample building as a turning line drawing on a blueprint grid instead of a screenshot. It stands still for people who prefer less motion.

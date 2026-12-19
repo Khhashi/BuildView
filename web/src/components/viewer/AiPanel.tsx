@@ -6,7 +6,7 @@ import {
   type AiEvidence,
   type FindingsApi,
 } from "@/lib/findings-api";
-import { isWide } from "./screen";
+import { usePanelOpen } from "./panel-group";
 
 type Props = {
   api: FindingsApi;
@@ -24,7 +24,7 @@ type Props = {
  */
 export function AiPanel({ api, slug, finding, onEvidence }: Props) {
   const [enabled, setEnabled] = useState(false);
-  const [open, setOpen] = useState(isWide);
+  const [open, setOpen] = usePanelOpen("assistant");
   const [question, setQuestion] = useState("");
   const [aboutFinding, setAboutFinding] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -75,66 +75,68 @@ export function AiPanel({ api, slug, finding, onEvidence }: Props) {
         Ask the AI
         <span aria-hidden>{open ? "▴" : "▾"}</span>
       </button>
-      {open && (
-        <div className="flex flex-col gap-2 overflow-y-auto border-t border-brand-100 px-3 py-2 dark:border-brand-900">
-          <form
-            className="flex flex-col gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (question.trim()) void send(question.trim());
-            }}
-          >
-            <textarea
-              aria-label="Question for the AI"
-              placeholder="Why is this a problem, and what should we check?"
-              rows={2}
-              maxLength={1000}
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              className="resize-y rounded border border-brand-300 bg-transparent px-2 py-1 dark:border-brand-500/50"
-            />
-            {finding !== null && (
-              <label className="flex items-center gap-2 text-xs">
-                <input
-                  type="checkbox"
-                  checked={aboutFinding}
-                  onChange={(e) => setAboutFinding(e.target.checked)}
-                />
-                About finding #{finding}
-              </label>
-            )}
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="submit"
-                disabled={busy || !question.trim()}
-                className="rounded bg-brand-900 px-2.5 py-1 font-medium text-white disabled:opacity-50"
-              >
-                {busy ? "Thinking…" : "Ask"}
-              </button>
-              {finding !== null && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() =>
-                    void send(
-                      "Explain this finding and what the team should check.",
-                    )
-                  }
-                  className="rounded border border-brand-300 px-2.5 py-1 disabled:opacity-50 dark:border-brand-500/50"
-                >
-                  Explain finding #{finding}
-                </button>
-              )}
-            </div>
-          </form>
-          {error && (
-            <p role="alert" className="text-red-700 dark:text-red-400">
-              {error}
-            </p>
+      {/* Kept mounted while closed, so unsaved text survives a switch. */}
+      <div
+        hidden={!open}
+        className="flex flex-col gap-2 overflow-y-auto border-t border-brand-100 px-3 py-2 dark:border-brand-900"
+      >
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (question.trim()) void send(question.trim());
+          }}
+        >
+          <textarea
+            aria-label="Question for the AI"
+            placeholder="Why is this a problem, and what should we check?"
+            rows={2}
+            maxLength={1000}
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            className="resize-y rounded border border-brand-300 bg-transparent px-2 py-1 dark:border-brand-500/50"
+          />
+          {finding !== null && (
+            <label className="flex items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                checked={aboutFinding}
+                onChange={(e) => setAboutFinding(e.target.checked)}
+              />
+              About finding #{finding}
+            </label>
           )}
-          {answer && <AnswerView answer={answer} onEvidence={onEvidence} />}
-        </div>
-      )}
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="submit"
+              disabled={busy || !question.trim()}
+              className="rounded bg-brand-900 px-2.5 py-1 font-medium text-white disabled:opacity-50"
+            >
+              {busy ? "Thinking…" : "Ask"}
+            </button>
+            {finding !== null && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  void send(
+                    "Explain this finding and what the team should check.",
+                  )
+                }
+                className="rounded border border-brand-300 px-2.5 py-1 disabled:opacity-50 dark:border-brand-500/50"
+              >
+                Explain finding #{finding}
+              </button>
+            )}
+          </div>
+        </form>
+        {error && (
+          <p role="alert" className="text-red-700 dark:text-red-400">
+            {error}
+          </p>
+        )}
+        {answer && <AnswerView answer={answer} onEvidence={onEvidence} />}
+      </div>
     </section>
   );
 }
