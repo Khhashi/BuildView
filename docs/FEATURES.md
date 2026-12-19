@@ -32,7 +32,7 @@ The sample project uses a small house from buildingSMART (CC BY 4.0, see [image 
 
 ## Known limits
 
-- **Model size:** uploads are limited to 200 MB, and the free Render plan has 512 MB of memory, so very large models may fail to check. Clash checks and comparisons run while you wait; there is no queue yet. About 5 000 objects take around 10 seconds on 2 CPU cores, 18 000 objects about 40 seconds (see [Testing](TESTING.md#speed)).
+- **Model size:** uploads are limited to 200 MB, and the free Render plan has 512 MB of memory, so very large models may fail to check. Clash checks and comparisons run once per set of versions and are then kept, and the web app starts them right after an upload; the first check of a big model still takes a while. About 5 000 objects take around 10 seconds on 2 CPU cores, 18 000 objects about 40 seconds (see [Testing](TESTING.md#speed)).
 - **Clash check:** the default check compares bounding boxes, so it can list objects that only come close. For team projects, tick **Check the real shapes** in the clash list (slower); built-in samples show the box check only.
 - **Comparison:** only the newest change of one system is compared at a time (the latest version against the one before). Removed objects are shown from the previous version, which loads hidden and adds to the loading time.
 - **Sign-in:** members are found by email, so people must sign in with an account whose email the provider has verified. Some Microsoft work accounts need extra settings (see [Deployment](DEPLOYMENT.md)).

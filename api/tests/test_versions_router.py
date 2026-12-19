@@ -225,3 +225,53 @@ def test_owners_delete_a_project_with_its_files(team, ifc_bytes, storage):
     assert not any(storage.folder.rglob("*.ifc"))
     # The address can be used again.
     assert owner.post("/projects", json={"name": "House", "slug": "house"}).status_code == 201
+
+
+@needs_database
+def test_clash_and_change_results_are_kept_and_reused(migrated, team, monkeypatch):
+    """The second view of the same versions reads the kept result; a new upload
+    gives a new key, so the result is never out of date."""
+    from sqlalchemy import text
+
+    from buildview_api import check_cache, versions_router
+
+    owner, viewer, _ = team
+    upload(owner, (CASES / "structure.ifc").read_bytes(), system="Structure", name="s.ifc")
+    upload(owner, (CASES / "hvac-crossing.ifc").read_bytes(), name="hvac.ifc")
+
+    opened = []
+    real_open = versions_router._open
+    monkeypatch.setattr(
+        versions_router, "_open", lambda *a: opened.append(a[1].system) or real_open(*a)
+    )
+
+    first = viewer.get("/projects/house/clashes").json()
+    assert len(first["clashes"]) == 1
+    assert sorted(opened) == ["HVAC", "Structure"]
+    opened.clear()
+    assert viewer.get("/projects/house/clashes").json() == first
+    assert opened == []
+
+    # Other settings are a different result.
+    exact = viewer.get("/projects/house/clashes?exact=true").json()
+    assert exact["method"] == "exact" and opened
+
+    # A new version changes the key: the clash is gone and the change is listed.
+    upload(owner, (CASES / "hvac-apart.ifc").read_bytes(), name="hvac.ifc")
+    assert viewer.get("/projects/house/clashes").json()["clashes"] == []
+    changes = viewer.get("/projects/house/models/HVAC/changes").json()
+    opened.clear()
+    assert viewer.get("/projects/house/models/HVAC/changes").json() == changes
+    assert opened == []
+
+    with migrated.connect() as connection:
+        assert connection.scalar(text("SELECT count(*) FROM check_results")) == 4
+
+    # Only the newest results are kept.
+    monkeypatch.setattr(check_cache, "KEEP_PER_PROJECT", 2)
+    viewer.get("/projects/house/clashes?tolerance_mm=5")
+    with migrated.connect() as connection:
+        assert connection.scalar(text("SELECT count(*) FROM check_results")) == 2
+    owner.delete("/projects/house?confirm=house")
+    with migrated.connect() as connection:
+        assert connection.scalar(text("SELECT count(*) FROM check_results")) == 0
