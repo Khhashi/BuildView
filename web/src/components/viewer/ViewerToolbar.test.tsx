@@ -69,4 +69,26 @@ describe("ViewerToolbar", () => {
       "could not be saved",
     );
   });
+
+  it("shows icons with a tip for each button", () => {
+    setup();
+    const top = screen.getByRole("button", { name: "Top view" });
+    expect(top.querySelector("svg")).toBeTruthy();
+    expect(top.textContent).toBe("Top view");
+
+    const ortho = screen.getByRole("button", { name: "Orthographic" });
+    expect(ortho.textContent).toBe("Orthographic (off)");
+    fireEvent.click(ortho);
+    expect(ortho.textContent).toBe("Orthographic (on)");
+  });
+
+  it("hides the tips on Escape until focus moves", () => {
+    setup();
+    const toolbar = screen.getByRole("toolbar", { name: "Camera" });
+    const top = screen.getByRole("button", { name: "Top view" });
+    fireEvent.keyDown(top, { key: "Escape" });
+    expect(toolbar.dataset.tips).toBe("off");
+    fireEvent.focus(screen.getByRole("button", { name: "Side view" }));
+    expect(toolbar.dataset.tips).toBe("on");
+  });
 });
