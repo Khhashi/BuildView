@@ -39,7 +39,7 @@ export function ObjectDetailsPanel({ selection, viewer, onClose }: Props) {
   return (
     <aside
       aria-label="Object details"
-      className="absolute inset-x-2 bottom-2 z-10 flex max-h-[55%] flex-col overflow-hidden rounded-md bg-white/95 text-sm shadow-md sm:inset-x-auto sm:top-16 sm:right-2 sm:bottom-auto sm:max-h-[calc(100%-5rem)] sm:w-80 dark:bg-slate-900/95"
+      className="absolute inset-x-2 top-14 z-20 flex max-h-[40%] flex-col overflow-hidden rounded-md bg-white/95 text-sm shadow-md sm:inset-x-auto sm:top-16 sm:right-2 sm:bottom-auto sm:max-h-[calc(100%-5rem)] sm:w-80 dark:bg-slate-900/95"
     >
       <div className="flex items-start gap-2 border-b border-brand-100 p-3 dark:border-brand-900">
         <span
