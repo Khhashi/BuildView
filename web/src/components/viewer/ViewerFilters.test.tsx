@@ -88,4 +88,15 @@ describe("ViewerFilters", () => {
     expect(viewer.setSection).toHaveBeenLastCalledWith("off", 0.2);
     expect(screen.queryByRole("slider")).toBeNull();
   });
+
+  it("folds away behind a Show button on phones", async () => {
+    setup([]);
+    const show = await screen.findByRole("button", { name: "Show" });
+    const before = show.getAttribute("aria-expanded");
+    fireEvent.click(show);
+    expect(show.getAttribute("aria-expanded")).not.toBe(before);
+    expect(
+      document.getElementById(show.getAttribute("aria-controls") ?? ""),
+    ).toBeTruthy();
+  });
 });
