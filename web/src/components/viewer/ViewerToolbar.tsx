@@ -1,10 +1,11 @@
 import { useState } from "react";
 import type { Viewer } from "./engine";
 import { download, imageFileName } from "./snapshot";
+import { ToolbarIcon } from "./ToolbarIcon";
 import { viewNames, views, type Projection } from "./views";
 
 const buttonClass =
-  "rounded px-2 py-1 text-xs font-medium sm:px-2.5 sm:py-1.5 sm:text-sm hover:bg-brand-100 aria-pressed:bg-brand-900 aria-pressed:text-white dark:hover:bg-brand-900/60";
+  "group relative grid h-9 w-9 place-items-center rounded text-brand-900 hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-signal disabled:opacity-50 aria-pressed:bg-brand-900 aria-pressed:text-white dark:text-brand-100 dark:hover:bg-brand-900/60";
 
 type Controls = Pick<
   Viewer,
@@ -48,18 +49,19 @@ export function ViewerToolbar({
       <div
         role="toolbar"
         aria-label="Camera"
-        className="absolute top-2 right-2 z-10 flex flex-wrap justify-end gap-1 rounded-md bg-white/95 p-1 shadow-sm dark:bg-slate-900/95"
+        className="absolute top-2 right-2 z-20 flex items-center gap-0.5 rounded-md bg-white/95 p-1 shadow-sm dark:bg-slate-900/95"
       >
         <button
           type="button"
           className={buttonClass}
+          aria-label="Fit model"
           onClick={() => void viewer.fitAll(true)}
         >
-          Fit model
+          <ToolbarIcon name="fit" tip="Fit model" />
         </button>
         <span
           aria-hidden
-          className="mx-1 w-px bg-brand-100 dark:bg-brand-900"
+          className="mx-1 h-6 w-px bg-brand-100 dark:bg-brand-900"
         />
         {viewNames.map((name) => (
           <button
@@ -69,12 +71,12 @@ export function ViewerToolbar({
             aria-label={`${views[name].label} view`}
             onClick={() => void viewer.setView(name)}
           >
-            {views[name].label}
+            <ToolbarIcon name={name} tip={`${views[name].label} view`} />
           </button>
         ))}
         <span
           aria-hidden
-          className="mx-1 w-px bg-brand-100 dark:bg-brand-900"
+          className="mx-1 h-6 w-px bg-brand-100 dark:bg-brand-900"
         />
         <button
           type="button"
@@ -87,20 +89,27 @@ export function ViewerToolbar({
             )
           }
         >
-          <span className="sm:hidden">Ortho</span>
-          <span className="hidden sm:inline">Orthographic</span>
+          <ToolbarIcon
+            name="orthographic"
+            tip={
+              projection === "Orthographic"
+                ? "Orthographic (on)"
+                : "Orthographic (off)"
+            }
+          />
         </button>
         <span
           aria-hidden
-          className="mx-1 w-px bg-brand-100 dark:bg-brand-900"
+          className="mx-1 h-6 w-px bg-brand-100 dark:bg-brand-900"
         />
         <button
           type="button"
           className={buttonClass}
+          aria-label="Save image"
           disabled={saving}
           onClick={() => void saveImage()}
         >
-          Save image
+          <ToolbarIcon name="save" tip="Save image" />
         </button>
       </div>
       {saveFailed && (

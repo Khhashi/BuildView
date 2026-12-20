@@ -69,4 +69,16 @@ describe("ViewerToolbar", () => {
       "could not be saved",
     );
   });
+
+  it("shows icons with a tip for each button", () => {
+    setup();
+    const top = screen.getByRole("button", { name: "Top view" });
+    expect(top.querySelector("svg")).toBeTruthy();
+    expect(top.textContent).toBe("Top view");
+
+    const ortho = screen.getByRole("button", { name: "Orthographic" });
+    expect(ortho.textContent).toBe("Orthographic (off)");
+    fireEvent.click(ortho);
+    expect(ortho.textContent).toBe("Orthographic (on)");
+  });
 });
