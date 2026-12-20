@@ -35,7 +35,7 @@ export function ToolbarIcon({ name, tip }: { name: IconName; tip: ReactNode }) {
       </svg>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-full right-0 z-20 mt-1 hidden rounded bg-graphite px-2 py-1 text-xs whitespace-nowrap text-white shadow group-hover:block group-focus-visible:block"
+        className="pointer-events-none absolute top-full right-0 z-20 mt-1 hidden rounded bg-graphite px-2 py-1 text-xs whitespace-nowrap text-white shadow group-hover:block group-focus-visible:block group-data-[tips=off]/toolbar:hidden!"
       >
         {tip}
       </span>

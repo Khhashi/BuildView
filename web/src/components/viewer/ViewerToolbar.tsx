@@ -5,7 +5,7 @@ import { ToolbarIcon } from "./ToolbarIcon";
 import { viewNames, views, type Projection } from "./views";
 
 const buttonClass =
-  "group relative grid h-9 w-9 place-items-center rounded text-brand-900 hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-signal disabled:opacity-50 aria-pressed:bg-brand-900 aria-pressed:text-white dark:text-brand-100 dark:hover:bg-brand-900/60";
+  "group relative grid h-9 w-9 place-items-center rounded text-brand-900 hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-brand-900 dark:focus-visible:outline-signal disabled:opacity-50 aria-pressed:bg-brand-900 aria-pressed:text-white dark:text-brand-100 dark:hover:bg-brand-900/60";
 
 type Controls = Pick<
   Viewer,
@@ -24,6 +24,8 @@ export function ViewerToolbar({
   const [projection, setProjection] = useState<Projection>("Perspective");
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  // Escape hides the tips until focus or the pointer moves on (WCAG 1.4.13).
+  const [tipsHidden, setTipsHidden] = useState(false);
 
   async function saveImage() {
     setSaving(true);
@@ -49,7 +51,13 @@ export function ViewerToolbar({
       <div
         role="toolbar"
         aria-label="Camera"
-        className="absolute top-2 right-2 z-20 flex items-center gap-0.5 rounded-md bg-white/95 p-1 shadow-sm dark:bg-slate-900/95"
+        data-tips={tipsHidden ? "off" : "on"}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setTipsHidden(true);
+        }}
+        onFocus={() => setTipsHidden(false)}
+        onPointerLeave={() => setTipsHidden(false)}
+        className="group/toolbar absolute top-2 right-2 z-20 flex items-center gap-0.5 rounded-md bg-white/95 p-1 shadow-sm dark:bg-slate-900/95"
       >
         <button
           type="button"
