@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import distinct, func, select
 from sqlalchemy.orm import Session
 
 from buildview_api.access import Action, NotAllowedError, Role
@@ -27,7 +27,7 @@ from buildview_api.findings import (
     list_findings,
     update_finding,
 )
-from buildview_api.models import Finding
+from buildview_api.models import Finding, ModelVersion
 from buildview_api.projects import (
     SlugTakenError,
     create_project,
@@ -73,6 +73,13 @@ class ProjectOut(BaseModel):
     name: str
     description: str
     role: Role
+
+
+class ProjectSummaryOut(ProjectOut):
+    """A project in the list, with what the project cards show at a glance."""
+
+    systems: int
+    open_findings: int
 
 
 class MemberIn(BaseModel):
@@ -213,12 +220,39 @@ def _finding(session: Session, project_id, number: int) -> Finding:
 # --- Projects ---------------------------------------------------------------
 
 
-@router.get("", response_model=list[ProjectOut])
-def projects(user: CurrentUser, session: DbSession) -> list[ProjectOut]:
-    """Projects you are a member of."""
+@router.get("", response_model=list[ProjectSummaryOut])
+def projects(user: CurrentUser, session: DbSession) -> list[ProjectSummaryOut]:
+    """Projects you are a member of, with how many building systems each has
+    and how many findings are still open or in progress."""
+    mine = my_projects(session, user.email)
+    ids = [p.id for p, _ in mine]
+    systems = dict(
+        session.execute(
+            select(ModelVersion.project_id, func.count(distinct(ModelVersion.system)))
+            .where(ModelVersion.project_id.in_(ids))
+            .group_by(ModelVersion.project_id)
+        ).all()
+    )
+    open_findings = dict(
+        session.execute(
+            select(Finding.project_id, func.count())
+            .where(
+                Finding.project_id.in_(ids),
+                Finding.status.in_(("open", "in_progress")),
+            )
+            .group_by(Finding.project_id)
+        ).all()
+    )
     return [
-        ProjectOut(slug=p.slug, name=p.name, description=p.description, role=role)
-        for p, role in my_projects(session, user.email)
+        ProjectSummaryOut(
+            slug=p.slug,
+            name=p.name,
+            description=p.description,
+            role=role,
+            systems=systems.get(p.id, 0),
+            open_findings=open_findings.get(p.id, 0),
+        )
+        for p, role in mine
     ]
 
 

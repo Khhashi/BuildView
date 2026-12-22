@@ -8,6 +8,7 @@ import {
   type ApiProject,
   type FindingsApi,
 } from "@/lib/findings-api";
+import { fact, ProjectCard } from "@/components/projects/ProjectCard";
 import { useApi } from "@/lib/use-api";
 
 /** Projects the signed-in person is a member of, and a form to start one. */
@@ -82,15 +83,17 @@ export function TeamProjects({ api: given }: { api?: FindingsApi }) {
         <ul className="grid gap-4 sm:grid-cols-2">
           {projects.map((p) => (
             <li key={p.slug}>
-              <Link
+              <ProjectCard
+                heading="h3"
                 href={`/projects/${p.slug}`}
-                className="block h-full rounded-lg border border-brand-100 p-4 transition-colors hover:border-brand-500 dark:border-brand-900"
-              >
-                <h3 className="font-semibold text-brand-900 dark:text-brand-100">
-                  {p.name}
-                </h3>
-                <p className="mt-1 text-sm capitalize opacity-70">{p.role}</p>
-              </Link>
+                name={p.name}
+                description={p.description}
+                tag={p.role}
+                facts={[
+                  fact(p.systems ?? 0, "system", "systems"),
+                  fact(p.open_findings ?? 0, "open finding", "open findings"),
+                ]}
+              />
             </li>
           ))}
         </ul>
