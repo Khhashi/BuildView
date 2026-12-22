@@ -39,6 +39,10 @@ export function DrawingView({
   // Kept apart from `problem`, so a later page that draws fine clears it.
   const [drawProblem, setDrawProblem] = useState(false);
   const [page, setPage] = useState(1);
+  // The PDF page now on the canvas: pins follow it, not the page asked for.
+  const [drawn, setDrawn] = useState<{ pdf: OpenPdf; page: number } | null>(
+    null,
+  );
   const [findings, setFindings] = useState<Finding[]>([]);
   // 1 fits the page to the view's width; the view scrolls when it is larger.
   const [zoom, setZoom] = useState(1);
@@ -105,8 +109,14 @@ export function DrawingView({
       current = false;
     };
   }, [api, slug]);
+  const shownPage =
+    loaded?.kind === "image"
+      ? 1
+      : loaded && drawn?.pdf === loaded.pdf
+        ? drawn.page
+        : null;
   const pinned = findings.filter(
-    (f) => f.pin?.drawing_id === id && f.pin.page === page,
+    (f) => f.pin?.drawing_id === id && f.pin.page === shownPage,
   );
 
   // The width that fits the page: the frame's width without its padding.
@@ -123,8 +133,12 @@ export function DrawingView({
   // Draw the PDF page at the zoomed size, so it stays sharp.
   useEffect(() => {
     if (loaded?.kind !== "pdf" || !canvas.current || !fitWidth) return;
-    void loaded.pdf.draw(page, canvas.current, fitWidth * zoom).then(
-      () => setDrawProblem(false),
+    const pdf = loaded.pdf;
+    void pdf.draw(page, canvas.current, fitWidth * zoom).then(
+      () => {
+        setDrawProblem(false);
+        setDrawn({ pdf, page });
+      },
       () => setDrawProblem(true),
     );
   }, [loaded, page, fitWidth, zoom]);

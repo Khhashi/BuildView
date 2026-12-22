@@ -57,7 +57,8 @@ export function DrawingPins({
             left: `${chosen.pin.x * 100}%`,
             top: `${chosen.pin.y * 100}%`,
           }}
-          className="absolute z-10 mt-5 w-64 -translate-x-1/2 rounded-md bg-white p-3 text-sm shadow-lg dark:bg-slate-900"
+          // Opens towards the middle, so it never sticks out past the edge.
+          className={`absolute z-10 mt-5 w-64 ${chosen.pin.x < 0.5 ? "" : "-translate-x-full"} rounded-md bg-white p-3 text-sm shadow-lg dark:bg-slate-900`}
         >
           <p className="font-semibold">
             #{chosen.number} {chosen.title}

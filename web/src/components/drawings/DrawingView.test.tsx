@@ -192,4 +192,27 @@ describe("DrawingView", () => {
     expect(card.textContent).toContain("#1 Door 1 too narrow");
     expect(card.textContent).toContain("Open");
   });
+
+  it("shows a PDF page's pins only once that page is drawn", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(new ArrayBuffer(4))),
+    );
+    render(
+      <DrawingView
+        slug="house"
+        id="d1"
+        api={fakeApi(
+          [drawing("application/pdf")],
+          [finding(1, 1), finding(2, 2)],
+        )}
+      />,
+    );
+    await screen.findByRole("button", { name: /^Finding 1/ });
+    // Page 2 is still being drawn: page 1 stays on screen, so do its pins.
+    draw.mockReturnValueOnce(new Promise(() => {}));
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.getByRole("button", { name: /^Finding 1/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Finding 2/ })).toBeNull();
+  });
 });
