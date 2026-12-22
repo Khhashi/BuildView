@@ -21,6 +21,7 @@ beforeAll(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  sessionStorage.clear();
 });
 
 function drawing(content_type: Drawing["content_type"]): Drawing {
@@ -214,5 +215,23 @@ describe("DrawingView", () => {
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
     expect(screen.getByRole("button", { name: /^Finding 1/ })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Finding 2/ })).toBeNull();
+  });
+
+  it("keeps the page and zoom after a reload", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(new ArrayBuffer(4))),
+    );
+    sessionStorage.setItem("buildview:drawing:d1:page", "2");
+    sessionStorage.setItem("buildview:drawing:d1:zoom", "1.5");
+    render(
+      <DrawingView
+        slug="house"
+        id="d1"
+        api={fakeApi([drawing("application/pdf")])}
+      />,
+    );
+    await screen.findByRole("img", { name: /page 2 of 3/ });
+    expect(screen.getByText("150 %")).toBeTruthy();
   });
 });
