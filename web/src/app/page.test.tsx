@@ -16,18 +16,20 @@ describe("Home page", () => {
     ).toBeDefined();
 
     expect(
-      screen.getByRole("link", { name: "Open your own model" }).getAttribute("href"),
+      screen
+        .getByRole("link", { name: "Open your own model" })
+        .getAttribute("href"),
     ).toBe("/viewer");
   });
 
   it("explains the current IFC support and planned drawing conversion", () => {
     render(<Home />);
 
+    expect(screen.getByText(/IFC files are supported today/i)).toBeDefined();
     expect(
-      screen.getByText(/IFC files are supported today/i),
-    ).toBeDefined();
-    expect(
-      screen.getByText(/Automatic conversion of PDF and image floor plans is planned/i),
+      screen.getByText(
+        /Automatic conversion of PDF and image floor plans is planned/i,
+      ),
     ).toBeDefined();
   });
 
@@ -35,10 +37,14 @@ describe("Home page", () => {
     render(<Home />);
 
     expect(
-      screen.getByRole("link", { name: /Review model clashes/ }).getAttribute("href"),
+      screen
+        .getByRole("link", { name: /Review model clashes/ })
+        .getAttribute("href"),
     ).toBe("/projects/sample-building");
     expect(
-      screen.getByRole("link", { name: /Compare model versions/ }).getAttribute("href"),
+      screen
+        .getByRole("link", { name: /Compare model versions/ })
+        .getAttribute("href"),
     ).toBe("/projects/sample-building-v2");
   });
 });

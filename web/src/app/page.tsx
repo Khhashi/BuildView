@@ -19,7 +19,7 @@ export default function Home() {
     <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-14 px-5 py-8 sm:px-8 sm:py-12 lg:py-16">
       <section className="blueprint-grid grid items-center gap-6 overflow-hidden rounded-2xl bg-blueprint p-6 text-white sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-4">
         <div>
-          <p className="text-sm font-medium text-brand-200">
+          <p className="text-sm font-medium text-brand-300">
             Your building. Your model. One place to review it.
           </p>
           <h1 className="mt-3 max-w-xl text-4xl font-semibold text-balance sm:text-5xl xl:text-6xl">
@@ -43,9 +43,9 @@ export default function Home() {
               Explore projects
             </Link>
           </div>
-          <p className="mt-4 max-w-md text-sm text-brand-200">
-            IFC files are supported today. Automatic conversion of PDF and
-            image floor plans is planned, but not available yet.
+          <p className="mt-4 max-w-md text-sm text-brand-300">
+            IFC files are supported today. Automatic conversion of PDF and image
+            floor plans is planned, but not available yet.
           </p>
         </div>
         <HeroModel />

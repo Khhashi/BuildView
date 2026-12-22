@@ -11,7 +11,7 @@ export default function ProjectsPage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 p-6">
       <header className="max-w-3xl">
-        <p className="text-sm font-medium text-brand-700 dark:text-brand-300">
+        <p className="text-sm font-medium text-brand-900 dark:text-brand-300">
           Your building, your project
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">
@@ -26,7 +26,7 @@ export default function ProjectsPage() {
 
       <section
         aria-labelledby="own-model-heading"
-        className="rounded-xl border border-brand-200 bg-brand-50/70 p-5 dark:border-brand-800 dark:bg-brand-950/30 sm:p-6"
+        className="rounded-xl border border-brand-100 bg-brand-50/70 p-5 sm:p-6 dark:border-brand-900 dark:bg-brand-900/30"
       >
         <div className="max-w-2xl">
           <h2 id="own-model-heading" className="text-xl font-semibold">
@@ -52,17 +52,23 @@ export default function ProjectsPage() {
         </section>
       )}
 
-      <section aria-labelledby="sample-projects-heading" className="flex flex-col gap-3">
+      <section
+        aria-labelledby="sample-projects-heading"
+        className="flex flex-col gap-3"
+      >
         <div>
           <h2 id="sample-projects-heading" className="text-xl font-semibold">
             Explore sample projects
           </h2>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            These example buildings show how model review and version comparison work.
+            These example buildings show how model review and version comparison
+            work.
           </p>
         </div>
         <ProjectList
-          projects={listProjects().filter((project) => project.models.length > 0)}
+          projects={listProjects().filter(
+            (project) => project.models.length > 0,
+          )}
         />
       </section>
     </div>

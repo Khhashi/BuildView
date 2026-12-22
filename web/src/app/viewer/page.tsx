@@ -15,7 +15,8 @@ export default function ViewerPage() {
         </p>
         <p className="mt-2 max-w-2xl text-sm leading-6 opacity-70">
           Have a PDF or image of a floor plan? Automatic conversion of drawings
-          into 3D is not available yet. BuildView currently opens IFC model files.
+          into 3D is not available yet. BuildView currently opens IFC model
+          files.
         </p>
       </div>
       <LocalFileViewer />
