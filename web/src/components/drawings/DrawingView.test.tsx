@@ -207,6 +207,8 @@ describe("DrawingView", () => {
   });
 
   it("lets editors click a spot to pin a new finding there", async () => {
+    // jsdom has no pointer capture.
+    Element.prototype.setPointerCapture = vi.fn();
     const api = fakeApi([drawing("image/png")], [], "editor");
     render(<DrawingView slug="house" id="d1" api={api} />);
     const place = await screen.findByRole("button", { name: "Pin a finding" });
@@ -238,6 +240,33 @@ describe("DrawingView", () => {
     expect(
       await screen.findByRole("dialog", { name: "Finding 9" }),
     ).toBeTruthy();
+    delete (Element.prototype as Partial<Element>).setPointerCapture;
+  });
+
+  it("lets keyboard users place and move a pin", async () => {
+    const api = fakeApi([drawing("image/png")], [], "editor");
+    render(<DrawingView slug="house" id="d1" api={api} />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Pin a finding" }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Place in the middle" }),
+    );
+    fireEvent.keyDown(screen.getByRole("button", { name: /^Pin position/ }), {
+      key: "ArrowRight",
+      shiftKey: true,
+    });
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "What is wrong here?" }),
+      { target: { value: "Crack" } },
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Save finding" }));
+    await vi.waitFor(() =>
+      expect(api.create).toHaveBeenCalledWith("house", {
+        title: "Crack",
+        pin: { drawing_id: "d1", page: 1, x: expect.closeTo(0.55), y: 0.5 },
+      }),
+    );
   });
 
   it("offers no pinning to viewers", async () => {
