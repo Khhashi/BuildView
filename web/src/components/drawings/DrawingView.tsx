@@ -69,9 +69,10 @@ export function DrawingView({
     if (loaded?.kind !== "pdf" || !frame.current || !canvas.current) return;
     const box = frame.current;
     const target = canvas.current;
+    // The frame's width without its padding (p-4 on each side).
     const draw = () =>
       void loaded.pdf
-        .draw(page, target, box.clientWidth)
+        .draw(page, target, Math.max(box.clientWidth - 32, 100))
         .catch(() => setProblem("Could not draw this page."));
     const sizes = new ResizeObserver(draw);
     sizes.observe(box);
