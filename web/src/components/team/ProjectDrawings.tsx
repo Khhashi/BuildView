@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ApiError,
   formatSize,
@@ -35,13 +35,23 @@ export function ProjectDrawings({
   const [name, setName] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  // Problems reading (the list or a file) and adding are kept apart, so one
+  // clearing does not hide the other.
+  const [readError, setReadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Only the newest list request may set the list.
+  const latest = useRef(0);
 
   const load = useCallback(async () => {
+    const request = ++latest.current;
     try {
-      setDrawings(await api.drawings(slug));
+      const list = await api.drawings(slug);
+      if (request !== latest.current) return;
+      setDrawings(list);
+      setReadError(null);
     } catch (e) {
-      setError(
+      if (request !== latest.current) return;
+      setReadError(
         e instanceof ApiError ? e.message : "Could not load the drawings.",
       );
     }
@@ -60,7 +70,12 @@ export function ProjectDrawings({
     setBusy(true);
     setError(null);
     try {
-      await api.addDrawing(slug, name.trim() || file.name, file);
+      // The API takes names up to 200 characters; the file keeps its own name.
+      await api.addDrawing(
+        slug,
+        (name.trim() || file.name).slice(0, 200),
+        file,
+      );
       setName("");
       setFile(null);
       form.reset();
@@ -75,11 +90,23 @@ export function ProjectDrawings({
   }
 
   async function open(drawing: Drawing) {
+    // Open the tab during the click, before waiting for the link, or the
+    // browser may block it as a pop-up.
+    const tab = window.open("", "_blank");
+    if (!tab) {
+      setReadError(
+        "Your browser blocked the new tab. Allow pop-ups and try again.",
+      );
+      return;
+    }
+    tab.opener = null;
     try {
       const { url } = await api.drawingLink(slug, drawing.id);
-      window.open(url, "_blank", "noopener");
+      tab.location.href = url;
+      setReadError(null);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Could not open it.");
+      tab.close();
+      setReadError(e instanceof ApiError ? e.message : "Could not open it.");
     }
   }
 
@@ -120,6 +147,7 @@ export function ProjectDrawings({
       )}
       {canUpload && (
         <form
+          aria-busy={busy}
           className="mt-3 flex flex-wrap gap-2 text-sm"
           onSubmit={(e) => {
             e.preventDefault();
@@ -132,6 +160,7 @@ export function ProjectDrawings({
             maxLength={200}
             value={name}
             onChange={(e) => setName(e.target.value)}
+            disabled={busy}
             className={`${field} min-w-0 flex-1`}
           />
           <input
@@ -140,6 +169,7 @@ export function ProjectDrawings({
             accept={ACCEPT}
             required
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            disabled={busy}
             className="min-w-0 flex-1 text-sm"
           />
           <button
@@ -151,10 +181,17 @@ export function ProjectDrawings({
           </button>
         </form>
       )}
-      {error && (
-        <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">
-          {error}
-        </p>
+      {[readError, error].map(
+        (message) =>
+          message && (
+            <p
+              key={message}
+              role="alert"
+              className="mt-2 text-sm text-red-700 dark:text-red-300"
+            >
+              {message}
+            </p>
+          ),
       )}
     </section>
   );

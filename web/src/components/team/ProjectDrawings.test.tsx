@@ -76,4 +76,69 @@ describe("ProjectDrawings", () => {
       "PDF, PNG or JPEG",
     );
   });
+
+  it("opens the tab during the click and sends it to the link", async () => {
+    const tab = { opener: {}, location: { href: "" }, close: vi.fn() };
+    const open = vi
+      .spyOn(window, "open")
+      .mockReturnValue(tab as unknown as Window);
+    const api = fakeApi();
+    render(<ProjectDrawings slug="house" canUpload={false} api={api} />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Ground floor plan" }),
+    );
+
+    expect(open).toHaveBeenCalledWith("", "_blank");
+    expect(tab.opener).toBeNull();
+    await vi.waitFor(() =>
+      expect(tab.location.href).toBe("https://files/plan"),
+    );
+    open.mockRestore();
+  });
+
+  it("names a drawing after a long file name without going over 200 characters", async () => {
+    const api = fakeApi([]);
+    render(<ProjectDrawings slug="house" canUpload api={api} />);
+    const file = new File(["%PDF-"], `${"a".repeat(250)}.pdf`);
+    fireEvent.change(await screen.findByLabelText("Drawing file"), {
+      target: { files: [file] },
+    });
+    fireEvent.submit(
+      screen.getByRole("button", { name: "Add drawing" }).closest("form")!,
+    );
+    await vi.waitFor(() => expect(api.addDrawing).toHaveBeenCalled());
+    const [, name, sent] = api.addDrawing.mock.calls[0] as unknown as [
+      string,
+      string,
+      File,
+    ];
+    expect(name).toHaveLength(200);
+    expect(sent).toBe(file);
+  });
+
+  it("keeps the newest list when an older request answers last", async () => {
+    let answerFirst: (list: Drawing[]) => void = () => {};
+    const api = fakeApi();
+    api.drawings
+      .mockImplementationOnce(
+        () => new Promise((resolve) => (answerFirst = resolve)),
+      )
+      .mockResolvedValue([plan]);
+    render(<ProjectDrawings slug="house" canUpload api={api} />);
+    fireEvent.change(screen.getByLabelText("Drawing file"), {
+      target: { files: [new File(["%PDF-"], "plan.pdf")] },
+    });
+    fireEvent.submit(
+      screen.getByRole("button", { name: "Add drawing" }).closest("form")!,
+    );
+    expect(
+      await screen.findByRole("button", { name: "Ground floor plan" }),
+    ).toBeTruthy();
+
+    answerFirst([]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(
+      screen.getByRole("button", { name: "Ground floor plan" }),
+    ).toBeTruthy();
+  });
 });
