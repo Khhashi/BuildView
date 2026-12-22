@@ -26,6 +26,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 - The drawing view keeps its page and zoom after a reload.
 - The model viewer keeps its floor, hidden systems and section cut for each project after a reload.
+- The findings report keeps its status filter, and the model viewer keeps the open panel, after a reload.
 - Findings pinned to a drawing show as numbered pins on their page, coloured by status; a pin opens a short card with the finding.
 - Findings can be pinned to a spot on a drawing (drawing, page and position). Deleting the drawing keeps the finding and drops the pin.
 - Zoom and pan on drawings: buttons, Ctrl + scroll or pinch around the pointer, and drag to move; PDF pages are drawn again at the zoomed size so they stay sharp.

@@ -70,6 +70,18 @@ describe("FindingsReport", () => {
     expect(await screen.findByText("#1 Finding 1")).toBeTruthy();
     expect(screen.getByText(/2 of 2 findings/)).toBeTruthy();
   });
+
+  it("keeps the chosen statuses after a reload", async () => {
+    render(<FindingsReport slug="house" api={api} />);
+    fireEvent.click(await screen.findByLabelText("Closed"));
+    cleanup();
+
+    render(<FindingsReport slug="house" api={api} />);
+    expect(await screen.findByText("#1 Finding 1")).toBeTruthy();
+    expect((screen.getByLabelText("Closed") as HTMLInputElement).checked).toBe(
+      true,
+    );
+  });
 });
 
 describe("FindingsReport signed out", () => {

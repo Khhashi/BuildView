@@ -12,6 +12,7 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
+import { readKept, writeKept } from "@/lib/kept";
 import { isWide } from "./screen";
 
 type Group = {
@@ -29,19 +30,29 @@ const PanelGroupContext = createContext<Group | null>(null);
  */
 export function PanelGroup({
   defaultOpen,
+  keepAs,
   children,
 }: {
   defaultOpen?: string;
+  /** Keeps the open panel after a reload under this name, such as a project. */
+  keepAs?: string;
   children: ReactNode;
 }) {
+  const key = keepAs ? `panel:${keepAs}` : null;
+  // The panel the person chose before a reload, on wide screens only.
+  const [kept] = useState(() => {
+    if (!key || !isWide()) return undefined;
+    const value = readKept<unknown>(key, undefined);
+    return typeof value === "string" || value === null ? value : undefined;
+  });
   const [open, setOpenState] = useState<string | null>(() =>
-    isWide() ? (defaultOpen ?? null) : null,
+    kept !== undefined ? kept : isWide() ? (defaultOpen ?? null) : null,
   );
   // Lists such as clashes arrive after the panels, so until the person opens
   // or closes a panel, follow the default as it changes.
-  const touched = useRef(false);
+  const touched = useRef(kept !== undefined);
   // Also false once a panel opened by itself, such as a linked finding.
-  const followDefault = useRef(true);
+  const followDefault = useRef(kept === undefined);
   useEffect(() => {
     if (followDefault.current && isWide()) setOpenState(defaultOpen ?? null);
   }, [defaultOpen]);
@@ -50,6 +61,10 @@ export function PanelGroup({
     followDefault.current = false;
     setOpenState(next);
   }, []);
+  // Keep what the person chose; defaults and automatic opens are not kept.
+  useEffect(() => {
+    if (key && touched.current) writeKept(key, open);
+  }, [key, open]);
   const openIfUntouched = useCallback((id: string) => {
     if (touched.current) return;
     followDefault.current = false;
