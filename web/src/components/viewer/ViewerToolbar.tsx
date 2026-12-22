@@ -57,7 +57,7 @@ export function ViewerToolbar({
         }}
         onFocus={() => setTipsHidden(false)}
         onPointerLeave={() => setTipsHidden(false)}
-        className="group/toolbar absolute top-2 right-2 z-20 flex items-center gap-0.5 rounded-md bg-white/95 p-1 shadow-sm dark:bg-slate-900/95"
+        className="group/toolbar absolute top-2 right-2 z-30 flex items-center gap-0.5 rounded-md bg-white/95 p-1 shadow-sm dark:bg-slate-900/95"
       >
         <button
           type="button"

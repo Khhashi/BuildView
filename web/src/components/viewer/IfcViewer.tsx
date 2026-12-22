@@ -249,7 +249,9 @@ export default function IfcViewer({
         <PanelGroup
           defaultOpen={changes ? "changes" : clashes ? "clashes" : "findings"}
         >
-          <div className="absolute top-2 left-2 z-10 flex w-72 max-w-[calc(100%-1rem)] flex-col gap-2 max-sm:top-14">
+          {/* On phones the panels sit in a sheet at the bottom, so the model stays
+              visible; each opens upward from its heading. */}
+          <div className="absolute top-2 left-2 z-10 flex w-72 max-w-[calc(100%-1rem)] flex-col gap-2 max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:max-h-[65%] max-sm:w-auto max-sm:max-w-none max-sm:flex-col-reverse max-sm:overflow-y-auto max-sm:rounded-t-xl max-sm:bg-brand-50/95 max-sm:p-2 max-sm:shadow-lg dark:max-sm:bg-slate-950/95">
             <ViewerFilters viewer={viewer} />
             {api && project && (
               <FindingsPanel
