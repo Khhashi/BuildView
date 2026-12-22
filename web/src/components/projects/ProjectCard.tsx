@@ -30,18 +30,13 @@ export function ProjectCard({
   return (
     <Link
       href={href}
-      className="flex h-full flex-col rounded-lg border border-brand-100 bg-white p-4 transition-colors hover:border-brand-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900 dark:border-brand-900 dark:bg-brand-900/20 dark:focus-visible:outline-signal"
+      className="relative flex h-full flex-col rounded-lg border border-brand-100 bg-white p-4 transition-colors hover:border-brand-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900 dark:border-brand-900 dark:bg-brand-900/20 dark:focus-visible:outline-signal"
     >
-      <div className="flex items-start justify-between gap-3">
-        <Heading className="font-semibold text-brand-900 dark:text-brand-100">
-          {name}
-        </Heading>
-        {tag && (
-          <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-xs capitalize dark:bg-brand-900/60">
-            {tag}
-          </span>
-        )}
-      </div>
+      <Heading
+        className={`font-semibold text-brand-900 dark:text-brand-100 ${tag ? "pr-20" : ""}`}
+      >
+        {name}
+      </Heading>
       {description && (
         <p className="mt-1 line-clamp-2 text-sm text-slate-600 dark:text-slate-300">
           {description}
@@ -58,6 +53,12 @@ export function ProjectCard({
           </div>
         ))}
       </dl>
+      {/* Last in reading order, so the link's name starts with the project. */}
+      {tag && (
+        <span className="absolute top-4 right-4 rounded-full bg-brand-50 px-2 py-0.5 text-xs capitalize dark:bg-brand-900/60">
+          {tag}
+        </span>
+      )}
     </Link>
   );
 }

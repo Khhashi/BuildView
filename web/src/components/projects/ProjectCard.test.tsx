@@ -26,7 +26,7 @@ describe("ProjectCard", () => {
         ]}
       />,
     );
-    const link = screen.getByRole("link", { name: /House/ });
+    const link = screen.getByRole("link", { name: /^House Three storeys/ });
     expect(link.getAttribute("href")).toBe("/projects/house");
     expect(link.textContent).toContain("Three storeys");
     expect(link.textContent).toContain("owner");
