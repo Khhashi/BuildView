@@ -10,6 +10,14 @@ import {
 } from "@/lib/findings-api";
 import { useApi } from "@/lib/use-api";
 import { DrawingPins } from "./DrawingPins";
+import {
+  emptyTracing,
+  traceClick,
+  TracePanel,
+  WallLayer,
+  type Tracing,
+} from "./WallTracer";
+import { toPage } from "./walls";
 import { openPdf, type OpenPdf } from "./pdf";
 import { anchoredScroll, stepZoom } from "./zoom";
 
@@ -18,7 +26,7 @@ type Loaded =
   | { kind: "pdf"; drawing: Drawing; pdf: OpenPdf };
 
 const button =
-  "rounded-md border border-brand-300 px-2.5 py-1 hover:bg-brand-50 disabled:opacity-50 dark:border-brand-500/50 dark:hover:bg-brand-900/50";
+  "rounded-md border border-brand-300 px-2.5 py-1 hover:bg-brand-50 disabled:opacity-50 dark:border-brand-500/50 dark:hover:bg-brand-900/50 aria-pressed:bg-brand-900 aria-pressed:text-white";
 
 /** One drawing of a project: a PDF page by page, or an image. */
 export function DrawingView({
@@ -38,6 +46,10 @@ export function DrawingView({
   // Editors can pin a new finding: switch on "Pin a finding", then click a spot.
   const [canEdit, setCanEdit] = useState(false);
   const [placing, setPlacing] = useState(false);
+  // Tracing walls on a floor plan, for this page only.
+  const [tracing, setTracing] = useState<Tracing | null>(null);
+  // Height / width of the drawing, so traced lengths are true both ways.
+  const [aspect, setAspect] = useState(1);
   const [draft, setDraft] = useState<{ x: number; y: number } | null>(null);
   const [title, setTitle] = useState("");
   const [saving, setSaving] = useState(false);
@@ -203,6 +215,18 @@ export function DrawingView({
           {loaded?.drawing.name ?? "Drawing"}
         </h1>
         <div className="ml-auto flex items-center gap-1">
+          <button
+            type="button"
+            className={button}
+            aria-pressed={tracing !== null}
+            onClick={() => {
+              setTracing(tracing ? null : emptyTracing);
+              setPlacing(false);
+              setDraft(null);
+            }}
+          >
+            Trace walls
+          </button>
           {canEdit && (
             <button
               type="button"
@@ -211,6 +235,7 @@ export function DrawingView({
               onClick={() => {
                 setPlacing(!placing);
                 setDraft(null);
+                setTracing(null);
               }}
             >
               {placing ? "Click the drawing…" : "Pin a finding"}
@@ -245,7 +270,10 @@ export function DrawingView({
               type="button"
               className={button}
               disabled={page <= 1}
-              onClick={() => setPage(page - 1)}
+              onClick={() => {
+                setPage(page - 1);
+                setTracing(null);
+              }}
             >
               Previous page
             </button>
@@ -256,16 +284,20 @@ export function DrawingView({
               type="button"
               className={button}
               disabled={page >= pages}
-              onClick={() => setPage(page + 1)}
+              onClick={() => {
+                setPage(page + 1);
+                setTracing(null);
+              }}
             >
               Next page
             </button>
           </div>
         )}
       </div>
+      {tracing && <TracePanel tracing={tracing} onChange={setTracing} />}
       <div
         ref={frame}
-        className={`min-h-0 flex-1 overflow-auto bg-brand-50 p-4 dark:bg-slate-950 ${placing ? "cursor-crosshair" : zoom > 1 ? "cursor-grab active:cursor-grabbing" : ""}`}
+        className={`min-h-0 flex-1 overflow-auto bg-brand-50 p-4 dark:bg-slate-950 ${placing || tracing ? "cursor-crosshair" : zoom > 1 ? "cursor-grab active:cursor-grabbing" : ""}`}
         // Drag to pan.
         onPointerDown={(event) => {
           if (event.button !== 0) return;
@@ -294,10 +326,15 @@ export function DrawingView({
           const clicked = drag.current && !drag.current.moved;
           drag.current = null;
           const rect = sheet.current?.getBoundingClientRect();
-          if (!placing || !clicked || !rect) return;
+          if (!(placing || tracing) || !clicked || !rect) return;
           const x = (event.clientX - rect.left) / rect.width;
           const y = (event.clientY - rect.top) / rect.height;
-          if (x >= 0 && x <= 1 && y >= 0 && y <= 1) setDraft({ x, y });
+          if (x < 0 || x > 1 || y < 0 || y > 1) return;
+          if (tracing) {
+            const ratio = rect.height / rect.width;
+            setAspect(ratio);
+            setTracing(traceClick(tracing, toPage(x, y, ratio)));
+          } else setDraft({ x, y });
         }}
         onPointerCancel={() => (drag.current = null)}
       >
@@ -324,6 +361,7 @@ export function DrawingView({
               />
             )}
             <DrawingPins slug={slug} findings={pinned} initiallyOpen={newest} />
+            {tracing && <WallLayer tracing={tracing} aspect={aspect} />}
             {draft && (
               <form
                 aria-label="New finding"
