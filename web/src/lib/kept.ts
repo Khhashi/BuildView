@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 
 /**
  * Choices kept in this browser tab (sessionStorage), so they survive a reload
@@ -58,21 +58,27 @@ export function writeKept(key: string, value: unknown) {
  * the first render use `initial`, so hydration matches; the kept value follows.
  * `accept` can reject a kept value that is no longer valid. Pass an `initial`
  * that keeps its identity between renders (a constant or a memoised value).
+ * With a `null` key nothing is kept: it is plain state.
  */
 export function useKept<T>(
-  key: string,
+  key: string | null,
   initial: T,
   accept: (value: unknown) => value is T = (v: unknown): v is T =>
     v !== undefined,
 ): [T, (next: T) => void] {
+  const [own, setOwn] = useState(initial);
   const value = useSyncExternalStore(
     subscribe,
     () => {
+      if (key === null) return own;
       const kept = readKept<unknown>(key, initial);
       return accept(kept) ? kept : initial;
     },
-    () => initial,
+    () => (key === null ? own : initial),
   );
-  const set = useCallback((next: T) => writeKept(key, next), [key]);
+  const set = useCallback(
+    (next: T) => (key === null ? setOwn(next) : writeKept(key, next)),
+    [key],
+  );
   return [value, set];
 }

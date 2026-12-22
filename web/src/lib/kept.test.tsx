@@ -2,7 +2,7 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readKept, useKept, writeKept } from "./kept";
 
-function Counter({ name = "count" }: { name?: string }) {
+function Counter({ name = "count" }: { name?: string | null }) {
   const [count, setCount] = useKept(
     name,
     0,
@@ -71,5 +71,13 @@ describe("useKept", () => {
     expect(readKept("count", 0)).toBe(2);
     writeKept("count", undefined);
     expect(sessionStorage.getItem("buildview:count")).toBeNull();
+  });
+
+  it("keeps nothing without a key", () => {
+    render(<Counter name={null} />);
+    const button = screen.getByRole("button");
+    act(() => button.click());
+    expect(button.textContent).toBe("1");
+    expect(sessionStorage.length).toBe(0);
   });
 });
