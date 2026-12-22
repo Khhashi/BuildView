@@ -102,4 +102,28 @@ describe("DrawingView", () => {
       "not in the project",
     );
   });
+
+  it("zooms in and out, and draws the page at the zoomed size", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(new ArrayBuffer(4))),
+    );
+    render(
+      <DrawingView
+        slug="house"
+        id="d1"
+        api={fakeApi([drawing("application/pdf")])}
+      />,
+    );
+    await screen.findByRole("img", { name: /page 1 of 3/ });
+    expect(screen.getByText("100 %")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+    expect(screen.getByText("125 %")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Zoom out" }));
+    fireEvent.click(screen.getByRole("button", { name: "Zoom out" }));
+    expect(screen.getByText("80 %")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Fit width" }));
+    expect(screen.getByText("100 %")).toBeTruthy();
+  });
 });

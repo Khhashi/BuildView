@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ApiError, type Drawing, type FindingsApi } from "@/lib/findings-api";
 import { useApi } from "@/lib/use-api";
 import { openPdf, type OpenPdf } from "./pdf";
+import { anchoredScroll, stepZoom } from "./zoom";
 
 type Loaded =
   | { kind: "image"; drawing: Drawing; url: string }
@@ -27,6 +28,15 @@ export function DrawingView({
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+  // 1 fits the page to the view's width; the view scrolls when it is larger.
+  const [zoom, setZoom] = useState(1);
+  const [fitWidth, setFitWidth] = useState(0);
+  const drag = useRef<{
+    x: number;
+    y: number;
+    left: number;
+    top: number;
+  } | null>(null);
   const frame = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -64,25 +74,63 @@ export function DrawingView({
     };
   }, [api, slug, id]);
 
-  // Draw the PDF page to the frame's width, again when the frame resizes.
+  // The width that fits the page: the frame's width without its padding.
   useEffect(() => {
-    if (loaded?.kind !== "pdf" || !frame.current || !canvas.current) return;
     const box = frame.current;
-    const target = canvas.current;
-    // The frame's width without its padding (p-4 on each side).
-    const draw = () =>
-      void loaded.pdf
-        .draw(page, target, Math.max(box.clientWidth - 32, 100))
-        .catch(() => setProblem("Could not draw this page."));
-    const sizes = new ResizeObserver(draw);
+    if (!box) return;
+    const sizes = new ResizeObserver(() =>
+      setFitWidth(Math.max(box.clientWidth - 32, 100)),
+    );
     sizes.observe(box);
     return () => sizes.disconnect();
-  }, [loaded, page]);
+  }, [loaded]);
+
+  // Draw the PDF page at the zoomed size, so it stays sharp.
+  useEffect(() => {
+    if (loaded?.kind !== "pdf" || !canvas.current || !fitWidth) return;
+    void loaded.pdf
+      .draw(page, canvas.current, fitWidth * zoom)
+      .catch(() => setProblem("Could not draw this page."));
+  }, [loaded, page, fitWidth, zoom]);
+
+  // Ctrl + scroll (and pinch on a trackpad) zooms around the pointer. The
+  // listener is not passive, so the browser does not zoom the whole page too.
+  const onWheel = useEffectEvent((event: WheelEvent, box: HTMLElement) => {
+    if (!event.ctrlKey) return;
+    event.preventDefault();
+    const rect = box.getBoundingClientRect();
+    zoomTo(stepZoom(zoom, event.deltaY < 0 ? 1 : -1), {
+      x: event.clientX - rect.left,
+      y: event.clientY - rect.top,
+    });
+  });
+  useEffect(() => {
+    const box = frame.current;
+    if (!box) return;
+    const listener = (event: WheelEvent) => onWheel(event, box);
+    box.addEventListener("wheel", listener, { passive: false });
+    return () => box.removeEventListener("wheel", listener);
+  }, [loaded]);
+
+  /** Zooms to `next`, keeping the point under the pointer (or the middle) still. */
+  function zoomTo(next: number, point?: { x: number; y: number }) {
+    const box = frame.current;
+    if (!box || next === zoom) return;
+    const at = point ?? { x: box.clientWidth / 2, y: box.clientHeight / 2 };
+    const scroll = anchoredScroll(
+      { left: box.scrollLeft, top: box.scrollTop },
+      at,
+      zoom,
+      next,
+    );
+    setZoom(next);
+    requestAnimationFrame(() => box.scrollTo(scroll));
+  }
 
   const pages = loaded?.kind === "pdf" ? loaded.pdf.pages : 1;
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex min-h-11 flex-wrap items-center gap-2 border-b border-brand-100 bg-white px-4 py-1.5 text-sm dark:border-blueprint-line dark:bg-blueprint">
         <Link
           href={`/projects/${slug}`}
@@ -96,8 +144,32 @@ export function DrawingView({
         <h1 className="truncate font-semibold">
           {loaded?.drawing.name ?? "Drawing"}
         </h1>
+        <div className="ml-auto flex items-center gap-1">
+          <button
+            type="button"
+            className={button}
+            aria-label="Zoom out"
+            onClick={() => zoomTo(stepZoom(zoom, -1))}
+          >
+            −
+          </button>
+          <span className="w-12 text-center tabular-nums" aria-live="polite">
+            {Math.round(zoom * 100)} %
+          </span>
+          <button
+            type="button"
+            className={button}
+            aria-label="Zoom in"
+            onClick={() => zoomTo(stepZoom(zoom, 1))}
+          >
+            +
+          </button>
+          <button type="button" className={button} onClick={() => zoomTo(1)}>
+            Fit width
+          </button>
+        </div>
         {pages > 1 && (
-          <div className="ml-auto flex items-center gap-2">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               className={button}
@@ -122,7 +194,28 @@ export function DrawingView({
       </div>
       <div
         ref={frame}
-        className="flex-1 overflow-auto bg-brand-50 p-4 dark:bg-slate-950"
+        className={`min-h-0 flex-1 overflow-auto bg-brand-50 p-4 dark:bg-slate-950 ${zoom > 1 ? "cursor-grab active:cursor-grabbing" : ""}`}
+        // Drag to pan.
+        onPointerDown={(event) => {
+          if (event.button !== 0) return;
+          const box = event.currentTarget;
+          drag.current = {
+            x: event.clientX,
+            y: event.clientY,
+            left: box.scrollLeft,
+            top: box.scrollTop,
+          };
+          box.setPointerCapture(event.pointerId);
+        }}
+        onPointerMove={(event) => {
+          if (!drag.current) return;
+          event.currentTarget.scrollTo({
+            left: drag.current.left - (event.clientX - drag.current.x),
+            top: drag.current.top - (event.clientY - drag.current.y),
+          });
+        }}
+        onPointerUp={() => (drag.current = null)}
+        onPointerCancel={() => (drag.current = null)}
       >
         {problem && <p role="alert">{problem}</p>}
         {!loaded && !problem && <p className="opacity-75">Loading…</p>}
@@ -131,7 +224,9 @@ export function DrawingView({
           <img
             src={loaded.url}
             alt={loaded.drawing.name}
-            className="mx-auto max-w-full bg-white shadow-sm"
+            draggable={false}
+            style={fitWidth ? { width: fitWidth * zoom } : undefined}
+            className="mx-auto block max-w-none bg-white shadow-sm select-none"
           />
         )}
         {loaded?.kind === "pdf" && (
