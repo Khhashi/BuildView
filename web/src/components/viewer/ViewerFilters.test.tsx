@@ -8,9 +8,12 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ViewerFilters } from "./ViewerFilters";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  sessionStorage.clear();
+});
 
-function setup(floors: string[], systems = ["Architecture"]) {
+function setup(floors: string[], systems = ["Architecture"], keepAs?: string) {
   const viewer = {
     listFloors: vi.fn(async () => floors),
     showFloor: vi.fn(async () => {}),
@@ -18,7 +21,7 @@ function setup(floors: string[], systems = ["Architecture"]) {
     setSystemVisible: vi.fn(async () => {}),
     setSection: vi.fn(),
   };
-  render(<ViewerFilters viewer={viewer} />);
+  render(<ViewerFilters viewer={viewer} keepAs={keepAs} />);
   return viewer;
 }
 
@@ -98,5 +101,44 @@ describe("ViewerFilters", () => {
     expect(
       document.getElementById(show.getAttribute("aria-controls") ?? ""),
     ).toBeTruthy();
+  });
+
+  it("keeps the filters for a project after a reload", async () => {
+    let viewer = setup(
+      ["00 Ground", "01 First"],
+      ["Architecture", "Plumbing"],
+      "house",
+    );
+    fireEvent.change(await screen.findByRole("combobox", { name: "Floor" }), {
+      target: { value: "01 First" },
+    });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Plumbing" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Section" }), {
+      target: { value: "front" },
+    });
+    cleanup();
+
+    viewer = setup(
+      ["00 Ground", "01 First"],
+      ["Architecture", "Plumbing"],
+      "house",
+    );
+    const floor = await screen.findByRole("combobox", { name: "Floor" });
+    expect((floor as HTMLSelectElement).value).toBe("01 First");
+    expect(viewer.showFloor).toHaveBeenCalledWith("01 First");
+    expect(
+      (screen.getByRole("checkbox", { name: "Plumbing" }) as HTMLInputElement)
+        .checked,
+    ).toBe(false);
+    expect(viewer.setSystemVisible).toHaveBeenCalledWith("Plumbing", false);
+    expect(viewer.setSection).toHaveBeenCalledWith("front", 0.5);
+  });
+
+  it("keeps nothing without a project", async () => {
+    setup(["00 Ground"]);
+    fireEvent.change(await screen.findByRole("combobox", { name: "Floor" }), {
+      target: { value: "00 Ground" },
+    });
+    expect(sessionStorage.length).toBe(0);
   });
 });
