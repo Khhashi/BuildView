@@ -24,6 +24,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Projects can hold PDF, PNG and JPEG drawings (up to 50 MB): editors upload and delete them, members list them and open them through short-lived links.
 - `GET /projects` includes how many building systems each project has and how many findings are still open or in progress.
 - "Save image" in the 3D viewer saves what the view shows as a PNG, named after the project and the day.
 - Section tool in the 3D view: cut the model horizontally, front to back or side to side, and move the cut with a slider.

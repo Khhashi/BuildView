@@ -17,16 +17,18 @@ def ifc_file_name(file: UploadFile) -> str:
     return name
 
 
-async def save_with_limit(file: UploadFile, path: Path) -> None:
-    """Copies the upload to disk and stops as soon as it is too big."""
+async def save_with_limit(file: UploadFile, path: Path, max_bytes: int | None = None) -> None:
+    """Copies the upload to disk and stops as soon as it is too big. The limit is
+    the IFC limit unless another is given."""
+    max_bytes = MAX_UPLOAD_BYTES if max_bytes is None else max_bytes
     written = 0
     with path.open("wb") as out:
         while chunk := await file.read(CHUNK_BYTES):
             written += len(chunk)
-            if written > MAX_UPLOAD_BYTES:
+            if written > max_bytes:
                 raise HTTPException(
                     status.HTTP_413_CONTENT_TOO_LARGE,
-                    f"Files must be {MAX_UPLOAD_BYTES // (1024 * 1024)} MB or smaller.",
+                    f"Files must be {max_bytes // (1024 * 1024)} MB or smaller.",
                 )
             out.write(chunk)
     if written == 0:

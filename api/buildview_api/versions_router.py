@@ -24,7 +24,7 @@ from buildview_api.compare import model_objects
 from buildview_api.db import get_session
 from buildview_api.ifc_reader import IfcReadError, open_ifc, summarize_file
 from buildview_api.links import LINK_SECONDS
-from buildview_api.models import ModelVersion
+from buildview_api.models import Drawing, ModelVersion
 from buildview_api.models_router import VersionDiffOut, version_diff
 from buildview_api.projects import project_for
 from buildview_api.storage import ModelStorage, SignedLinks, app_storage
@@ -35,6 +35,7 @@ files_router = APIRouter(tags=["model versions"])
 
 DbSession = Annotated[Session, Depends(get_session)]
 IFC_CONTENT_TYPE = "application/x-step"
+FILE_TYPES = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg"}
 
 
 def get_storage() -> ModelStorage:
@@ -201,8 +202,12 @@ def signed_file(
         data = storage.get(key)
     except KeyError as error:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found.") from error
+    # Stored drawings end in their type's file ending; everything else is IFC.
+    media_type = FILE_TYPES.get(Path(key).suffix.lower(), IFC_CONTENT_TYPE)
     return Response(
-        data, media_type=IFC_CONTENT_TYPE, headers={"Cache-Control": "private, max-age=300"}
+        data,
+        media_type=media_type,
+        headers={"Cache-Control": "private, max-age=300", "X-Content-Type-Options": "nosniff"},
     )
 
 
@@ -305,8 +310,8 @@ def delete_project(
     storage: Storage,
     confirm: Annotated[str, Query(max_length=80)],
 ) -> Response:
-    """Deletes the project with its members, findings, versions and stored model
-    files. Owners only. `confirm` must repeat the slug, so a slip cannot do it."""
+    """Deletes the project with its members, findings, versions, drawings and
+    stored files. Owners only. `confirm` must repeat the slug, so a slip cannot do it."""
     project = _project(session, slug, user.email, Action.DELETE_PROJECT)
     if confirm != project.slug:
         raise HTTPException(
@@ -316,7 +321,7 @@ def delete_project(
         session.scalars(
             select(ModelVersion.storage_key).where(ModelVersion.project_id == project.id)
         )
-    )
+    ) + list(session.scalars(select(Drawing.storage_key).where(Drawing.project_id == project.id)))
     session.delete(project)
     session.commit()
     # Files go after the rows, so a failure here leaves only unused files behind.
