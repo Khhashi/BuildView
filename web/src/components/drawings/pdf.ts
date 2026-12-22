@@ -10,6 +10,10 @@ export type OpenPdf = {
   close: () => void;
 };
 
+/** Canvas limits that hold in current browsers (Safari is the smallest). */
+const MAX_SIDE = 16384;
+const MAX_AREA = 16_777_216;
+
 export async function openPdf(data: ArrayBuffer): Promise<OpenPdf> {
   // pdf.js is large, so it loads only when a PDF is opened.
   const pdfjs = await import("pdfjs-dist");
@@ -59,10 +63,16 @@ export async function openPdf(data: ArrayBuffer): Promise<OpenPdf> {
       if (mine !== generation || closed) return;
       drawing?.cancel();
       const unscaled = page.getViewport({ scale: 1 });
-      const ratio = window.devicePixelRatio || 1;
-      const viewport = page.getViewport({
-        scale: (width / unscaled.width) * ratio,
-      });
+      const scale = width / unscaled.width;
+      // Browsers refuse very large canvases, so at high zoom the page is
+      // drawn with fewer pixels per CSS pixel rather than not at all.
+      const ratio = Math.min(
+        window.devicePixelRatio || 1,
+        MAX_SIDE / (unscaled.width * scale),
+        MAX_SIDE / (unscaled.height * scale),
+        Math.sqrt(MAX_AREA / (unscaled.width * unscaled.height * scale ** 2)),
+      );
+      const viewport = page.getViewport({ scale: scale * ratio });
       canvas.width = Math.floor(viewport.width);
       canvas.height = Math.floor(viewport.height);
       canvas.style.width = `${Math.floor(viewport.width / ratio)}px`;
