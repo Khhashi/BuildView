@@ -18,7 +18,7 @@ import {
   type Tracing,
 } from "./WallTracer";
 import { WallPreview } from "./WallPreview";
-import { toPage, wallBoxes } from "./walls";
+import { toPage, wallBoxes, wallsInMetres } from "./walls";
 import { openPdf, type OpenPdf } from "./pdf";
 import { anchoredScroll, stepZoom } from "./zoom";
 
@@ -126,6 +126,21 @@ export function DrawingView({
       current = false;
     };
   }, [api, slug]);
+
+  /** Saves the traced walls as the next Architecture version. */
+  async function saveTraced(height: number, thickness: number) {
+    if (!tracing?.scale) throw new Error("Set the scale first.");
+    const version = await api.saveTraced(slug, {
+      walls: wallsInMetres(tracing.walls, tracing.scale),
+      height,
+      thickness,
+      drawing_name: loaded?.drawing.name ?? "floor plan",
+    });
+    return {
+      href: `/projects/${slug}/model`,
+      label: `${version.system} version ${version.version}`,
+    };
+  }
 
   async function savePin() {
     if (!draft || !title.trim()) return;
@@ -310,7 +325,11 @@ export function DrawingView({
         />
       )}
       {show3d && tracing?.scale && (
-        <WallPreview boxes={boxes} onClose={() => setShow3d(false)} />
+        <WallPreview
+          boxes={boxes}
+          onClose={() => setShow3d(false)}
+          onSave={canEdit ? saveTraced : undefined}
+        />
       )}
       <div
         ref={frame}

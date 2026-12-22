@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { WallBox } from "./walls";
 
@@ -14,15 +15,41 @@ const field =
 export function WallPreview({
   boxes,
   onClose,
+  onSave,
 }: {
   boxes: WallBox[];
   onClose: () => void;
+  /** Saves the walls as a model with these sizes in metres; editors only. */
+  onSave?: (
+    height: number,
+    thickness: number,
+  ) => Promise<{ href: string; label: string }>;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const scene = useRef<Scene | null>(null);
   const [height, setHeight] = useState(2.5);
   const [thickness, setThickness] = useState(20);
   const [failed, setFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState<{ href: string; label: string } | null>(
+    null,
+  );
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  async function save() {
+    if (!onSave) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      setSaved(await onSave(height, thickness / 100));
+    } catch (e) {
+      setSaveError(
+        e instanceof Error ? e.message : "Could not save the model.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
   // The sizes in metres, for the scene to use once it has loaded.
   const sizes = useRef({ height: 2.5, thickness: 0.2 });
 
@@ -86,13 +113,35 @@ export function WallPreview({
           />
           cm
         </label>
-        <button
-          type="button"
-          onClick={onClose}
-          className="ml-auto rounded-md border border-brand-300 px-2.5 py-1"
-        >
-          Close
-        </button>
+        <div className="ml-auto flex items-center gap-3">
+          {saved && (
+            <Link href={saved.href} className="underline underline-offset-4">
+              Saved as {saved.label}. Open the 3D model
+            </Link>
+          )}
+          {saveError && (
+            <span role="alert" className="text-red-700 dark:text-red-300">
+              {saveError}
+            </span>
+          )}
+          {onSave && !saved && (
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void save()}
+              className="rounded-md bg-brand-900 px-2.5 py-1 font-medium text-white disabled:opacity-60"
+            >
+              {saving ? "Saving…" : "Save as model"}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-md border border-brand-300 px-2.5 py-1"
+          >
+            Close
+          </button>
+        </div>
       </div>
       {failed && (
         <p role="alert" className="p-4">
