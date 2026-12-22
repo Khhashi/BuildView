@@ -3,11 +3,13 @@
 import pytest
 from fastapi import Request
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.orm import sessionmaker
 
 from buildview_api.auth import User, current_user
 from buildview_api.db import get_session
 from buildview_api.main import app
+from buildview_api.models import ModelVersion, Project
 from tests.conftest import needs_database
 
 GUID_A = "2O2Fr$t4X7Zf8NOew3FLOH"
@@ -58,7 +60,7 @@ def test_the_maker_owns_the_project_and_others_cannot_see_it(as_user):
 
     project = make_project(owner)
     assert project == {"slug": "house", "name": "House", "description": "", "role": "owner"}
-    assert [p["slug"] for p in owner.get("/projects").json()] == ["house"]
+    assert owner.get("/projects").json() == [{**project, "systems": 0, "open_findings": 0}]
 
     assert stranger.get("/projects").json() == []
     assert stranger.get("/projects/house").status_code == 404
@@ -250,3 +252,38 @@ def test_the_maker_or_an_owner_deletes_a_finding(as_user):
     # Numbers are not reused.
     made = owner.post("/projects/house/findings", json={"title": "New"}).json()
     assert made["number"] == 3
+
+
+@needs_database
+def test_the_project_list_counts_systems_and_open_findings(as_user, migrated):
+    owner = as_user("owner@example.com")
+    make_project(owner)
+    make_project(owner, slug="empty")
+    for title in ("Pipe in wall", "Duct in beam", "Old note"):
+        made = owner.post(
+            "/projects/house/findings",
+            json={"title": title, "objects": [{"system": "HVAC", "guid": GUID_A}]},
+        )
+        assert made.status_code == 201, made.text
+    for number, status in ((2, "in_progress"), (3, "closed")):
+        changed = owner.patch(f"/projects/house/findings/{number}", json={"status": status})
+        assert changed.status_code == 200, changed.text
+    with sessionmaker(migrated)() as session:
+        house = session.scalar(select(Project).where(Project.slug == "house"))
+        assert house is not None
+        for system, version in (("HVAC", 1), ("HVAC", 2), ("Architecture", 1)):
+            session.add(
+                ModelVersion(
+                    project_id=house.id,
+                    system=system,
+                    version=version,
+                    file_name=f"{system}.ifc",
+                    size_bytes=1,
+                    storage_key=f"{system}-{version}",
+                    uploaded_by="owner@example.com",
+                )
+            )
+        session.commit()
+
+    counts = {p["slug"]: (p["systems"], p["open_findings"]) for p in owner.get("/projects").json()}
+    assert counts == {"house": (2, 2), "empty": (0, 0)}

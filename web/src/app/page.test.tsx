@@ -5,33 +5,41 @@ import Home from "./page";
 afterEach(cleanup);
 
 describe("Home page", () => {
-  it("shows what you can do with BuildView", () => {
+  it("makes opening your own building model the primary action", () => {
     render(<Home />);
 
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Review building models in 3D",
+        name: "Bring your building into 3D",
       }),
     ).toBeDefined();
-  });
 
-  it("links to the viewer and project list", () => {
-    render(<Home />);
-
-    expect(
-      screen.getByRole("link", { name: "Open IFC files" }).getAttribute("href"),
-    ).toBe("/viewer");
     expect(
       screen
-        .getByRole("link", { name: "Browse projects" })
+        .getByRole("link", { name: "Open your own model" })
         .getAttribute("href"),
-    ).toBe("/projects");
+    ).toBe("/viewer");
   });
 
-  it("links directly to the sample projects", () => {
+  it("explains the current IFC support and planned drawing conversion", () => {
     render(<Home />);
 
+    expect(screen.getByText(/IFC files are supported today/i)).toBeDefined();
+    expect(
+      screen.getByText(
+        /Automatic conversion of PDF and image floor plans is planned/i,
+      ),
+    ).toBeDefined();
+    expect(screen.getByText(/but not available yet/i)).toBeDefined();
+  });
+
+  it("keeps sample projects available as examples", () => {
+    render(<Home />);
+
+    expect(
+      screen.getByText(/Sample projects are here to demonstrate the tools/i),
+    ).toBeDefined();
     expect(
       screen
         .getByRole("link", { name: /Review model clashes/ })

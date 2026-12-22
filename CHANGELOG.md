@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Changed
 
+- Project cards show what each project holds: the number of building systems, and for team projects the open findings and your role.
 - On phones the 3D view's panels sit in a sheet at the bottom and the floor, system and section filters fold away behind "Show", so the model stays visible. Object details open at the top.
 - The 3D view toolbar uses icons with a short tip on hover and keyboard focus, so it fits on one row, also on phones.
 - In the 3D view only one panel (clashes, findings, assistant or changes) is open at a time, so the panels no longer cover the model.
@@ -24,6 +25,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 ### Added
 
 - Projects can hold PDF, PNG and JPEG drawings (up to 50 MB): editors upload and delete them, members list them and open them through short-lived links.
+- `GET /projects` includes how many building systems each project has and how many findings are still open or in progress.
 - "Save image" in the 3D viewer saves what the view shows as a PNG, named after the project and the day.
 - Section tool in the 3D view: cut the model horizontally, front to back or side to side, and move the cut with a slider.
 - Removed objects in a version comparison can be shown in 3D: the previous version loads hidden, and choosing a removed object shows just that object from it, in red.
