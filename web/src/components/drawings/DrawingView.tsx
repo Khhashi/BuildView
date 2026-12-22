@@ -2,8 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { ApiError, type Drawing, type FindingsApi } from "@/lib/findings-api";
+import {
+  ApiError,
+  type Drawing,
+  type Finding,
+  type FindingsApi,
+} from "@/lib/findings-api";
 import { useApi } from "@/lib/use-api";
+import { DrawingPins } from "./DrawingPins";
 import { openPdf, type OpenPdf } from "./pdf";
 import { anchoredScroll, stepZoom } from "./zoom";
 
@@ -28,6 +34,7 @@ export function DrawingView({
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+  const [findings, setFindings] = useState<Finding[]>([]);
   // 1 fits the page to the view's width; the view scrolls when it is larger.
   const [zoom, setZoom] = useState(1);
   const [fitWidth, setFitWidth] = useState(0);
@@ -73,6 +80,21 @@ export function DrawingView({
       pdf?.close();
     };
   }, [api, slug, id]);
+
+  // Findings pinned to this drawing. Without them the drawing still shows.
+  useEffect(() => {
+    let current = true;
+    api
+      .list(slug)
+      .then((list) => current && setFindings(list))
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [api, slug]);
+  const pinned = findings.filter(
+    (f) => f.pin?.drawing_id === id && f.pin.page === page,
+  );
 
   // The width that fits the page: the frame's width without its padding.
   useEffect(() => {
@@ -219,23 +241,28 @@ export function DrawingView({
       >
         {problem && <p role="alert">{problem}</p>}
         {!loaded && !problem && <p className="opacity-75">Loading…</p>}
-        {loaded?.kind === "image" && (
-          // eslint-disable-next-line @next/next/no-img-element -- a private, short-lived link
-          <img
-            src={loaded.url}
-            alt={loaded.drawing.name}
-            draggable={false}
-            style={fitWidth ? { width: fitWidth * zoom } : undefined}
-            className="mx-auto block max-w-none bg-white shadow-sm select-none"
-          />
-        )}
-        {loaded?.kind === "pdf" && (
-          <canvas
-            ref={canvas}
-            role="img"
-            aria-label={`${loaded.drawing.name}, page ${page} of ${pages}`}
-            className="mx-auto block bg-white shadow-sm"
-          />
+        {loaded && (
+          // Exactly as large as the drawing, so pins sit where they belong.
+          <div className="relative mx-auto w-fit">
+            {loaded.kind === "image" ? (
+              // eslint-disable-next-line @next/next/no-img-element -- a private, short-lived link
+              <img
+                src={loaded.url}
+                alt={loaded.drawing.name}
+                draggable={false}
+                style={fitWidth ? { width: fitWidth * zoom } : undefined}
+                className="block max-w-none bg-white shadow-sm select-none"
+              />
+            ) : (
+              <canvas
+                ref={canvas}
+                role="img"
+                aria-label={`${loaded.drawing.name}, page ${page} of ${pages}`}
+                className="block bg-white shadow-sm"
+              />
+            )}
+            <DrawingPins slug={slug} findings={pinned} />
+          </div>
         )}
       </div>
     </div>

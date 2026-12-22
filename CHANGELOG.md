@@ -24,6 +24,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Findings pinned to a drawing show as numbered pins on their page, coloured by status; a pin opens a short card with the finding.
 - Zoom and pan on drawings: buttons, Ctrl + scroll or pinch around the pointer, and drag to move; PDF pages are drawn again at the zoomed size so they stay sharp.
 - Drawings open on their own page in BuildView: PDFs are drawn in the browser with pdf.js, page by page, and images are shown as they are.
 - Team project pages list the project's drawings, and editors can add a PDF, PNG or JPEG drawing there.
