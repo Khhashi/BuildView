@@ -21,12 +21,13 @@ export function distance(a: Point, b: Point) {
 
 /**
  * The scale from a line drawn over something whose real length is known, such
- * as a dimension line. Null if the line is too short or the length is not a
- * positive number.
+ * as a dimension line. Null if the line is too short, or the line or length
+ * is not a finite, positive number.
  */
 export function scaleFrom(a: Point, b: Point, metres: number): Scale | null {
   const units = distance(a, b);
-  if (!(metres > 0) || units < 0.002) return null;
+  if (!Number.isFinite(metres) || metres <= 0) return null;
+  if (!Number.isFinite(units) || !(units >= 0.002)) return null;
   return { metresPerUnit: metres / units };
 }
 
