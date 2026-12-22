@@ -62,6 +62,14 @@ def drawing_out(row: Drawing) -> DrawingOut:
     )
 
 
+def _forget(storage: Storage, key: str) -> None:
+    """Removes a file that was half written or has no row, if it can."""
+    try:
+        storage.delete(key)
+    except Exception:  # noqa: BLE001, S110 - the first error is the one to report
+        pass
+
+
 @router.post("", response_model=DrawingOut, status_code=status.HTTP_201_CREATED)
 async def upload_drawing(
     slug: str,
@@ -90,7 +98,13 @@ async def upload_drawing(
             status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Drawings must be PDF, PNG or JPEG files."
         )
     key = f"projects/{project.id}/drawings/{uuid.uuid4()}{KINDS[content_type][0]}"
-    storage.put(key, data, content_type)
+    try:
+        storage.put(key, data, content_type)
+    except Exception as error:
+        _forget(storage, key)
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "Could not store the drawing. Try again."
+        ) from error
     row = Drawing(
         project_id=project.id,
         name=name,
@@ -105,7 +119,7 @@ async def upload_drawing(
         session.commit()
     except Exception:
         session.rollback()
-        storage.delete(key)
+        _forget(storage, key)
         raise
     session.refresh(row)
     return drawing_out(row)
@@ -149,8 +163,13 @@ def delete_drawing(
     """Removes a drawing and its file. Editors and owners."""
     project = _project(session, slug, user.email, Action.UPLOAD)
     row = _drawing(session, project.id, drawing_id)
-    key = row.storage_key
+    # The file goes first: if that fails, the row is still there to try again.
+    try:
+        storage.delete(row.storage_key)
+    except Exception as error:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "Could not remove the drawing. Try again."
+        ) from error
     session.delete(row)
     session.commit()
-    storage.delete(key)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

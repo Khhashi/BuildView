@@ -46,6 +46,9 @@ export type ApiProject = {
   name: string;
   description: string;
   role: Role;
+  /** Only in the project list. */
+  systems?: number;
+  open_findings?: number;
 };
 export type ProjectMember = { email: string; role: Role };
 
