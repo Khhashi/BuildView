@@ -124,9 +124,12 @@ export function WallLayer({
 export function TracePanel({
   tracing,
   onChange,
+  onShow3d,
 }: {
   tracing: Tracing;
   onChange: (next: Tracing) => void;
+  /** Shows the walls in 3D. */
+  onShow3d?: () => void;
 }) {
   const [metres, setMetres] = useState("");
   const { scale, walls, scaleLine } = tracing;
@@ -229,6 +232,16 @@ export function TracePanel({
             >
               New scale
             </button>
+            {onShow3d && (
+              <button
+                type="button"
+                disabled={walls.length === 0}
+                onClick={onShow3d}
+                className="rounded-md bg-brand-900 px-2.5 py-1 font-medium text-white disabled:opacity-50"
+              >
+                Show in 3D
+              </button>
+            )}
           </div>
         </>
       )}

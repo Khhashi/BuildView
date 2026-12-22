@@ -1,0 +1,105 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { WallBox } from "./walls";
+
+type Scene = Awaited<ReturnType<typeof load>>;
+const load = async (container: HTMLElement, boxes: WallBox[]) =>
+  (await import("./wall-scene")).drawWalls(container, boxes);
+
+const field =
+  "w-20 rounded-md border border-brand-500 bg-transparent px-2 py-1 tabular-nums";
+
+/** The traced walls standing in 3D, with their height and thickness. */
+export function WallPreview({
+  boxes,
+  onClose,
+}: {
+  boxes: WallBox[];
+  onClose: () => void;
+}) {
+  const container = useRef<HTMLDivElement>(null);
+  const scene = useRef<Scene | null>(null);
+  const [height, setHeight] = useState(2.5);
+  const [thickness, setThickness] = useState(20);
+  const [failed, setFailed] = useState(false);
+  // The sizes in metres, for the scene to use once it has loaded.
+  const sizes = useRef({ height: 2.5, thickness: 0.2 });
+
+  useEffect(() => {
+    sizes.current = { height, thickness: thickness / 100 };
+    scene.current?.build(height, thickness / 100);
+  }, [height, thickness]);
+
+  useEffect(() => {
+    let current = true;
+    if (!container.current) return;
+    load(container.current, boxes)
+      .then((made) => {
+        if (!current) return made.dispose();
+        scene.current = made;
+        made.build(sizes.current.height, sizes.current.thickness);
+      })
+      .catch(() => current && setFailed(true));
+    return () => {
+      current = false;
+      scene.current?.dispose();
+      scene.current = null;
+    };
+  }, [boxes]);
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Walls in 3D"
+      onKeyDown={(event) => event.key === "Escape" && onClose()}
+      onPointerDown={(event) => event.stopPropagation()}
+      onPointerUp={(event) => event.stopPropagation()}
+      className="fixed inset-4 z-40 flex flex-col overflow-hidden rounded-lg bg-white shadow-2xl sm:inset-10 dark:bg-slate-900"
+    >
+      <div className="flex flex-wrap items-center gap-4 border-b border-brand-100 px-4 py-2 text-sm dark:border-blueprint-line">
+        <h2 className="font-semibold">Walls in 3D</h2>
+        <label className="flex items-center gap-2">
+          Height
+          <input
+            type="number"
+            min={1}
+            max={10}
+            step={0.1}
+            value={height}
+            onChange={(e) => setHeight(Number(e.target.value) || 2.5)}
+            className={field}
+          />
+          m
+        </label>
+        <label className="flex items-center gap-2">
+          Thickness
+          <input
+            type="number"
+            min={5}
+            max={100}
+            step={1}
+            value={thickness}
+            onChange={(e) => setThickness(Number(e.target.value) || 20)}
+            className={field}
+          />
+          cm
+        </label>
+        <button
+          type="button"
+          onClick={onClose}
+          className="ml-auto rounded-md border border-brand-300 px-2.5 py-1"
+        >
+          Close
+        </button>
+      </div>
+      {failed && (
+        <p role="alert" className="p-4">
+          This browser cannot show 3D.
+        </p>
+      )}
+      <div ref={container} className="min-h-0 flex-1" />
+    </div>
+  );
+}
