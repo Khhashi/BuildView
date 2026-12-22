@@ -207,6 +207,8 @@ describe("DrawingView", () => {
   });
 
   it("lets editors click a spot to pin a new finding there", async () => {
+    // jsdom has no pointer capture.
+    Element.prototype.setPointerCapture = vi.fn();
     const api = fakeApi([drawing("image/png")], [], "editor");
     render(<DrawingView slug="house" id="d1" api={api} />);
     const place = await screen.findByRole("button", { name: "Pin a finding" });
@@ -238,6 +240,33 @@ describe("DrawingView", () => {
     expect(
       await screen.findByRole("dialog", { name: "Finding 9" }),
     ).toBeTruthy();
+    delete (Element.prototype as Partial<Element>).setPointerCapture;
+  });
+
+  it("lets keyboard users place and move a pin", async () => {
+    const api = fakeApi([drawing("image/png")], [], "editor");
+    render(<DrawingView slug="house" id="d1" api={api} />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Pin a finding" }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Place in the middle" }),
+    );
+    fireEvent.keyDown(screen.getByRole("button", { name: /^Pin position/ }), {
+      key: "ArrowRight",
+      shiftKey: true,
+    });
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "What is wrong here?" }),
+      { target: { value: "Crack" } },
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Save finding" }));
+    await vi.waitFor(() =>
+      expect(api.create).toHaveBeenCalledWith("house", {
+        title: "Crack",
+        pin: { drawing_id: "d1", page: 1, x: expect.closeTo(0.55), y: 0.5 },
+      }),
+    );
   });
 
   it("offers no pinning to viewers", async () => {
@@ -250,5 +279,28 @@ describe("DrawingView", () => {
     );
     await screen.findByRole("img", { name: "Ground floor plan" });
     expect(screen.queryByRole("button", { name: "Pin a finding" })).toBeNull();
+  });
+
+  it("shows a PDF page's pins only once that page is drawn", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(new ArrayBuffer(4))),
+    );
+    render(
+      <DrawingView
+        slug="house"
+        id="d1"
+        api={fakeApi(
+          [drawing("application/pdf")],
+          [finding(1, 1), finding(2, 2)],
+        )}
+      />,
+    );
+    await screen.findByRole("button", { name: /^Finding 1/ });
+    // Page 2 is still being drawn: page 1 stays on screen, so do its pins.
+    draw.mockReturnValueOnce(new Promise(() => {}));
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.getByRole("button", { name: /^Finding 1/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Finding 2/ })).toBeNull();
   });
 });
