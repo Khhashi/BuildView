@@ -24,6 +24,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- `POST /projects/{slug}/models/traced` builds an IFC model from walls traced on a floor plan (with height and thickness) and saves it as the next version of a system, Architecture by default.
 - Drawings open on their own page in BuildView: PDFs are drawn in the browser with pdf.js, page by page, and images are shown as they are.
 - Team project pages list the project's drawings, and editors can add a PDF, PNG or JPEG drawing there.
 - Projects can hold PDF, PNG and JPEG drawings (up to 50 MB): editors upload and delete them, members list them and open them through short-lived links.
