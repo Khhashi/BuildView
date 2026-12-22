@@ -15,6 +15,7 @@ import {
   type FindingStatus,
   type Priority,
 } from "@/lib/findings-api";
+import { useKept } from "@/lib/kept";
 import { usePanelOpen } from "./panel-group";
 
 type Props = {
@@ -321,6 +322,8 @@ function FindingRow({
   );
 }
 
+const isText = (v: unknown): v is string => typeof v === "string";
+
 function FindingDetails({
   number,
   api,
@@ -338,7 +341,12 @@ function FindingDetails({
 }) {
   const [detail, setDetail] = useState<FindingDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [comment, setComment] = useState("");
+  // A comment not sent yet stays after a reload.
+  const [comment, setComment] = useKept(
+    `comment:${slug}:${number}`,
+    "",
+    isText,
+  );
   const [busy, setBusy] = useState(false);
   const [members, setMembers] = useState<string[]>([]);
   const [editing, setEditing] = useState(false);
