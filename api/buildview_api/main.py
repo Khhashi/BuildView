@@ -10,6 +10,7 @@ from buildview_api import __version__
 from buildview_api.ai_router import router as ai_router
 from buildview_api.clashes_router import router as clashes_router
 from buildview_api.demo_router import router as demo_router
+from buildview_api.drawings_router import router as drawings_router
 from buildview_api.health import CheckResult, run_checks
 from buildview_api.models_router import router as models_router
 from buildview_api.projects_router import router as projects_router
@@ -56,6 +57,7 @@ app.include_router(projects_router)
 app.include_router(versions_router)
 app.include_router(files_router)
 app.include_router(checks_router)
+app.include_router(drawings_router)
 app.include_router(ai_router)
 
 

@@ -35,6 +35,7 @@ files_router = APIRouter(tags=["model versions"])
 
 DbSession = Annotated[Session, Depends(get_session)]
 IFC_CONTENT_TYPE = "application/x-step"
+FILE_TYPES = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg"}
 
 
 def get_storage() -> ModelStorage:
@@ -201,8 +202,12 @@ def signed_file(
         data = storage.get(key)
     except KeyError as error:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found.") from error
+    # Stored drawings end in their type's file ending; everything else is IFC.
+    media_type = FILE_TYPES.get(Path(key).suffix.lower(), IFC_CONTENT_TYPE)
     return Response(
-        data, media_type=IFC_CONTENT_TYPE, headers={"Cache-Control": "private, max-age=300"}
+        data,
+        media_type=media_type,
+        headers={"Cache-Control": "private, max-age=300", "X-Content-Type-Options": "nosniff"},
     )
 
 
