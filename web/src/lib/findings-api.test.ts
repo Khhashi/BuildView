@@ -18,6 +18,24 @@ function reply(status: number, body: unknown) {
 }
 
 describe("findingsApi", () => {
+  it("sends a drawing as form data, without a JSON content type", async () => {
+    const fetch = vi.fn(async () => reply(201, { id: "d1" }));
+    const api = findingsApi({
+      baseUrl: "https://api.test",
+      getToken: async () => "t0k",
+      fetch,
+    });
+
+    await api.addDrawing("house", "Plan", new File(["%PDF-"], "plan.pdf"));
+
+    const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://api.test/projects/house/drawings");
+    expect(init.headers).toEqual({ Authorization: "Bearer t0k" });
+    const form = init.body as FormData;
+    expect(form.get("name")).toBe("Plan");
+    expect((form.get("file") as File).name).toBe("plan.pdf");
+  });
+
   it("sends the sign-in token and JSON body", async () => {
     const fetch = vi.fn(async () => reply(201, { number: 3 }));
     const api = findingsApi({

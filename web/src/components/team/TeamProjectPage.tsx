@@ -11,6 +11,7 @@ import {
 import { useApi } from "@/lib/use-api";
 import { DeleteProject } from "./DeleteProject";
 import { ModelVersions } from "./ModelVersions";
+import { ProjectDrawings } from "./ProjectDrawings";
 
 /** A project made in BuildView (not a built-in sample), loaded from the API. */
 export function TeamProjectPage({ slug }: { slug: string }) {
@@ -103,6 +104,11 @@ export function TeamProjectPage({ slug }: { slug: string }) {
             api={api}
             canUpload={project.role !== "viewer"}
             onChange={onVersions}
+          />
+          <ProjectDrawings
+            slug={slug}
+            api={api}
+            canUpload={project.role !== "viewer"}
           />
           <section
             aria-labelledby="section-findings"

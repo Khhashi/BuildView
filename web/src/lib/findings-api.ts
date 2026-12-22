@@ -77,6 +77,16 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
   low: "Low",
 };
 
+export type Drawing = {
+  id: string;
+  name: string;
+  file_name: string;
+  content_type: "application/pdf" | "image/png" | "image/jpeg";
+  size_bytes: number;
+  uploaded_by: string;
+  uploaded_at: string;
+};
+
 export type ModelVersion = {
   system: string;
   version: number;
@@ -166,6 +176,8 @@ const PROBLEMS: Record<number, ApiProblem> = {
   401: "signed-out",
   404: "not-found",
   409: "taken",
+  413: "invalid",
+  415: "invalid",
   422: "invalid",
   503: "not-set-up",
 };
@@ -202,7 +214,10 @@ export function findingsApi({
         ...init,
         headers: {
           Authorization: `Bearer ${token}`,
-          ...(init.body ? { "Content-Type": "application/json" } : {}),
+          // FormData sets its own type, with the boundary between parts.
+          ...(typeof init.body === "string"
+            ? { "Content-Type": "application/json" }
+            : {}),
         },
       });
     } catch {
@@ -287,6 +302,25 @@ export function findingsApi({
     createNamedProject: (name: string) =>
       call<ApiProject>("/projects", { method: "POST", body: json({ name }) }),
     versions: (slug: string) => call<ModelVersion[]>(`${base(slug)}/models`),
+    drawings: (slug: string) => call<Drawing[]>(`${base(slug)}/drawings`),
+    drawingLink: (slug: string, id: string) =>
+      call<{ url: string; expires_in_s: number }>(
+        `${base(slug)}/drawings/${encodeURIComponent(id)}/link`,
+      ),
+    /** Adds a PDF, PNG or JPEG drawing. The API checks the file's type. */
+    addDrawing: (slug: string, name: string, file: File) => {
+      const form = new FormData();
+      form.append("name", name);
+      form.append("file", file);
+      return call<Drawing>(`${base(slug)}/drawings`, {
+        method: "POST",
+        body: form,
+      });
+    },
+    deleteDrawing: (slug: string, id: string) =>
+      call<void>(`${base(slug)}/drawings/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      }),
     versionLink: (slug: string, system: string, version: number) =>
       call<{ url: string; expires_in_s: number }>(
         `${base(slug)}/models/${encodeURIComponent(system)}/${version}/link`,
