@@ -53,14 +53,19 @@ export function DrawingView({
           );
         const { url } = await api.drawingLink(slug, id);
         if (drawing.content_type !== "application/pdf") {
-          if (current) setLoaded({ kind: "image", drawing, url });
+          if (current) {
+            setLoaded({ kind: "image", drawing, url });
+            setProblem(null);
+          }
           return;
         }
         const response = await fetch(url);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         pdf = await openPdf(await response.arrayBuffer());
-        if (current) setLoaded({ kind: "pdf", drawing, pdf });
-        else pdf.close();
+        if (current) {
+          setLoaded({ kind: "pdf", drawing, pdf });
+          setProblem(null);
+        } else pdf.close();
       } catch (e) {
         if (current)
           setProblem(
@@ -71,6 +76,9 @@ export function DrawingView({
     return () => {
       current = false;
       pdf?.close();
+      // The closed PDF must not be drawn again if this page comes back into
+      // view (Next keeps hidden pages); the next load replaces it.
+      if (pdf) setLoaded(null);
     };
   }, [api, slug, id]);
 
