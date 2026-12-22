@@ -14,17 +14,21 @@ export function stepZoom(zoom: number, direction: 1 | -1) {
 
 /**
  * The scroll position that keeps the point under (x, y) in the view still
- * while the content grows or shrinks from `from` to `to`.
+ * while the content grows or shrinks from `from` to `to`. `pad` is padding
+ * around the content that does not scale with it.
  */
 export function anchoredScroll(
   scroll: { left: number; top: number },
   point: { x: number; y: number },
   from: number,
   to: number,
+  pad = 0,
 ) {
   const ratio = to / from;
+  const along = (offset: number, at: number) =>
+    (offset + at - pad) * ratio + pad - at;
   return {
-    left: (scroll.left + point.x) * ratio - point.x,
-    top: (scroll.top + point.y) * ratio - point.y,
+    left: along(scroll.left, point.x),
+    top: along(scroll.top, point.y),
   };
 }
