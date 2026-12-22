@@ -18,11 +18,20 @@ const COLOURS: Record<Finding["status"], string> = {
 export function DrawingPins({
   slug,
   findings,
+  initiallyOpen = null,
 }: {
   slug: string;
   findings: Finding[];
+  /** A finding whose card to show, such as one just made. */
+  initiallyOpen?: number | null;
 }) {
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useState<number | null>(initiallyOpen);
+  // Show the card of a finding that was just made.
+  const [shown, setShown] = useState(initiallyOpen);
+  if (initiallyOpen !== shown) {
+    setShown(initiallyOpen);
+    setOpen(initiallyOpen);
+  }
   const chosen = findings.find((f) => f.number === open);
 
   return (
@@ -35,6 +44,7 @@ export function DrawingPins({
             aria-label={`Finding ${finding.number}: ${finding.title}, ${STATUS_LABELS[finding.status]}`}
             aria-expanded={open === finding.number}
             onPointerDown={(event) => event.stopPropagation()}
+            onPointerUp={(event) => event.stopPropagation()}
             onClick={() =>
               setOpen(open === finding.number ? null : finding.number)
             }

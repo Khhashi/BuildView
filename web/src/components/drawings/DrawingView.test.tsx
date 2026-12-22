@@ -50,10 +50,23 @@ function finding(number: number, page: number, drawing_id = "d1"): Finding {
   };
 }
 
-function fakeApi(list: Drawing[], findings: Finding[] = []) {
+function fakeApi(list: Drawing[], findings: Finding[] = [], role = "viewer") {
   return {
     drawings: vi.fn(async () => list),
     list: vi.fn(async () => findings),
+    project: vi.fn(async () => ({
+      slug: "house",
+      name: "House",
+      description: "",
+      role,
+    })),
+    create: vi.fn(
+      async (_: string, body: { title: string; pin: Finding["pin"] }) => ({
+        ...finding(9, 1),
+        title: body.title,
+        pin: body.pin,
+      }),
+    ),
     drawingLink: vi.fn(async () => ({
       url: "https://files/plan",
       expires_in_s: 300,
@@ -166,5 +179,51 @@ describe("DrawingView", () => {
     const card = screen.getByRole("dialog", { name: "Finding 1" });
     expect(card.textContent).toContain("#1 Door 1 too narrow");
     expect(card.textContent).toContain("Open");
+  });
+
+  it("lets editors click a spot to pin a new finding there", async () => {
+    const api = fakeApi([drawing("image/png")], [], "editor");
+    render(<DrawingView slug="house" id="d1" api={api} />);
+    const place = await screen.findByRole("button", { name: "Pin a finding" });
+    fireEvent.click(place);
+    expect(place.getAttribute("aria-pressed")).toBe("true");
+
+    const sheet = screen.getByRole("img", {
+      name: "Ground floor plan",
+    }).parentElement!;
+    sheet.getBoundingClientRect = () =>
+      ({ left: 100, top: 50, width: 400, height: 200 }) as DOMRect;
+    const frame = sheet.parentElement!;
+    fireEvent.pointerDown(frame, { button: 0, clientX: 200, clientY: 100 });
+    fireEvent.pointerUp(frame, { clientX: 200, clientY: 100 });
+
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "What is wrong here?" }),
+      {
+        target: { value: "Door too narrow" },
+      },
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Save finding" }));
+    await vi.waitFor(() =>
+      expect(api.create).toHaveBeenCalledWith("house", {
+        title: "Door too narrow",
+        pin: { drawing_id: "d1", page: 1, x: 0.25, y: 0.25 },
+      }),
+    );
+    expect(
+      await screen.findByRole("dialog", { name: "Finding 9" }),
+    ).toBeTruthy();
+  });
+
+  it("offers no pinning to viewers", async () => {
+    render(
+      <DrawingView
+        slug="house"
+        id="d1"
+        api={fakeApi([drawing("image/png")])}
+      />,
+    );
+    await screen.findByRole("img", { name: "Ground floor plan" });
+    expect(screen.queryByRole("button", { name: "Pin a finding" })).toBeNull();
   });
 });

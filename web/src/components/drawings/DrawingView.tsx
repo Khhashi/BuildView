@@ -35,6 +35,14 @@ export function DrawingView({
   const [problem, setProblem] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [findings, setFindings] = useState<Finding[]>([]);
+  // Editors can pin a new finding: switch on "Pin a finding", then click a spot.
+  const [canEdit, setCanEdit] = useState(false);
+  const [placing, setPlacing] = useState(false);
+  const [draft, setDraft] = useState<{ x: number; y: number } | null>(null);
+  const [title, setTitle] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [newest, setNewest] = useState<number | null>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   // 1 fits the page to the view's width; the view scrolls when it is larger.
   const [zoom, setZoom] = useState(1);
   const [fitWidth, setFitWidth] = useState(0);
@@ -43,6 +51,7 @@ export function DrawingView({
     y: number;
     left: number;
     top: number;
+    moved: boolean;
   } | null>(null);
   const frame = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -81,17 +90,44 @@ export function DrawingView({
     };
   }, [api, slug, id]);
 
-  // Findings pinned to this drawing. Without them the drawing still shows.
+  // Findings pinned to this drawing, and whether this person may add one.
+  // Without them the drawing still shows.
   useEffect(() => {
     let current = true;
     api
       .list(slug)
       .then((list) => current && setFindings(list))
       .catch(() => {});
+    api
+      .project(slug)
+      .then((p) => current && setCanEdit(p.role !== "viewer"))
+      .catch(() => {});
     return () => {
       current = false;
     };
   }, [api, slug]);
+
+  async function savePin() {
+    if (!draft || !title.trim()) return;
+    setSaving(true);
+    try {
+      const made = await api.create(slug, {
+        title: title.trim(),
+        pin: { drawing_id: id, page, x: draft.x, y: draft.y },
+      });
+      setFindings((list) => [made, ...list]);
+      setNewest(made.number);
+      setDraft(null);
+      setTitle("");
+      setPlacing(false);
+    } catch (e) {
+      setProblem(
+        e instanceof ApiError ? e.message : "Could not save the finding.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
   const pinned = findings.filter(
     (f) => f.pin?.drawing_id === id && f.pin.page === page,
   );
@@ -167,6 +203,19 @@ export function DrawingView({
           {loaded?.drawing.name ?? "Drawing"}
         </h1>
         <div className="ml-auto flex items-center gap-1">
+          {canEdit && (
+            <button
+              type="button"
+              className={button}
+              aria-pressed={placing}
+              onClick={() => {
+                setPlacing(!placing);
+                setDraft(null);
+              }}
+            >
+              {placing ? "Click the drawing…" : "Pin a finding"}
+            </button>
+          )}
           <button
             type="button"
             className={button}
@@ -216,7 +265,7 @@ export function DrawingView({
       </div>
       <div
         ref={frame}
-        className={`min-h-0 flex-1 overflow-auto bg-brand-50 p-4 dark:bg-slate-950 ${zoom > 1 ? "cursor-grab active:cursor-grabbing" : ""}`}
+        className={`min-h-0 flex-1 overflow-auto bg-brand-50 p-4 dark:bg-slate-950 ${placing ? "cursor-crosshair" : zoom > 1 ? "cursor-grab active:cursor-grabbing" : ""}`}
         // Drag to pan.
         onPointerDown={(event) => {
           if (event.button !== 0) return;
@@ -226,24 +275,37 @@ export function DrawingView({
             y: event.clientY,
             left: box.scrollLeft,
             top: box.scrollTop,
+            moved: false,
           };
           box.setPointerCapture(event.pointerId);
         }}
         onPointerMove={(event) => {
           if (!drag.current) return;
+          const dx = event.clientX - drag.current.x;
+          const dy = event.clientY - drag.current.y;
+          if (Math.hypot(dx, dy) > 4) drag.current.moved = true;
           event.currentTarget.scrollTo({
             left: drag.current.left - (event.clientX - drag.current.x),
             top: drag.current.top - (event.clientY - drag.current.y),
           });
         }}
-        onPointerUp={() => (drag.current = null)}
+        onPointerUp={(event) => {
+          // A click without a drag, while placing, puts the pin there.
+          const clicked = drag.current && !drag.current.moved;
+          drag.current = null;
+          const rect = sheet.current?.getBoundingClientRect();
+          if (!placing || !clicked || !rect) return;
+          const x = (event.clientX - rect.left) / rect.width;
+          const y = (event.clientY - rect.top) / rect.height;
+          if (x >= 0 && x <= 1 && y >= 0 && y <= 1) setDraft({ x, y });
+        }}
         onPointerCancel={() => (drag.current = null)}
       >
         {problem && <p role="alert">{problem}</p>}
         {!loaded && !problem && <p className="opacity-75">Loading…</p>}
         {loaded && (
           // Exactly as large as the drawing, so pins sit where they belong.
-          <div className="relative mx-auto w-fit">
+          <div ref={sheet} className="relative mx-auto w-fit">
             {loaded.kind === "image" ? (
               // eslint-disable-next-line @next/next/no-img-element -- a private, short-lived link
               <img
@@ -261,7 +323,47 @@ export function DrawingView({
                 className="block bg-white shadow-sm"
               />
             )}
-            <DrawingPins slug={slug} findings={pinned} />
+            <DrawingPins slug={slug} findings={pinned} initiallyOpen={newest} />
+            {draft && (
+              <form
+                aria-label="New finding"
+                onPointerDown={(event) => event.stopPropagation()}
+                onPointerUp={(event) => event.stopPropagation()}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void savePin();
+                }}
+                style={{ left: `${draft.x * 100}%`, top: `${draft.y * 100}%` }}
+                className="absolute z-10 flex w-64 -translate-x-1/2 flex-col gap-2 rounded-md bg-white p-3 text-sm shadow-lg dark:bg-slate-900"
+              >
+                <input
+                  aria-label="What is wrong here?"
+                  placeholder="What is wrong here?"
+                  required
+                  autoFocus
+                  maxLength={200}
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  className="rounded-md border border-brand-500 bg-transparent px-2 py-1.5"
+                />
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    className={button}
+                    onClick={() => setDraft(null)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="rounded-md bg-brand-900 px-2.5 py-1 font-medium text-white disabled:opacity-60"
+                  >
+                    {saving ? "Saving…" : "Save finding"}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         )}
       </div>

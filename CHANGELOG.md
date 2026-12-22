@@ -24,6 +24,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Editors can pin a new finding on a drawing: "Pin a finding", click the spot, write what is wrong, and save.
 - Findings pinned to a drawing show as numbered pins on their page, coloured by status; a pin opens a short card with the finding.
 - Zoom and pan on drawings: buttons, Ctrl + scroll or pinch around the pointer, and drag to move; PDF pages are drawn again at the zoomed size so they stay sharp.
 - Drawings open on their own page in BuildView: PDFs are drawn in the browser with pdf.js, page by page, and images are shown as they are.
