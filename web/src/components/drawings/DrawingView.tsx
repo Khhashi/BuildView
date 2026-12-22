@@ -11,6 +11,9 @@ type Loaded =
   | { kind: "image"; drawing: Drawing; url: string }
   | { kind: "pdf"; drawing: Drawing; pdf: OpenPdf };
 
+/** The frame's padding (p-4), which does not grow with the zoom. */
+const PAD = 16;
+
 const button =
   "rounded-md border border-brand-300 px-2.5 py-1 hover:bg-brand-50 disabled:opacity-50 dark:border-brand-500/50 dark:hover:bg-brand-900/50";
 
@@ -27,6 +30,8 @@ export function DrawingView({
   const api = useApi(given);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  // Kept apart from `problem`, so a later page that draws fine clears it.
+  const [drawProblem, setDrawProblem] = useState(false);
   const [page, setPage] = useState(1);
   // 1 fits the page to the view's width; the view scrolls when it is larger.
   const [zoom, setZoom] = useState(1);
@@ -87,7 +92,7 @@ export function DrawingView({
     const box = frame.current;
     if (!box) return;
     const sizes = new ResizeObserver(() =>
-      setFitWidth(Math.max(box.clientWidth - 32, 100)),
+      setFitWidth(Math.max(box.clientWidth - 2 * PAD, 100)),
     );
     sizes.observe(box);
     return () => sizes.disconnect();
@@ -96,9 +101,10 @@ export function DrawingView({
   // Draw the PDF page at the zoomed size, so it stays sharp.
   useEffect(() => {
     if (loaded?.kind !== "pdf" || !canvas.current || !fitWidth) return;
-    void loaded.pdf
-      .draw(page, canvas.current, fitWidth * zoom)
-      .catch(() => setProblem("Could not draw this page."));
+    void loaded.pdf.draw(page, canvas.current, fitWidth * zoom).then(
+      () => setDrawProblem(false),
+      () => setDrawProblem(true),
+    );
   }, [loaded, page, fitWidth, zoom]);
 
   // Ctrl + scroll (and pinch on a trackpad) zooms around the pointer. The
@@ -130,6 +136,7 @@ export function DrawingView({
       at,
       zoom,
       next,
+      PAD,
     );
     setZoom(next);
     requestAnimationFrame(() => box.scrollTo(scroll));
@@ -226,6 +233,9 @@ export function DrawingView({
         onPointerCancel={() => (drag.current = null)}
       >
         {problem && <p role="alert">{problem}</p>}
+        {!problem && drawProblem && (
+          <p role="alert">Could not draw this page.</p>
+        )}
         {!loaded && !problem && <p className="opacity-75">Loading…</p>}
         {loaded?.kind === "image" && (
           // eslint-disable-next-line @next/next/no-img-element -- a private, short-lived link

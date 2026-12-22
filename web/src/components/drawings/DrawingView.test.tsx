@@ -96,6 +96,26 @@ describe("DrawingView", () => {
     );
   });
 
+  it("clears a draw error once a page draws fine", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(new ArrayBuffer(4))),
+    );
+    draw.mockRejectedValueOnce(new Error("too big"));
+    render(
+      <DrawingView
+        slug="house"
+        id="d1"
+        api={fakeApi([drawing("application/pdf")])}
+      />,
+    );
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "Could not draw",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    await vi.waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+  });
+
   it("says so when the drawing is not in the project", async () => {
     render(<DrawingView slug="house" id="d1" api={fakeApi([])} />);
     expect((await screen.findByRole("alert")).textContent).toContain(
@@ -117,6 +137,9 @@ describe("DrawingView", () => {
     );
     await screen.findByRole("img", { name: /page 1 of 3/ });
     expect(screen.getByText("100 %")).toBeTruthy();
+    // jsdom has no scrollTo; zooming scrolls to keep the middle still.
+    const scrollTo = vi.fn();
+    Element.prototype.scrollTo = scrollTo;
 
     fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
     expect(screen.getByText("125 %")).toBeTruthy();
@@ -125,5 +148,7 @@ describe("DrawingView", () => {
     expect(screen.getByText("80 %")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Fit width" }));
     expect(screen.getByText("100 %")).toBeTruthy();
+    await vi.waitFor(() => expect(scrollTo).toHaveBeenCalledTimes(4));
+    delete (Element.prototype as Partial<Element>).scrollTo;
   });
 });
