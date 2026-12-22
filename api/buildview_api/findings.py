@@ -50,8 +50,12 @@ def create_finding(
     if pin is not None:
         drawing_id, page, x, y = pin
         if (
+            # A key-share lock makes a delete of the drawing wait until this
+            # finding is saved, so the insert cannot fail its foreign key.
             session.scalar(
-                select(Drawing.id).where(Drawing.id == drawing_id, Drawing.project_id == project_id)
+                select(Drawing.id)
+                .where(Drawing.id == drawing_id, Drawing.project_id == project_id)
+                .with_for_update(key_share=True)
             )
             is None
         ):
