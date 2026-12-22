@@ -17,15 +17,47 @@ export async function openPdf(data: ArrayBuffer): Promise<OpenPdf> {
     "pdfjs-dist/build/pdf.worker.min.mjs",
     import.meta.url,
   ).toString();
-  const loading = pdfjs.getDocument({ data });
-  const doc = await loading.promise;
+  // Decoders, colour profiles, character maps and fonts that some PDFs need,
+  // copied to public/vendor/pdfjs by scripts/copy-viewer-assets.mjs.
+  const vendor = "/vendor/pdfjs";
+  const loading = pdfjs.getDocument({
+    data,
+    wasmUrl: `${vendor}/wasm/`,
+    iccUrl: `${vendor}/iccs/`,
+    cMapUrl: `${vendor}/cmaps/`,
+    cMapPacked: true,
+    standardFontDataUrl: `${vendor}/standard_fonts/`,
+  });
+  let doc;
+  try {
+    doc = await loading.promise;
+  } catch (error) {
+    // A file that starts like a PDF but is not one: stop the worker too.
+    void loading.destroy();
+    throw error;
+  }
   let drawing: { cancel: () => void } | null = null;
+  // Counts draws, so a slow one cannot start after a newer one (pdf.js refuses
+  // two renders on one canvas at once).
+  let generation = 0;
+  let closed = false;
 
   return {
     pages: doc.numPages,
     async draw(number, canvas, width) {
+      if (closed) return;
+      const mine = ++generation;
       drawing?.cancel();
-      const page = await doc.getPage(number);
+      let page;
+      try {
+        page = await doc.getPage(number);
+      } catch (error) {
+        // Closed while waiting: nothing to draw, and nothing went wrong.
+        if (closed) return;
+        throw error;
+      }
+      if (mine !== generation || closed) return;
+      drawing?.cancel();
       const unscaled = page.getViewport({ scale: 1 });
       const ratio = window.devicePixelRatio || 1;
       const viewport = page.getViewport({
@@ -45,6 +77,8 @@ export async function openPdf(data: ArrayBuffer): Promise<OpenPdf> {
       }
     },
     close() {
+      closed = true;
+      generation += 1;
       drawing?.cancel();
       void loading.destroy();
     },
