@@ -9,6 +9,7 @@ from sqlalchemy import (
     CheckConstraint,
     Date,
     DateTime,
+    Float,
     ForeignKey,
     LargeBinary,
     String,
@@ -89,6 +90,15 @@ class Finding(Base):
     #: When it should be dealt with, if set.
     due_date: Mapped[date | None] = mapped_column(Date, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    #: A spot on a drawing, if the finding is pinned to one: the page (from 1)
+    #: and the position across and down, each from 0 to 1. Deleting the drawing
+    #: keeps the finding and drops the pin.
+    drawing_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("drawings.id", ondelete="SET NULL"), default=None, index=True
+    )
+    drawing_page: Mapped[int | None] = mapped_column(default=None)
+    drawing_x: Mapped[float | None] = mapped_column(Float, default=None)
+    drawing_y: Mapped[float | None] = mapped_column(Float, default=None)
 
     __table_args__ = (
         UniqueConstraint("project_id", "number", name="findings_number_per_project"),
@@ -96,6 +106,11 @@ class Finding(Base):
         CheckConstraint("priority IN ('low', 'medium', 'high')", name="findings_known_priority"),
         CheckConstraint(
             "status IN ('open', 'in_progress', 'resolved', 'closed')", name="findings_known_status"
+        ),
+        CheckConstraint(
+            "drawing_id IS NULL OR (drawing_page >= 1 AND drawing_x BETWEEN 0 AND 1"
+            " AND drawing_y BETWEEN 0 AND 1)",
+            name="findings_pin_on_page",
         ),
     )
 

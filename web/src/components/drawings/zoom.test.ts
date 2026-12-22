@@ -18,4 +18,11 @@ describe("zoom", () => {
       top: 0,
     });
   });
+
+  it("keeps padding around the content out of the scaling", () => {
+    // 16 px padding: the point at 400 px is 484 px into the drawing.
+    expect(
+      anchoredScroll({ left: 0, top: 100 }, { x: 0, y: 400 }, 1, 1.25, 16),
+    ).toEqual({ left: -4, top: 221 });
+  });
 });

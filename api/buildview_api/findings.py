@@ -8,13 +8,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from buildview_api.access import Action, NotAllowedError, Role, can, normalize_email, role_of
-from buildview_api.models import Comment, Finding, FindingObject, Project
+from buildview_api.models import Comment, Drawing, Finding, FindingObject, Project
 
 PRIORITIES = ("low", "medium", "high")
 STATUSES = ("open", "in_progress", "resolved", "closed")
 
 
 ObjectRef = tuple[str, str, str]  # (system, GlobalId, IFC class)
+Pin = tuple[uuid.UUID, int, float, float]  # (drawing, page from 1, x 0–1, y 0–1)
 
 
 def create_finding(
@@ -24,9 +25,11 @@ def create_finding(
     title: str,
     description: str = "",
     objects: list[ObjectRef] | None = None,
+    pin: Pin | None = None,
 ) -> Finding:
     """Adds a finding with the next number in the project, linked to the given model
-    objects. Needs the editor role."""
+    objects and pinned to a spot on one of the project's drawings, if given. Needs
+    the editor role."""
     if not can(session, project_id, email, Action.EDIT_FINDINGS):
         raise NotAllowedError
     title = title.strip()
@@ -44,6 +47,21 @@ def create_finding(
         description=description.strip(),
         created_by=normalize_email(email),
     )
+    if pin is not None:
+        drawing_id, page, x, y = pin
+        if (
+            # A key-share lock makes a delete of the drawing wait until this
+            # finding is saved, so the insert cannot fail its foreign key.
+            session.scalar(
+                select(Drawing.id)
+                .where(Drawing.id == drawing_id, Drawing.project_id == project_id)
+                .with_for_update(key_share=True)
+            )
+            is None
+        ):
+            raise ValueError("The pin's drawing is not in this project.")
+        finding.drawing_id, finding.drawing_page = drawing_id, page
+        finding.drawing_x, finding.drawing_y = x, y
     seen = set()
     for system, guid, ifc_class in objects or []:
         if len(guid) != 22:

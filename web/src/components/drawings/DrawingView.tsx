@@ -25,6 +25,9 @@ type Loaded =
   | { kind: "image"; drawing: Drawing; url: string }
   | { kind: "pdf"; drawing: Drawing; pdf: OpenPdf };
 
+/** The frame's padding (p-4), which does not grow with the zoom. */
+const PAD = 16;
+
 const button =
   "rounded-md border border-brand-300 px-2.5 py-1 hover:bg-brand-50 disabled:opacity-50 dark:border-brand-500/50 dark:hover:bg-brand-900/50 aria-pressed:bg-brand-900 aria-pressed:text-white";
 
@@ -41,6 +44,8 @@ export function DrawingView({
   const api = useApi(given);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  // Kept apart from `problem`, so a later page that draws fine clears it.
+  const [drawProblem, setDrawProblem] = useState(false);
   const [page, setPage] = useState(1);
   const [findings, setFindings] = useState<Finding[]>([]);
   // Editors can pin a new finding: switch on "Pin a finding", then click a spot.
@@ -81,14 +86,19 @@ export function DrawingView({
           );
         const { url } = await api.drawingLink(slug, id);
         if (drawing.content_type !== "application/pdf") {
-          if (current) setLoaded({ kind: "image", drawing, url });
+          if (current) {
+            setLoaded({ kind: "image", drawing, url });
+            setProblem(null);
+          }
           return;
         }
         const response = await fetch(url);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         pdf = await openPdf(await response.arrayBuffer());
-        if (current) setLoaded({ kind: "pdf", drawing, pdf });
-        else pdf.close();
+        if (current) {
+          setLoaded({ kind: "pdf", drawing, pdf });
+          setProblem(null);
+        } else pdf.close();
       } catch (e) {
         if (current)
           setProblem(
@@ -99,6 +109,9 @@ export function DrawingView({
     return () => {
       current = false;
       pdf?.close();
+      // The closed PDF must not be drawn again if this page comes back into
+      // view (Next keeps hidden pages); the next load replaces it.
+      if (pdf) setLoaded(null);
     };
   }, [api, slug, id]);
 
@@ -149,7 +162,7 @@ export function DrawingView({
     const box = frame.current;
     if (!box) return;
     const sizes = new ResizeObserver(() =>
-      setFitWidth(Math.max(box.clientWidth - 32, 100)),
+      setFitWidth(Math.max(box.clientWidth - 2 * PAD, 100)),
     );
     sizes.observe(box);
     return () => sizes.disconnect();
@@ -158,9 +171,10 @@ export function DrawingView({
   // Draw the PDF page at the zoomed size, so it stays sharp.
   useEffect(() => {
     if (loaded?.kind !== "pdf" || !canvas.current || !fitWidth) return;
-    void loaded.pdf
-      .draw(page, canvas.current, fitWidth * zoom)
-      .catch(() => setProblem("Could not draw this page."));
+    void loaded.pdf.draw(page, canvas.current, fitWidth * zoom).then(
+      () => setDrawProblem(false),
+      () => setDrawProblem(true),
+    );
   }, [loaded, page, fitWidth, zoom]);
 
   // Ctrl + scroll (and pinch on a trackpad) zooms around the pointer. The
@@ -192,6 +206,7 @@ export function DrawingView({
       at,
       zoom,
       next,
+      PAD,
     );
     setZoom(next);
     requestAnimationFrame(() => box.scrollTo(scroll));
@@ -339,6 +354,9 @@ export function DrawingView({
         onPointerCancel={() => (drag.current = null)}
       >
         {problem && <p role="alert">{problem}</p>}
+        {!problem && drawProblem && (
+          <p role="alert">Could not draw this page.</p>
+        )}
         {!loaded && !problem && <p className="opacity-75">Loading…</p>}
         {loaded && (
           // Exactly as large as the drawing, so pins sit where they belong.

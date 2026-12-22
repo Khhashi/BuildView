@@ -2,6 +2,7 @@
 signed-in person (see auth.py). Projects someone may not see answer 404, so
 outsiders cannot tell which projects exist."""
 
+import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import date, datetime
@@ -98,10 +99,21 @@ class ObjectIn(BaseModel):
     ifc_class: str = Field(default="", max_length=100)
 
 
+class PinIn(BaseModel):
+    """A spot on a drawing: the page (from 1), and the position across and down
+    the page, each from 0 (left, top) to 1 (right, bottom)."""
+
+    drawing_id: uuid.UUID
+    page: int = Field(ge=1, le=10_000)
+    x: float = Field(ge=0, le=1)
+    y: float = Field(ge=0, le=1)
+
+
 class FindingIn(BaseModel):
     title: str = Field(max_length=200)
     description: str = Field(default="", max_length=5000)
     objects: list[ObjectIn] = Field(default_factory=list, max_length=50)
+    pin: PinIn | None = None
 
 
 class ClashSide(BaseModel):
@@ -174,6 +186,7 @@ class FindingOut(BaseModel):
     due_date: date | None = None
     objects: list[ObjectOut]
     comment_count: int
+    pin: PinIn | None = None
 
 
 class FindingDetail(FindingOut):
@@ -195,6 +208,14 @@ def finding_out(finding: Finding) -> FindingOut:
             ObjectOut(system=o.system, guid=o.guid, ifc_class=o.ifc_class) for o in finding.objects
         ],
         comment_count=len(finding.comments),
+        pin=PinIn(
+            drawing_id=finding.drawing_id,
+            page=finding.drawing_page,
+            x=finding.drawing_x,
+            y=finding.drawing_y,
+        )
+        if finding.drawing_id is not None
+        else None,
     )
 
 
@@ -354,8 +375,9 @@ def new_finding(slug: str, body: FindingIn, user: CurrentUser, session: DbSessio
     with answers(session):
         found, _ = project_for(session, slug, user.email, Action.EDIT_FINDINGS)
         objects = [(o.system, o.guid, o.ifc_class) for o in body.objects]
+        pin = (body.pin.drawing_id, body.pin.page, body.pin.x, body.pin.y) if body.pin else None
         finding = create_finding(
-            session, found.id, user.email, body.title, body.description, objects
+            session, found.id, user.email, body.title, body.description, objects, pin
         )
     return finding_out(finding)
 
