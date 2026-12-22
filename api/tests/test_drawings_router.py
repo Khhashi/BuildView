@@ -108,3 +108,54 @@ def test_deleting_the_project_removes_its_drawing_files(team, storage):  # noqa:
     assert list(storage.folder.rglob("*.pdf"))
     assert owner.delete("/projects/house?confirm=house").status_code == 204
     assert list(storage.folder.rglob("*.pdf")) == []
+
+
+GUID = "2O2Fr$t4X7Zf8NOew3FLOH"
+
+
+@needs_database
+def test_findings_pinned_to_a_drawing(team, as_user):  # noqa: F811
+    owner, viewer, _ = team
+    drawing = add(owner, PDF).json()
+    pin = {"drawing_id": drawing["id"], "page": 2, "x": 0.25, "y": 0.75}
+
+    made = owner.post("/projects/house/findings", json={"title": "Door too narrow", "pin": pin})
+    assert made.status_code == 201, made.text
+    assert made.json()["pin"] == pin
+    assert made.json()["objects"] == []
+    plain = owner.post(
+        "/projects/house/findings",
+        json={"title": "Pipe", "objects": [{"system": "HVAC", "guid": GUID}]},
+    )
+    assert plain.json()["pin"] is None
+
+    listed = viewer.get("/projects/house/findings").json()
+    assert {f["title"]: f["pin"] for f in listed} == {"Door too narrow": pin, "Pipe": None}
+    assert viewer.get("/projects/house/findings/1").json()["pin"] == pin
+
+    # Deleting the drawing keeps the finding and drops its pin.
+    assert owner.delete(f"/projects/house/drawings/{drawing['id']}").status_code == 204
+    assert owner.get("/projects/house/findings/1").json()["pin"] is None
+
+
+@needs_database
+def test_pins_must_be_on_a_page_of_this_projects_drawing(team, as_user):  # noqa: F811
+    owner, _, _ = team
+    other = as_user("other@example.com")
+    assert other.post("/projects", json={"name": "Shed", "slug": "shed"}).status_code == 201
+    theirs = other.post(
+        "/projects/shed/drawings",
+        data={"name": "Shed plan"},
+        files={"file": ("plan.pdf", PDF, "application/pdf")},
+    ).json()
+    mine = add(owner, PDF).json()
+
+    def pinned(pin):
+        return owner.post("/projects/house/findings", json={"title": "X", "pin": pin})
+
+    elsewhere = pinned({"drawing_id": theirs["id"], "page": 1, "x": 0.5, "y": 0.5})
+    assert elsewhere.status_code == 422
+    assert "not in this project" in elsewhere.json()["detail"]
+    for bad in ({"page": 0, "x": 0.5, "y": 0.5}, {"page": 1, "x": 1.5, "y": 0.5}):
+        assert pinned({"drawing_id": mine["id"], **bad}).status_code == 422
+    assert owner.get("/projects/house/findings").json() == []
