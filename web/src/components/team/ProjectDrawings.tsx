@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ApiError,
@@ -35,8 +36,8 @@ export function ProjectDrawings({
   const [name, setName] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
-  // Problems reading (the list or a file) and adding are kept apart, so one
-  // clearing does not hide the other.
+  // Problems loading the list and adding are kept apart, so one clearing does
+  // not hide the other.
   const [readError, setReadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Only the newest list request may set the list.
@@ -89,27 +90,6 @@ export function ProjectDrawings({
     }
   }
 
-  async function open(drawing: Drawing) {
-    // Open the tab during the click, before waiting for the link, or the
-    // browser may block it as a pop-up.
-    const tab = window.open("", "_blank");
-    if (!tab) {
-      setReadError(
-        "Your browser blocked the new tab. Allow pop-ups and try again.",
-      );
-      return;
-    }
-    tab.opener = null;
-    try {
-      const { url } = await api.drawingLink(slug, drawing.id);
-      tab.location.href = url;
-      setReadError(null);
-    } catch (e) {
-      tab.close();
-      setReadError(e instanceof ApiError ? e.message : "Could not open it.");
-    }
-  }
-
   return (
     <section
       aria-labelledby="section-drawings"
@@ -131,13 +111,12 @@ export function ProjectDrawings({
               key={drawing.id}
               className="flex items-baseline justify-between gap-3 py-1.5"
             >
-              <button
-                type="button"
-                onClick={() => void open(drawing)}
-                className="truncate text-left underline-offset-4 hover:underline"
+              <Link
+                href={`/projects/${slug}/drawings/${drawing.id}`}
+                className="truncate underline-offset-4 hover:underline"
               >
                 {drawing.name}
-              </button>
+              </Link>
               <span className="shrink-0 opacity-75">
                 {KIND[drawing.content_type]}, {formatSize(drawing.size_bytes)}
               </span>
