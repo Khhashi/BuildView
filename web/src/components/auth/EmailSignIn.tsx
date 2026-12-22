@@ -51,7 +51,7 @@ export function EmailSignIn() {
   }
 
   const field =
-    "mt-1 block w-full rounded-md border border-brand-300 bg-transparent px-3 py-2";
+    "mt-1 block w-full rounded-md border border-brand-500 bg-transparent px-3 py-2 dark:border-brand-300/60";
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       {register && (

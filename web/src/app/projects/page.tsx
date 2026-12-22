@@ -46,11 +46,7 @@ export default function ProjectsPage() {
         </div>
       </section>
 
-      {signInProviders().length > 0 && (
-        <section aria-labelledby="team-projects-heading">
-          <TeamProjects />
-        </section>
-      )}
+      {signInProviders().length > 0 && <TeamProjects />}
 
       <section
         aria-labelledby="sample-projects-heading"

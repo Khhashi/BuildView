@@ -31,11 +31,15 @@ describe("Home page", () => {
         /Automatic conversion of PDF and image floor plans is planned/i,
       ),
     ).toBeDefined();
+    expect(screen.getByText(/but not available yet/i)).toBeDefined();
   });
 
   it("keeps sample projects available as examples", () => {
     render(<Home />);
 
+    expect(
+      screen.getByText(/Sample projects are here to demonstrate the tools/i),
+    ).toBeDefined();
     expect(
       screen
         .getByRole("link", { name: /Review model clashes/ })
