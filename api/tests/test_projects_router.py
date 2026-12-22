@@ -260,12 +260,14 @@ def test_the_project_list_counts_systems_and_open_findings(as_user, migrated):
     make_project(owner)
     make_project(owner, slug="empty")
     for title in ("Pipe in wall", "Duct in beam", "Old note"):
-        owner.post(
+        made = owner.post(
             "/projects/house/findings",
             json={"title": title, "objects": [{"system": "HVAC", "guid": GUID_A}]},
         )
-    owner.patch("/projects/house/findings/2", json={"status": "in_progress"})
-    owner.patch("/projects/house/findings/3", json={"status": "closed"})
+        assert made.status_code == 201, made.text
+    for number, status in ((2, "in_progress"), (3, "closed")):
+        changed = owner.patch(f"/projects/house/findings/{number}", json={"status": status})
+        assert changed.status_code == 200, changed.text
     with sessionmaker(migrated)() as session:
         house = session.scalar(select(Project).where(Project.slug == "house"))
         assert house is not None
