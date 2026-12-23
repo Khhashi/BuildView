@@ -73,3 +73,31 @@ export function straighten(from: Point, to: Point, degrees = 4): Point {
   if (off(90) <= degrees || off(-90) <= degrees) return { x: from.x, y: to.y };
   return to;
 }
+
+/** A wall as a box in metres: centre on the floor, length along its angle. */
+export type WallBox = {
+  x: number;
+  z: number;
+  length: number;
+  /** Radians, turning from +x towards +z. */
+  angle: number;
+};
+
+/**
+ * The walls as boxes in metres, centred on the middle of the plan, with the
+ * plan's "down" as +z, as the 3D view sees it from above.
+ */
+export function wallBoxes(walls: Wall[], scale: Scale): WallBox[] {
+  if (walls.length === 0) return [];
+  const xs = walls.flatMap((w) => [w.a.x, w.b.x]);
+  const ys = walls.flatMap((w) => [w.a.y, w.b.y]);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const m = scale.metresPerUnit;
+  return walls.map(({ a, b }) => ({
+    x: ((a.x + b.x) / 2 - cx) * m,
+    z: ((a.y + b.y) / 2 - cy) * m,
+    length: distance(a, b) * m,
+    angle: Math.atan2(b.y - a.y, b.x - a.x),
+  }));
+}
