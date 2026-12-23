@@ -24,6 +24,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Project cards show how many model versions each project has.
 - The project list in the API also counts model versions.
 - The drawing view keeps its page and zoom after a reload.
 - The model viewer keeps its floor, hidden systems and section cut for each project after a reload.
