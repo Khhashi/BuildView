@@ -387,6 +387,15 @@ export function findingsApi({
       });
     },
     list: (slug: string) => call<Finding[]>(`${base(slug)}/findings`),
+    /** A new finding, e.g. pinned to a spot on a drawing. Editors and owners. */
+    create: (
+      slug: string,
+      finding: { title: string; description?: string; pin?: Pin },
+    ) =>
+      call<Finding>(`${base(slug)}/findings`, {
+        method: "POST",
+        body: json(finding),
+      }),
     get: (slug: string, number: number) =>
       call<FindingDetail>(`${base(slug)}/findings/${number}`),
     fromClash: (slug: string, clash: unknown) =>
