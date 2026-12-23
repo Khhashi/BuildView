@@ -1,6 +1,6 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { readKept, useKept, writeKept } from "./kept";
+import { keepFor, readKept, useKept, writeKept } from "./kept";
 
 function Counter({ name = "count" }: { name?: string | null }) {
   const [count, setCount] = useKept(
@@ -95,5 +95,17 @@ describe("useKept", () => {
     writeKept("b", { n: 1 });
     expect(readKept("a", null)).not.toBe(readKept("b", null));
     expect(readKept("a", null)).toBe(readKept("a", null));
+  });
+
+  it("forgets kept text when someone else signs in or no one is", () => {
+    keepFor("kari");
+    writeKept("comment:house:1", "Half a sentence");
+    keepFor("kari");
+    expect(readKept("comment:house:1", "")).toBe("Half a sentence");
+    keepFor("ola");
+    expect(readKept("comment:house:1", "")).toBe("");
+    writeKept("comment:house:1", "Ola's note");
+    keepFor(null);
+    expect(readKept("comment:house:1", "")).toBe("");
   });
 });

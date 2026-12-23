@@ -191,6 +191,22 @@ describe("FindingsPanel", () => {
     );
   });
 
+  it("keeps a comment that is not sent yet after a reload", async () => {
+    const api = fakeApi({ list: vi.fn(async () => [finding(1)]) });
+    renderPanel(api);
+    fireEvent.click(await screen.findByRole("button", { name: /^#1/ }));
+    fireEvent.change(await screen.findByLabelText("Comment"), {
+      target: { value: "Check the door" },
+    });
+    cleanup();
+
+    renderPanel(api);
+    fireEvent.click(await screen.findByRole("button", { name: /^#1/ }));
+    expect(
+      ((await screen.findByLabelText("Comment")) as HTMLInputElement).value,
+    ).toBe("Check the door");
+  });
+
   it("does not let viewers change findings", async () => {
     const api = fakeApi({
       project: vi.fn(async () => ({
