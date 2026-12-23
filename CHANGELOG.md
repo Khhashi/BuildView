@@ -24,6 +24,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- Project cards show how many model versions each project has.
 - The project list in the API also counts model versions.
 - "Show in 3D" stands the traced walls up in a 3D view you can turn, with height and thickness to choose.
 - "Trace walls" on a drawing: set the scale from a known length, then click corner after corner to draw walls, with each length in metres and the total.

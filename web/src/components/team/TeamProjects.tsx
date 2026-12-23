@@ -91,6 +91,7 @@ export function TeamProjects({ api: given }: { api?: FindingsApi }) {
                 tag={p.role}
                 facts={[
                   fact(p.systems ?? 0, "system", "systems"),
+                  fact(p.versions ?? 0, "version", "versions"),
                   fact(p.open_findings ?? 0, "open finding", "open findings"),
                 ]}
               />
