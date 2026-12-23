@@ -8,6 +8,7 @@ import {
   type Finding,
   type FindingsApi,
 } from "@/lib/findings-api";
+import { useKept } from "@/lib/kept";
 import { useApi } from "@/lib/use-api";
 import { DrawingPins } from "./DrawingPins";
 import {
@@ -20,7 +21,7 @@ import {
 import { WallPreview } from "./WallPreview";
 import { toPage, wallBoxes, wallsInMetres } from "./walls";
 import { openPdf, type OpenPdf } from "./pdf";
-import { anchoredScroll, stepZoom } from "./zoom";
+import { anchoredScroll, MAX_ZOOM, MIN_ZOOM, stepZoom } from "./zoom";
 
 type Loaded =
   | { kind: "image"; drawing: Drawing; url: string }
@@ -31,6 +32,11 @@ const PAD = 16;
 
 const button =
   "rounded-md border border-brand-300 px-2.5 py-1 hover:bg-brand-50 disabled:opacity-50 dark:border-brand-500/50 dark:hover:bg-brand-900/50 aria-pressed:bg-brand-900 aria-pressed:text-white";
+
+const isPage = (v: unknown): v is number =>
+  typeof v === "number" && Number.isInteger(v) && v >= 1;
+const isZoom = (v: unknown): v is number =>
+  typeof v === "number" && v >= MIN_ZOOM && v <= MAX_ZOOM;
 
 /** One drawing of a project: a PDF page by page, or an image. */
 export function DrawingView({
@@ -47,7 +53,11 @@ export function DrawingView({
   const [problem, setProblem] = useState<string | null>(null);
   // Kept apart from `problem`, so a later page that draws fine clears it.
   const [drawProblem, setDrawProblem] = useState(false);
-  const [page, setPage] = useState(1);
+  // Page and zoom stay after a reload, for each drawing.
+  const [keptPage, setPage] = useKept(`drawing:${id}:page`, 1, isPage);
+  const pages = loaded?.kind === "pdf" ? loaded.pdf.pages : 1;
+  // A kept page past the end (the file changed) shows the last page.
+  const page = Math.min(keptPage, pages);
   // The PDF page now on the canvas: pins follow it, not the page asked for.
   const [drawn, setDrawn] = useState<{ pdf: OpenPdf; page: number } | null>(
     null,
@@ -81,7 +91,7 @@ export function DrawingView({
   const [newest, setNewest] = useState<number | null>(null);
   const sheet = useRef<HTMLDivElement>(null);
   // 1 fits the page to the view's width; the view scrolls when it is larger.
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useKept(`drawing:${id}:zoom`, 1, isZoom);
   const [fitWidth, setFitWidth] = useState(0);
   const drag = useRef<{
     x: number;
@@ -272,8 +282,6 @@ export function DrawingView({
     setZoom(next);
     requestAnimationFrame(() => box.scrollTo(scroll));
   }
-
-  const pages = loaded?.kind === "pdf" ? loaded.pdf.pages : 1;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

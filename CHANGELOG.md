@@ -24,6 +24,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- The drawing view keeps its page and zoom after a reload.
 - Editors can save traced walls as a model from the 3D window ("Save as model"); they become the next Architecture version, with a link to the 3D model.
 - `POST /projects/{slug}/models/traced` builds an IFC model from walls traced on a floor plan (with height and thickness) and saves it as the next version of a system, Architecture by default.
 - "Show in 3D" stands the traced walls up in a 3D view you can turn, with height and thickness to choose.
