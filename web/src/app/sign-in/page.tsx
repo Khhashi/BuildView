@@ -24,6 +24,9 @@ export default function SignInPage() {
           <SignInButtons
             providers={providers.filter((p) => p.id !== "email")}
           />
+          <Link href="/privacy" className="text-sm underline">
+            How BuildView uses your data
+          </Link>
         </>
       ) : (
         <p className="text-brand-900/80 dark:text-brand-300">

@@ -24,6 +24,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- A privacy page says what BuildView stores, which services get it and how to have it removed. The sign-in page links to it.
 - The drawing view keeps its page and zoom after a reload.
 - The model viewer keeps its floor, hidden systems and section cut for each project after a reload.
 - The findings report keeps its status filter, and the model viewer keeps the open panel, after a reload.
