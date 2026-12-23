@@ -115,6 +115,9 @@ export function TeamModelViewer({ slug }: { slug: string }) {
       {message && <p className="p-4">{message}</p>}
       {loaded && loaded.models.length > 0 && (
         <ModelViewer
+          // A new project starts a new viewer, so no choices carry over.
+          key={slug}
+          keepAs={slug}
           models={viewerModels}
           project={{ slug, name: loaded.project.name }}
           loadClashes={loaded.models.length >= 2 ? loadClashes : undefined}

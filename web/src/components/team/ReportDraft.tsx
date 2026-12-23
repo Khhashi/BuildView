@@ -7,6 +7,7 @@ import {
   type AiAnswer,
   type FindingsApi,
 } from "@/lib/findings-api";
+import { useKept } from "@/lib/kept";
 import { findingLink } from "@/lib/findings-report";
 
 const LANGUAGES = ["English", "Norwegian", "Swedish", "Danish", "German"];
@@ -16,6 +17,8 @@ const LANGUAGES = ["English", "Norwegian", "Swedish", "Danish", "German"];
  * edit. Each fact links to its finding; unsupported sentences are listed. Hidden
  * when the AI assistant is not set up.
  */
+const isText = (v: unknown): v is string => typeof v === "string";
+
 export function ReportDraft({
   api,
   slug,
@@ -27,7 +30,7 @@ export function ReportDraft({
   findings: number[];
 }) {
   const [enabled, setEnabled] = useState(false);
-  const [language, setLanguage] = useState("English");
+  const [language, setLanguage] = useKept("report:language", "English", isText);
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState<AiAnswer | null>(null);
   const [error, setError] = useState<string | null>(null);

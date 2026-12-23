@@ -17,6 +17,7 @@ import {
   findingsCsv,
   reportFindings,
 } from "@/lib/findings-report";
+import { useKept } from "@/lib/kept";
 import { useApi } from "@/lib/use-api";
 import { ReportDraft } from "./ReportDraft";
 
@@ -26,6 +27,11 @@ const button =
   "rounded-md border border-brand-300 px-3 py-1.5 text-sm hover:bg-brand-50 dark:border-brand-500/50 dark:hover:bg-brand-900";
 
 /** A printable list of the project's findings, with comments and links to 3D. */
+const OPEN_STATUSES: FindingStatus[] = ["open", "in_progress"];
+const ALL_STATUSES = new Set(["open", "in_progress", "resolved", "closed"]);
+const isStatusList = (v: unknown): v is FindingStatus[] =>
+  Array.isArray(v) && v.every((s) => ALL_STATUSES.has(s));
+
 export function FindingsReport({
   slug,
   api: given,
@@ -38,10 +44,12 @@ export function FindingsReport({
   const [problem, setProblem] = useState<string | null>(null);
   const [signedOut, setSignedOut] = useState(false);
   const [bcfError, setBcfError] = useState<string | null>(null);
-  const [statuses, setStatuses] = useState<FindingStatus[]>([
-    "open",
-    "in_progress",
-  ]);
+  // The chosen statuses stay after a reload, for each project.
+  const [statuses, setStatuses] = useKept(
+    `report:${slug}:statuses`,
+    OPEN_STATUSES,
+    isStatusList,
+  );
 
   useEffect(() => {
     let current = true;

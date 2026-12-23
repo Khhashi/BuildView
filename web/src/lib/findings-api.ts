@@ -330,6 +330,21 @@ export function findingsApi({
       call<void>(`${base(slug)}/drawings/${encodeURIComponent(id)}`, {
         method: "DELETE",
       }),
+    /** Builds an IFC model from traced walls (metres) and saves it as a version. */
+    saveTraced: (
+      slug: string,
+      body: {
+        walls: { ax: number; ay: number; bx: number; by: number }[];
+        height: number;
+        thickness: number;
+        drawing_name: string;
+        system?: string;
+      },
+    ) =>
+      call<ModelVersion>(`${base(slug)}/models/traced`, {
+        method: "POST",
+        body: json(body),
+      }),
     versionLink: (slug: string, system: string, version: number) =>
       call<{ url: string; expires_in_s: number }>(
         `${base(slug)}/models/${encodeURIComponent(system)}/${version}/link`,

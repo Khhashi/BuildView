@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
+import { keepFor } from "@/lib/kept";
 import { authClient } from "@/lib/auth-client";
 
 /** Who is signed in, with a sign-out button. Hidden when sign-in is not set up. */
@@ -11,6 +13,12 @@ export function UserMenu({ enabled }: { enabled: boolean }) {
 
 function SignedInState() {
   const { data, isPending } = authClient.useSession();
+  const person = isPending ? undefined : (data?.user.id ?? null);
+
+  // Unsent text and view choices belong to whoever is signed in.
+  useEffect(() => {
+    if (person !== undefined) keepFor(person);
+  }, [person]);
 
   if (isPending) {
     return <span className="text-sm text-brand-300">…</span>;

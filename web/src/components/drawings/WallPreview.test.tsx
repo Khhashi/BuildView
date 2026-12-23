@@ -62,4 +62,32 @@ describe("WallPreview", () => {
     expect(document.activeElement).toBe(opener);
     opener.remove();
   });
+
+  it("lets editors save the walls with the chosen sizes, then links to the model", async () => {
+    const onSave = vi.fn(async () => ({
+      href: "/projects/house/model",
+      label: "Architecture version 1",
+    }));
+    render(<WallPreview boxes={boxes} onClose={() => {}} onSave={onSave} />);
+    fireEvent.change(screen.getByRole("spinbutton", { name: /Thickness/ }), {
+      target: { value: "30" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save as model" }));
+    await vi.waitFor(() => expect(onSave).toHaveBeenCalledWith(2.5, 0.3));
+    const link = await screen.findByRole("link", {
+      name: /Saved as Architecture version 1/,
+    });
+    expect(link.getAttribute("href")).toBe("/projects/house/model");
+    // New sizes are not saved yet, so saving is offered again.
+    fireEvent.change(screen.getByRole("spinbutton", { name: /Height/ }), {
+      target: { value: "3" },
+    });
+    expect(screen.queryByRole("link", { name: /Saved as/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Save as model" })).toBeTruthy();
+  });
+
+  it("offers no saving without permission", () => {
+    render(<WallPreview boxes={boxes} onClose={() => {}} />);
+    expect(screen.queryByRole("button", { name: "Save as model" })).toBeNull();
+  });
 });
