@@ -27,6 +27,9 @@ describe("Projects page", () => {
     expect(
       screen.getByText(/trace its walls to get a simple 3D model/i),
     ).toBeDefined();
+    expect(
+      screen.getByText(/Team projects need sign-in, which is not set up/i),
+    ).toBeDefined();
   });
 
   it("lists the sample projects as examples", () => {

@@ -14,8 +14,8 @@ export default function ViewerPage() {
           files stay on your computer.
         </p>
         <p className="mt-2 max-w-2xl text-sm leading-6 opacity-70">
-          Have a PDF or image of a floor plan? Add it to a team project and
-          trace its walls to get a simple 3D model. Automatic conversion is not
+          Have a PDF, PNG or JPEG floor plan? Add it to a team project and trace
+          its walls to get a simple 3D model. Automatic conversion is not
           available yet.
         </p>
       </div>

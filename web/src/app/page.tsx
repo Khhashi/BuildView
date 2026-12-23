@@ -44,7 +44,7 @@ export default function Home() {
             </Link>
           </div>
           <p className="mt-4 max-w-md text-sm text-brand-300">
-            IFC files work today. Have a PDF or image floor plan? Trace its
+            IFC files work today. Have a PDF, PNG or JPEG floor plan? Trace its
             walls in a team project to get a simple 3D model.
           </p>
         </div>
