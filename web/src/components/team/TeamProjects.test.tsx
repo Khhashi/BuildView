@@ -28,4 +28,14 @@ describe("TeamProjects", () => {
     expect(card.textContent).toContain("version1");
     expect(card.textContent).toContain("open findings4");
   });
+
+  it("says how to start when there are no projects", async () => {
+    const api = {
+      myProjects: vi.fn(async () => []),
+    } as unknown as FindingsApi;
+    render(<TeamProjects api={api} />);
+    expect(
+      (await screen.findByText(/not in any team project yet/)).textContent,
+    ).toContain("Name a project below to start one");
+  });
 });

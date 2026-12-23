@@ -195,7 +195,10 @@ export function FindingsReport({
             findings={shown.map((f) => f.number)}
           />
           {shown.length === 0 ? (
-            <p className="opacity-70">No findings with the chosen statuses.</p>
+            <p className="opacity-70">
+              No findings with the chosen statuses. Tick more statuses above to
+              see them.
+            </p>
           ) : (
             <ol className="flex flex-col gap-4">
               {shown.map((f) => (
