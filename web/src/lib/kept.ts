@@ -8,17 +8,19 @@ import { useCallback, useState, useSyncExternalStore } from "react";
  */
 const PREFIX = "buildview:";
 const listeners = new Set<() => void>();
-// Parsed values by their stored text, so a snapshot stays the same object.
-const parsed = new Map<string, unknown>();
-// Used when storage is blocked (private modes, strict settings): the choice
-// then lasts until the page is left.
+// The last parsed value for each key, so a snapshot stays the same object
+// while its stored text does not change.
+const parsed = new Map<string, { raw: string; value: unknown }>();
+// Values that could not be stored (storage blocked or full): the choice then
+// lasts until the page is left, and wins over what storage still holds.
 const memory = new Map<string, string | null>();
 
 function read(key: string): string | null {
+  if (memory.has(key)) return memory.get(key) ?? null;
   try {
     return window.sessionStorage.getItem(PREFIX + key);
   } catch {
-    return memory.get(key) ?? null;
+    return null;
   }
 }
 
@@ -31,24 +33,26 @@ function subscribe(listener: () => void) {
 export function readKept<T>(key: string, fallback: T): T {
   const raw = typeof window === "undefined" ? null : read(key);
   if (raw === null) return fallback;
-  if (!parsed.has(raw)) {
-    try {
-      parsed.set(raw, JSON.parse(raw));
-    } catch {
-      return fallback;
-    }
+  const last = parsed.get(key);
+  if (last?.raw === raw) return last.value as T;
+  try {
+    const value: unknown = JSON.parse(raw);
+    parsed.set(key, { raw, value });
+    return value as T;
+  } catch {
+    return fallback;
   }
-  return parsed.get(raw) as T;
 }
 
 /** Stores a value, or forgets it when it is `undefined`. */
 export function writeKept(key: string, value: unknown) {
-  memory.set(key, value === undefined ? null : JSON.stringify(value));
+  const raw = value === undefined ? null : JSON.stringify(value);
   try {
-    if (value === undefined) window.sessionStorage.removeItem(PREFIX + key);
-    else window.sessionStorage.setItem(PREFIX + key, JSON.stringify(value));
+    if (raw === null) window.sessionStorage.removeItem(PREFIX + key);
+    else window.sessionStorage.setItem(PREFIX + key, raw);
+    memory.delete(key);
   } catch {
-    // Kept in memory only.
+    memory.set(key, raw);
   }
   listeners.forEach((listener) => listener());
 }
