@@ -39,18 +39,20 @@ export function PanelGroup({
   children: ReactNode;
 }) {
   const key = keepAs ? `panel:${keepAs}` : null;
-  // The panel the person chose before a reload, on wide screens only.
+  // The panel the person chose before a reload, on any screen.
   const [kept] = useState(() => {
-    if (!key || !isWide()) return undefined;
+    if (!key) return undefined;
     const value = readKept<unknown>(key, undefined);
     return typeof value === "string" || value === null ? value : undefined;
   });
   const [open, setOpenState] = useState<string | null>(() =>
     kept !== undefined ? kept : isWide() ? (defaultOpen ?? null) : null,
   );
+  // Whether the person opened or closed a panel on this page. A restored
+  // choice does not count, so a linked finding can still open its panel.
+  const touched = useRef(false);
   // Lists such as clashes arrive after the panels, so until the person opens
   // or closes a panel, follow the default as it changes.
-  const touched = useRef(kept !== undefined);
   // Also false once a panel opened by itself, such as a linked finding.
   const followDefault = useRef(kept === undefined);
   useEffect(() => {
