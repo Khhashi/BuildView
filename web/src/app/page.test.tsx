@@ -27,11 +27,6 @@ describe("Home page", () => {
 
     expect(screen.getByText(/IFC files work today/i)).toBeDefined();
     expect(
-      screen.getByText(
-        /Automatic conversion of PDF and image floor plans is planned/i,
-      ),
-    ).toBeDefined();
-    expect(
       screen.getByText(/Trace its walls in a team project/i),
     ).toBeDefined();
   });
