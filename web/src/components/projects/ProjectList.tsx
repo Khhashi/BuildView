@@ -25,6 +25,8 @@ export function ProjectList({ projects }: { projects: Project[] }) {
                 "system",
                 "systems",
               ),
+              // Every model file, earlier versions included.
+              fact(project.models.length, "version", "versions"),
             ]}
           />
         </li>
