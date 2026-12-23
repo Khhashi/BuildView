@@ -253,6 +253,7 @@ export default function IfcViewer({
       )}
       {viewer && (
         <PanelGroup
+          keepAs={keepAs ?? project?.slug}
           defaultOpen={changes ? "changes" : clashes ? "clashes" : "findings"}
         >
           {/* On phones the panels sit in a sheet at the bottom, so the model stays
