@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WallPreview } from "./WallPreview";
 
 const build = vi.fn();
@@ -9,6 +9,7 @@ vi.mock("./wall-scene", () => ({
 }));
 
 afterEach(cleanup);
+beforeEach(() => vi.clearAllMocks());
 
 const boxes = [{ x: 0, z: 0, length: 10, angle: 0 }];
 
@@ -34,5 +35,31 @@ describe("WallPreview", () => {
     await vi.waitFor(() => expect(build).toHaveBeenCalled());
     unmount();
     expect(dispose).toHaveBeenCalled();
+  });
+
+  it("keeps the last good size while a field is empty or out of range", async () => {
+    render(<WallPreview boxes={boxes} onClose={() => {}} />);
+    await vi.waitFor(() => expect(build).toHaveBeenCalledWith(2.5, 0.2));
+    const height = screen.getByRole("spinbutton", { name: /Height/ });
+    fireEvent.change(height, { target: { value: "" } });
+    expect((height as HTMLInputElement).value).toBe("");
+    fireEvent.change(height, { target: { value: "-1" } });
+    expect(screen.getByRole("alert").textContent).toContain("1 to 10 m");
+    expect(build).toHaveBeenCalledTimes(1);
+  });
+
+  it("moves focus into the dialog and back when it closes", () => {
+    const opener = document.createElement("button");
+    document.body.append(opener);
+    opener.focus();
+    const { unmount } = render(
+      <WallPreview boxes={boxes} onClose={() => {}} />,
+    );
+    expect(document.activeElement).toBe(
+      screen.getByRole("spinbutton", { name: /Height/ }),
+    );
+    unmount();
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
   });
 });

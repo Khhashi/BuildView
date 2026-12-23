@@ -10,6 +10,12 @@ const load = async (container: HTMLElement, boxes: WallBox[]) =>
 const field =
   "w-20 rounded-md border border-brand-500 bg-transparent px-2 py-1 tabular-nums";
 
+/** True when `text` is a number from `min` to `max`. */
+function valid(text: string, min: number, max: number) {
+  const value = Number(text);
+  return text.trim() !== "" && value >= min && value <= max;
+}
+
 /** The traced walls standing in 3D, with their height and thickness. */
 export function WallPreview({
   boxes,
@@ -19,12 +25,26 @@ export function WallPreview({
   onClose: () => void;
 }) {
   const container = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDivElement>(null);
+  // What is typed, kept apart from the sizes in use, so a field can be empty
+  // while a new number is typed.
+  const [heightText, setHeightText] = useState("2.5");
+  const [thicknessText, setThicknessText] = useState("20");
   const scene = useRef<Scene | null>(null);
   const [height, setHeight] = useState(2.5);
   const [thickness, setThickness] = useState(20);
   const [failed, setFailed] = useState(false);
   // The sizes in metres, for the scene to use once it has loaded.
   const sizes = useRef({ height: 2.5, thickness: 0.2 });
+
+  // Focus moves into the dialog, and back to where it was when it closes.
+  useEffect(() => {
+    const before = document.activeElement;
+    dialog.current?.querySelector<HTMLElement>("input")?.focus();
+    return () => {
+      if (before instanceof HTMLElement) before.focus();
+    };
+  }, []);
 
   useEffect(() => {
     sizes.current = { height, thickness: thickness / 100 };
@@ -50,10 +70,27 @@ export function WallPreview({
 
   return (
     <div
+      ref={dialog}
       role="dialog"
       aria-modal="true"
       aria-label="Walls in 3D"
-      onKeyDown={(event) => event.key === "Escape" && onClose()}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") onClose();
+        if (event.key !== "Tab") return;
+        // Keep Tab inside the dialog.
+        const items = [
+          ...event.currentTarget.querySelectorAll<HTMLElement>("input, button"),
+        ];
+        const first = items[0];
+        const last = items.at(-1);
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }}
       onPointerDown={(event) => event.stopPropagation()}
       onPointerUp={(event) => event.stopPropagation()}
       className="fixed inset-4 z-40 flex flex-col overflow-hidden rounded-lg bg-white shadow-2xl sm:inset-10 dark:bg-slate-900"
@@ -67,8 +104,13 @@ export function WallPreview({
             min={1}
             max={10}
             step={0.1}
-            value={height}
-            onChange={(e) => setHeight(Number(e.target.value) || 2.5)}
+            value={heightText}
+            aria-invalid={!valid(heightText, 1, 10)}
+            onChange={(e) => {
+              setHeightText(e.target.value);
+              if (valid(e.target.value, 1, 10))
+                setHeight(Number(e.target.value));
+            }}
             className={field}
           />
           m
@@ -80,8 +122,13 @@ export function WallPreview({
             min={5}
             max={100}
             step={1}
-            value={thickness}
-            onChange={(e) => setThickness(Number(e.target.value) || 20)}
+            value={thicknessText}
+            aria-invalid={!valid(thicknessText, 5, 100)}
+            onChange={(e) => {
+              setThicknessText(e.target.value);
+              if (valid(e.target.value, 5, 100))
+                setThickness(Number(e.target.value));
+            }}
             className={field}
           />
           cm
@@ -94,6 +141,11 @@ export function WallPreview({
           Close
         </button>
       </div>
+      {(!valid(heightText, 1, 10) || !valid(thicknessText, 5, 100)) && (
+        <p role="alert" className="px-4 pt-2 text-sm">
+          Use a height from 1 to 10 m and a thickness from 5 to 100 cm.
+        </p>
+      )}
       {failed && (
         <p role="alert" className="p-4">
           This browser cannot show 3D.
