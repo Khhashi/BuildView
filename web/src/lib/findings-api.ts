@@ -23,7 +23,12 @@ export type Finding = {
   due_date?: string | null;
   objects: FindingObject[];
   comment_count: number;
+  /** A spot on a drawing, if the finding is pinned to one. */
+  pin?: Pin | null;
 };
+
+/** A spot on a drawing: the page from 1, and x and y from 0 (left, top) to 1. */
+export type Pin = { drawing_id: string; page: number; x: number; y: number };
 
 /** Only the fields given change; null clears assignee or due_date. */
 export type FindingChanges = {
@@ -382,6 +387,15 @@ export function findingsApi({
       });
     },
     list: (slug: string) => call<Finding[]>(`${base(slug)}/findings`),
+    /** A new finding, e.g. pinned to a spot on a drawing. Editors and owners. */
+    create: (
+      slug: string,
+      finding: { title: string; description?: string; pin?: Pin },
+    ) =>
+      call<Finding>(`${base(slug)}/findings`, {
+        method: "POST",
+        body: json(finding),
+      }),
     get: (slug: string, number: number) =>
       call<FindingDetail>(`${base(slug)}/findings/${number}`),
     fromClash: (slug: string, clash: unknown) =>
