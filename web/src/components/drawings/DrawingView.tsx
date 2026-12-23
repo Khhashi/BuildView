@@ -57,6 +57,8 @@ export function DrawingView({
   const [placing, setPlacing] = useState(false);
   // Tracing walls on a floor plan, for this page only.
   const [tracing, setTracing] = useState<Tracing | null>(null);
+  // A cursor for placing trace points by keyboard (fraction of the drawing).
+  const [cursor, setCursor] = useState({ x: 0.5, y: 0.5 });
   // Height / width of the drawing, so traced lengths are true both ways.
   const [aspect, setAspect] = useState(1);
   // Where the new pin goes, on the page that was shown when it was placed.
@@ -178,6 +180,14 @@ export function DrawingView({
       : loaded && drawn?.pdf === loaded.pdf
         ? drawn.page
         : null;
+  /** Adds a trace point at a fraction of the drawing (0–1 both ways). */
+  function addTracePoint(x: number, y: number) {
+    const rect = sheet.current?.getBoundingClientRect();
+    if (!tracing || !rect || !rect.width) return;
+    const ratio = rect.height / rect.width;
+    setAspect(ratio);
+    setTracing(traceClick(tracing, toPage(x, y, ratio)));
+  }
   const pinned = findings.filter(
     (f) => f.pin?.drawing_id === id && f.pin.page === shownPage,
   );
@@ -263,7 +273,8 @@ export function DrawingView({
             type="button"
             className={button}
             aria-pressed={tracing !== null}
-            disabled={saving}
+            // Only once the page asked for is on screen, so points match it.
+            disabled={saving || (!tracing && shownPage !== page)}
             onClick={() => {
               setTracing(tracing ? null : emptyTracing);
               setPlacing(false);
@@ -387,9 +398,7 @@ export function DrawingView({
           const y = (event.clientY - rect.top) / rect.height;
           if (x < 0 || x > 1 || y < 0 || y > 1) return;
           if (tracing) {
-            const ratio = rect.height / rect.width;
-            setAspect(ratio);
-            setTracing(traceClick(tracing, toPage(x, y, ratio)));
+            if (shownPage === page) addTracePoint(x, y);
           } else if (shownPage !== null) setDraft({ page: shownPage, x, y });
         }}
         onPointerCancel={() => (drag.current = null)}
@@ -421,6 +430,36 @@ export function DrawingView({
             )}
             <DrawingPins slug={slug} findings={pinned} initiallyOpen={newest} />
             {tracing && <WallLayer tracing={tracing} aspect={aspect} />}
+            {tracing && shownPage === page && (
+              <button
+                type="button"
+                aria-label="Trace cursor: move with the arrow keys, press Enter to add a point"
+                onPointerDown={(event) => event.stopPropagation()}
+                onPointerUp={(event) => event.stopPropagation()}
+                onClick={() => addTracePoint(cursor.x, cursor.y)}
+                onKeyDown={(event) => {
+                  const step = event.shiftKey ? 0.05 : 0.005;
+                  const move = {
+                    ArrowLeft: [-step, 0],
+                    ArrowRight: [step, 0],
+                    ArrowUp: [0, -step],
+                    ArrowDown: [0, step],
+                  }[event.key];
+                  if (!move) return;
+                  event.preventDefault();
+                  const clamp = (v: number) => Math.min(1, Math.max(0, v));
+                  setCursor({
+                    x: clamp(cursor.x + move[0]!),
+                    y: clamp(cursor.y + move[1]!),
+                  });
+                }}
+                style={{
+                  left: `${cursor.x * 100}%`,
+                  top: `${cursor.y * 100}%`,
+                }}
+                className="absolute z-10 size-5 -translate-1/2 rounded-full border-2 border-signal opacity-0 focus-visible:opacity-100"
+              />
+            )}
             {draft && draft.page === shownPage && (
               <button
                 type="button"

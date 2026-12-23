@@ -303,4 +303,27 @@ describe("DrawingView", () => {
     expect(screen.getByRole("button", { name: /^Finding 1/ })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Finding 2/ })).toBeNull();
   });
+
+  it("lets keyboard users place trace points", async () => {
+    render(
+      <DrawingView
+        slug="house"
+        id="d1"
+        api={fakeApi([drawing("image/png")])}
+      />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Trace walls" }));
+    const cursor = screen.getByRole("button", { name: /^Trace cursor/ });
+    // jsdom has no layout, so give the drawing a size.
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+      DOMRect.fromRect({ width: 400, height: 200 }),
+    );
+    fireEvent.click(cursor);
+    fireEvent.keyDown(cursor, { key: "ArrowRight", shiftKey: true });
+    fireEvent.click(cursor);
+    expect(
+      await screen.findByRole("textbox", { name: /Real length/ }),
+    ).toBeTruthy();
+    vi.restoreAllMocks();
+  });
 });

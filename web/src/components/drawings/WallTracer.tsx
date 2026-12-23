@@ -39,12 +39,30 @@ export function traceClick(state: Tracing, point: Point): Tracing {
       : { ...state, pending };
   }
   const start = state.pending[0];
-  const at = snap(start ? straighten(start, point) : point, state.walls);
+  // A corner that was clicked wins; otherwise keep the wall straight.
+  const corner = snap(point, state.walls);
+  const at =
+    corner !== point
+      ? corner
+      : snap(start ? straighten(start, point) : point, state.walls);
   // Clicking the last point again (or a point on it) ends the chain.
   if (start && distance(start, at) < 0.003) return { ...state, pending: [] };
   return start
     ? { ...state, walls: [...state.walls, { a: start, b: at }], pending: [at] }
     : { ...state, pending: [at] };
+}
+
+/**
+ * Takes back the last step: a corner that starts a new line, else the last
+ * wall, so drawing goes on from where that wall began.
+ */
+export function undo(state: Tracing): Tracing {
+  const last = state.walls.at(-1);
+  const start = state.pending[0];
+  const continues = !!start && !!last && distance(start, last.b) < 1e-9;
+  if (start && !continues) return { ...state, pending: [] };
+  if (!last) return state;
+  return { ...state, walls: state.walls.slice(0, -1), pending: [last.a] };
 }
 
 /** Lines and lengths over the drawing. The parent is the size of the drawing. */
@@ -129,6 +147,7 @@ export function TracePanel({
   onChange: (next: Tracing) => void;
 }) {
   const [metres, setMetres] = useState("");
+  const [scaleProblem, setScaleProblem] = useState<string | null>(null);
   const { scale, walls, scaleLine } = tracing;
   const total = scale
     ? walls.reduce((sum, wall) => sum + lengthInMetres(wall, scale), 0)
@@ -158,7 +177,15 @@ export function TracePanel({
               scaleLine[1],
               Number(metres.replace(",", ".")),
             );
-            if (next) onChange({ ...tracing, scale: next, scaleLine: null });
+            if (next) {
+              setScaleProblem(null);
+              onChange({ ...tracing, scale: next, scaleLine: null });
+            } else
+              setScaleProblem(
+                distance(scaleLine[0], scaleLine[1]) < 0.002
+                  ? "The line is too short. Draw it again over a longer length."
+                  : "Enter a length above 0, such as 2.4.",
+              );
           }}
         >
           <label className="flex items-center gap-2">
@@ -173,6 +200,7 @@ export function TracePanel({
             />
             m
           </label>
+          {scaleProblem && <p role="alert">{scaleProblem}</p>}
           <div className="flex gap-2">
             <button
               type="submit"
@@ -203,15 +231,9 @@ export function TracePanel({
           <div className="flex gap-3">
             <button
               type="button"
-              disabled={walls.length === 0}
+              disabled={walls.length === 0 && tracing.pending.length === 0}
               className="underline underline-offset-4 disabled:opacity-50"
-              onClick={() =>
-                onChange({
-                  ...tracing,
-                  walls: walls.slice(0, -1),
-                  pending: walls.length > 1 ? [walls.at(-2)!.b] : [],
-                })
-              }
+              onClick={() => onChange(undo(tracing))}
             >
               Undo
             </button>
