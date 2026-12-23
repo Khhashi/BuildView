@@ -8,6 +8,7 @@ import {
   type Finding,
   type FindingsApi,
 } from "@/lib/findings-api";
+import { useKept } from "@/lib/kept";
 import { useApi } from "@/lib/use-api";
 import { DrawingPins } from "./DrawingPins";
 import {
@@ -18,9 +19,9 @@ import {
   type Tracing,
 } from "./WallTracer";
 import { WallPreview } from "./WallPreview";
-import { toPage, wallBoxes } from "./walls";
+import { toPage, wallBoxes, wallsInMetres } from "./walls";
 import { openPdf, type OpenPdf } from "./pdf";
-import { anchoredScroll, stepZoom } from "./zoom";
+import { anchoredScroll, MAX_ZOOM, MIN_ZOOM, stepZoom } from "./zoom";
 
 type Loaded =
   | { kind: "image"; drawing: Drawing; url: string }
@@ -31,6 +32,12 @@ const PAD = 16;
 
 const button =
   "rounded-md border border-brand-300 px-2.5 py-1 hover:bg-brand-50 disabled:opacity-50 dark:border-brand-500/50 dark:hover:bg-brand-900/50 aria-pressed:bg-brand-900 aria-pressed:text-white";
+
+const isPage = (v: unknown): v is number =>
+  typeof v === "number" && Number.isInteger(v) && v >= 1;
+const isText = (v: unknown): v is string => typeof v === "string";
+const isZoom = (v: unknown): v is number =>
+  typeof v === "number" && v >= MIN_ZOOM && v <= MAX_ZOOM;
 
 /** One drawing of a project: a PDF page by page, or an image. */
 export function DrawingView({
@@ -47,7 +54,11 @@ export function DrawingView({
   const [problem, setProblem] = useState<string | null>(null);
   // Kept apart from `problem`, so a later page that draws fine clears it.
   const [drawProblem, setDrawProblem] = useState(false);
-  const [page, setPage] = useState(1);
+  // Page and zoom stay after a reload, for each drawing.
+  const [keptPage, setPage] = useKept(`drawing:${id}:page`, 1, isPage);
+  const pages = loaded?.kind === "pdf" ? loaded.pdf.pages : 1;
+  // A kept page past the end (the file changed) shows the last page.
+  const page = Math.min(keptPage, pages);
   // The PDF page now on the canvas: pins follow it, not the page asked for.
   const [drawn, setDrawn] = useState<{ pdf: OpenPdf; page: number } | null>(
     null,
@@ -76,12 +87,13 @@ export function DrawingView({
     y: number;
   } | null>(null);
   const [saveProblem, setSaveProblem] = useState<string | null>(null);
-  const [title, setTitle] = useState("");
+  // A title not saved yet stays after a reload.
+  const [title, setTitle] = useKept(`drawing:${id}:title`, "", isText);
   const [saving, setSaving] = useState(false);
   const [newest, setNewest] = useState<number | null>(null);
   const sheet = useRef<HTMLDivElement>(null);
   // 1 fits the page to the view's width; the view scrolls when it is larger.
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useKept(`drawing:${id}:zoom`, 1, isZoom);
   const [fitWidth, setFitWidth] = useState(0);
   const drag = useRef<{
     x: number;
@@ -196,6 +208,20 @@ export function DrawingView({
     setAspect(ratio);
     setTracing(traceClick(tracing, toPage(x, y, ratio)));
   }
+  /** Saves the traced walls as the next Architecture version. */
+  async function saveTraced(height: number, thickness: number) {
+    if (!tracing?.scale) throw new Error("Set the scale first.");
+    const version = await api.saveTraced(slug, {
+      walls: wallsInMetres(tracing.walls, tracing.scale),
+      height,
+      thickness,
+      drawing_name: loaded?.drawing.name ?? "floor plan",
+    });
+    return {
+      href: `/projects/${slug}/model`,
+      label: `${version.system} version ${version.version}`,
+    };
+  }
   const pinned = findings.filter(
     (f) => f.pin?.drawing_id === id && f.pin.page === shownPage,
   );
@@ -258,8 +284,6 @@ export function DrawingView({
     setZoom(next);
     requestAnimationFrame(() => box.scrollTo(scroll));
   }
-
-  const pages = loaded?.kind === "pdf" ? loaded.pdf.pages : 1;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -377,7 +401,11 @@ export function DrawingView({
         />
       )}
       {show3d && tracing?.scale && (
-        <WallPreview boxes={boxes} onClose={() => setShow3d(false)} />
+        <WallPreview
+          boxes={boxes}
+          onClose={() => setShow3d(false)}
+          onSave={canEdit ? saveTraced : undefined}
+        />
       )}
       <div
         ref={frame}
@@ -531,7 +559,10 @@ export function DrawingView({
                     type="button"
                     className={button}
                     disabled={saving}
-                    onClick={() => setDraft(null)}
+                    onClick={() => {
+                      setDraft(null);
+                      setTitle("");
+                    }}
                   >
                     Cancel
                   </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { WallBox } from "./walls";
 
@@ -20,9 +21,15 @@ function valid(text: string, min: number, max: number) {
 export function WallPreview({
   boxes,
   onClose,
+  onSave,
 }: {
   boxes: WallBox[];
   onClose: () => void;
+  /** Saves the walls as a model with these sizes in metres; editors only. */
+  onSave?: (
+    height: number,
+    thickness: number,
+  ) => Promise<{ href: string; label: string }>;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
@@ -34,6 +41,36 @@ export function WallPreview({
   const [height, setHeight] = useState(2.5);
   const [thickness, setThickness] = useState(20);
   const [failed, setFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  // The saved model, with the sizes it was saved at: it only counts while the
+  // preview still shows those sizes.
+  const [saved, setSaved] = useState<{
+    href: string;
+    label: string;
+    height: number;
+    thickness: number;
+  } | null>(null);
+  const savedHere =
+    saved && saved.height === height && saved.thickness === thickness
+      ? saved
+      : null;
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  async function save() {
+    if (!onSave) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const made = await onSave(height, thickness / 100);
+      setSaved({ ...made, height, thickness });
+    } catch (e) {
+      setSaveError(
+        e instanceof Error ? e.message : "Could not save the model.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
   // The sizes in metres, for the scene to use once it has loaded.
   const sizes = useRef({ height: 2.5, thickness: 0.2 });
 
@@ -108,6 +145,7 @@ export function WallPreview({
             aria-invalid={!valid(heightText, 1, 10)}
             onChange={(e) => {
               setHeightText(e.target.value);
+              setSaveError(null);
               if (valid(e.target.value, 1, 10))
                 setHeight(Number(e.target.value));
             }}
@@ -126,6 +164,7 @@ export function WallPreview({
             aria-invalid={!valid(thicknessText, 5, 100)}
             onChange={(e) => {
               setThicknessText(e.target.value);
+              setSaveError(null);
               if (valid(e.target.value, 5, 100))
                 setThickness(Number(e.target.value));
             }}
@@ -133,13 +172,42 @@ export function WallPreview({
           />
           cm
         </label>
-        <button
-          type="button"
-          onClick={onClose}
-          className="ml-auto rounded-md border border-brand-300 px-2.5 py-1"
-        >
-          Close
-        </button>
+        <div className="ml-auto flex items-center gap-3">
+          {savedHere && (
+            <Link
+              href={savedHere.href}
+              className="underline underline-offset-4"
+            >
+              Saved as {savedHere.label}. Open the 3D model
+            </Link>
+          )}
+          {saveError && (
+            <span role="alert" className="text-red-700 dark:text-red-300">
+              {saveError}
+            </span>
+          )}
+          {onSave && !savedHere && (
+            <button
+              type="button"
+              disabled={
+                saving ||
+                !valid(heightText, 1, 10) ||
+                !valid(thicknessText, 5, 100)
+              }
+              onClick={() => void save()}
+              className="rounded-md bg-brand-900 px-2.5 py-1 font-medium text-white disabled:opacity-60"
+            >
+              {saving ? "Saving…" : "Save as model"}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-md border border-brand-300 px-2.5 py-1"
+          >
+            Close
+          </button>
+        </div>
       </div>
       {(!valid(heightText, 1, 10) || !valid(thicknessText, 5, 100)) && (
         <p role="alert" className="px-4 pt-2 text-sm">

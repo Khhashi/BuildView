@@ -101,3 +101,14 @@ export function wallBoxes(walls: Wall[], scale: Scale): WallBox[] {
     angle: Math.atan2(b.y - a.y, b.x - a.x),
   }));
 }
+
+/** The walls as lines in metres from the top-left of the page, for saving. */
+export function wallsInMetres(walls: Wall[], scale: Scale) {
+  const m = scale.metresPerUnit;
+  return walls.map(({ a, b }) => ({
+    ax: a.x * m,
+    ay: a.y * m,
+    bx: b.x * m,
+    by: b.y * m,
+  }));
+}
