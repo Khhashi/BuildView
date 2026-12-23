@@ -118,4 +118,13 @@ describe("FindingsReport BCF", () => {
       expect(bcf).toHaveBeenCalledWith("house", ["open", "in_progress"]),
     );
   });
+
+  it("says how to add a finding when the project has none", async () => {
+    const empty = { ...api, list: vi.fn(async () => []) } as typeof api;
+    render(<FindingsReport slug="house" api={empty} />);
+    expect(
+      await screen.findByText(/This project has no findings yet/),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Tick more statuses/)).toBeNull();
+  });
 });
