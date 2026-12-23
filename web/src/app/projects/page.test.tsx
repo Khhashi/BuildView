@@ -25,7 +25,10 @@ describe("Projects page", () => {
       screen.getByText(/open IFC model files from your computer now/i),
     ).toBeDefined();
     expect(
-      screen.getByText(/can’t yet be converted into a 3D model automatically/i),
+      screen.getByText(/trace its walls to get a simple 3D model/i),
+    ).toBeDefined();
+    expect(
+      screen.getByText(/Team projects need sign-in, which is not set up/i),
     ).toBeDefined();
   });
 
