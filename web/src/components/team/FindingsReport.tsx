@@ -203,7 +203,20 @@ export function FindingsReport({
             findings={shown.map((f) => f.number)}
           />
           {shown.length === 0 ? (
-            <p className="opacity-70">No findings with the chosen statuses.</p>
+            loaded?.findings.length === 0 ? (
+              <p className="opacity-70">
+                This project has no findings yet. Add one from the 3D view or a
+                drawing.
+              </p>
+            ) : (
+              <p className="opacity-70">
+                No findings with the chosen statuses.
+                <span className="print:hidden">
+                  {" "}
+                  Tick more statuses above to see them.
+                </span>
+              </p>
+            )
           ) : (
             <ol className="flex flex-col gap-4">
               {shown.map((f) => (

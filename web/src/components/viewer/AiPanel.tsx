@@ -6,6 +6,7 @@ import {
   type AiEvidence,
   type FindingsApi,
 } from "@/lib/findings-api";
+import { useKept } from "@/lib/kept";
 import { usePanelOpen } from "./panel-group";
 
 type Props = {
@@ -22,10 +23,13 @@ type Props = {
  * every fact links to its source, and the answer is marked as a draft that a
  * qualified engineer must check. Hidden when the assistant is not set up.
  */
+const isText = (v: unknown): v is string => typeof v === "string";
+
 export function AiPanel({ api, slug, finding, onEvidence }: Props) {
   const [enabled, setEnabled] = useState(false);
   const [open, setOpen] = usePanelOpen("assistant");
-  const [question, setQuestion] = useState("");
+  // A question not asked yet stays after a reload.
+  const [question, setQuestion] = useKept(`ai:${slug}:question`, "", isText);
   const [aboutFinding, setAboutFinding] = useState(true);
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState<AiAnswer | null>(null);

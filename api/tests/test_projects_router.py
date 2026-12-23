@@ -60,7 +60,9 @@ def test_the_maker_owns_the_project_and_others_cannot_see_it(as_user):
 
     project = make_project(owner)
     assert project == {"slug": "house", "name": "House", "description": "", "role": "owner"}
-    assert owner.get("/projects").json() == [{**project, "systems": 0, "open_findings": 0}]
+    assert owner.get("/projects").json() == [
+        {**project, "systems": 0, "versions": 0, "open_findings": 0}
+    ]
 
     assert stranger.get("/projects").json() == []
     assert stranger.get("/projects/house").status_code == 404
@@ -255,7 +257,7 @@ def test_the_maker_or_an_owner_deletes_a_finding(as_user):
 
 
 @needs_database
-def test_the_project_list_counts_systems_and_open_findings(as_user, migrated):
+def test_the_project_list_counts_systems_versions_and_open_findings(as_user, migrated):
     owner = as_user("owner@example.com")
     make_project(owner)
     make_project(owner, slug="empty")
@@ -285,5 +287,8 @@ def test_the_project_list_counts_systems_and_open_findings(as_user, migrated):
             )
         session.commit()
 
-    counts = {p["slug"]: (p["systems"], p["open_findings"]) for p in owner.get("/projects").json()}
-    assert counts == {"house": (2, 2), "empty": (0, 0)}
+    counts = {
+        p["slug"]: (p["systems"], p["versions"], p["open_findings"])
+        for p in owner.get("/projects").json()
+    }
+    assert counts == {"house": (2, 3, 2), "empty": (0, 0, 0)}

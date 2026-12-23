@@ -6,6 +6,8 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Changed
 
+- The home, projects and viewer pages say that a floor plan can be traced into a simple 3D model.
+- Empty project, drawing and findings lists say what to do next.
 - Project cards show what each project holds: the number of building systems, and for team projects the open findings and your role.
 - On phones the 3D view's panels sit in a sheet at the bottom and the floor, system and section filters fold away behind "Show", so the model stays visible. Object details open at the top.
 - The 3D view toolbar uses icons with a short tip on hover and keyboard focus, so it fits on one row, also on phones.
@@ -25,9 +27,12 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 ### Added
 
 - The web app sends security headers: no other site can show it in a frame, and unused browser features are off.
+- Project cards show how many model versions each project has.
+- The project list in the API also counts model versions.
 - The drawing view keeps its page and zoom after a reload.
 - The model viewer keeps its floor, hidden systems and section cut for each project after a reload.
 - The findings report keeps its status filter, and the model viewer keeps the open panel, after a reload.
+- A comment, AI question or new finding title that is not sent yet, and the report language, stay after a reload.
 - Editors can save traced walls as a model from the 3D window ("Save as model"); they become the next Architecture version, with a link to the 3D model.
 - `POST /projects/{slug}/models/traced` builds an IFC model from walls traced on a floor plan (with height and thickness) and saves it as the next version of a system, Architecture by default.
 - "Show in 3D" stands the traced walls up in a 3D view you can turn, with height and thickness to choose.

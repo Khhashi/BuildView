@@ -76,7 +76,8 @@ export function TeamProjects({ api: given }: { api?: FindingsApi }) {
       )}
       {projects && projects.length === 0 && (
         <p className="text-sm opacity-70">
-          You are not in any team project yet.
+          You are not in any team project yet. Name a project below to start
+          one, or ask a project owner to add you.
         </p>
       )}
       {projects && projects.length > 0 && (
@@ -91,6 +92,7 @@ export function TeamProjects({ api: given }: { api?: FindingsApi }) {
                 tag={p.role}
                 facts={[
                   fact(p.systems ?? 0, "system", "systems"),
+                  fact(p.versions ?? 0, "version", "versions"),
                   fact(p.open_findings ?? 0, "open finding", "open findings"),
                 ]}
               />

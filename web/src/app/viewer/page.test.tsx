@@ -20,9 +20,7 @@ describe("Open files page", () => {
     ).toBeDefined();
     expect(screen.getByText(/Choose one or more IFC files/i)).toBeDefined();
     expect(
-      screen.getByText(
-        /Automatic conversion of drawings into 3D is not available yet/i,
-      ),
+      screen.getByText(/trace its walls to get a simple 3D model/i),
     ).toBeDefined();
     expect(screen.getByText("file picker")).toBeDefined();
   });
