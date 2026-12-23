@@ -3,6 +3,8 @@
 Uploads are untrusted: only .ifc, at most 200 MB, and the file must open as IFC
 before it is stored. Each building system counts its own versions."""
 
+import math
+import re
 import tempfile
 import uuid
 from datetime import datetime
@@ -10,8 +12,9 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Response, UploadFile, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from buildview_api import uploads
@@ -24,10 +27,11 @@ from buildview_api.compare import model_objects
 from buildview_api.db import get_session
 from buildview_api.ifc_reader import IfcReadError, open_ifc, summarize_file
 from buildview_api.links import LINK_SECONDS
-from buildview_api.models import Drawing, ModelVersion
+from buildview_api.models import Drawing, ModelVersion, Project
 from buildview_api.models_router import VersionDiffOut, version_diff
 from buildview_api.projects import project_for
 from buildview_api.storage import ModelStorage, SignedLinks, app_storage
+from buildview_api.traced_walls import TracedWall, write_ifc
 
 router = APIRouter(prefix="/projects/{slug}/models", tags=["model versions"])
 checks_router = APIRouter(prefix="/projects/{slug}", tags=["model versions"])
@@ -111,31 +115,42 @@ async def upload_version(
     with tempfile.TemporaryDirectory(prefix="buildview-") as folder:
         path = Path(folder) / "model.ifc"
         await uploads.save_with_limit(file, path)
-        try:
-            summary = summarize_file(path)
-        except IfcReadError as error:
-            raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_CONTENT, f"{file_name} is not a valid IFC file."
-            ) from error
-        size = path.stat().st_size
-        key = f"projects/{project.id}/models/{uuid.uuid4()}.ifc"
-        storage.put(key, path.read_bytes(), IFC_CONTENT_TYPE)
+        row = _add_version(session, storage, project.id, system, path, file_name, user.email)
+    return version_out(row)
+
+
+def _add_version(
+    session: Session,
+    storage: ModelStorage,
+    project_id: uuid.UUID,
+    system: str,
+    path: Path,
+    file_name: str,
+    email: str,
+) -> ModelVersion:
+    """Checks the IFC file at `path`, stores it, and adds it as the system's next
+    version."""
+    try:
+        summary = summarize_file(path)
+    except IfcReadError as error:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, f"{file_name} is not a valid IFC file."
+        ) from error
+    size = path.stat().st_size
+    key = f"projects/{project_id}/models/{uuid.uuid4()}.ifc"
+    storage.put(key, path.read_bytes(), IFC_CONTENT_TYPE)
 
     try:
-        # Lock this system's versions while counting, so two uploads at the same
-        # time cannot get the same number.
-        session.execute(
-            select(ModelVersion.id)
-            .where(ModelVersion.project_id == project.id, ModelVersion.system == system)
-            .with_for_update()
-        ).all()
+        # Lock the project row while counting, so two saves at the same time
+        # wait for each other, even for a system's first version.
+        session.execute(select(Project.id).where(Project.id == project_id).with_for_update())
         last = session.scalar(
             select(func.max(ModelVersion.version)).where(
-                ModelVersion.project_id == project.id, ModelVersion.system == system
+                ModelVersion.project_id == project_id, ModelVersion.system == system
             )
         )
         row = ModelVersion(
-            project_id=project.id,
+            project_id=project_id,
             system=system,
             version=(last or 0) + 1,
             file_name=file_name[:200],
@@ -143,15 +158,68 @@ async def upload_version(
             storage_key=key,
             schema_name=summary.schema[:20],
             element_total=summary.element_total,
-            uploaded_by=user.email,
+            uploaded_by=email,
         )
         session.add(row)
         session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        storage.delete(key)
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Another version was saved at the same time. Try again."
+        ) from error
     except Exception:
         session.rollback()
         storage.delete(key)
         raise
     session.refresh(row)
+    return row
+
+
+class TracedWallIn(BaseModel):
+    """A wall line in metres, as traced on a floor plan (y down the drawing)."""
+
+    ax: float = Field(ge=-10_000, le=10_000)
+    ay: float = Field(ge=-10_000, le=10_000)
+    bx: float = Field(ge=-10_000, le=10_000)
+    by: float = Field(ge=-10_000, le=10_000)
+
+
+class TracedModelIn(BaseModel):
+    system: str = Field(default="Architecture", max_length=200)
+    drawing_name: str = Field(default="floor plan", max_length=200)
+    height: float = Field(default=2.5, ge=1, le=10)
+    thickness: float = Field(default=0.2, ge=0.05, le=1)
+    walls: list[TracedWallIn] = Field(min_length=1, max_length=500)
+
+
+@router.post("/traced", response_model=VersionOut, status_code=status.HTTP_201_CREATED)
+def save_traced_walls(
+    slug: str, body: TracedModelIn, user: CurrentUser, session: DbSession, storage: Storage
+) -> VersionOut:
+    """Builds an IFC model from walls traced on a floor plan and adds it as the
+    system's next version. Editors and owners."""
+    project = _project(session, slug, user.email, Action.UPLOAD)
+    system = clean_system(body.system)
+    walls = [
+        TracedWall(w.ax, w.ay, w.bx, w.by)
+        for w in body.walls
+        if math.hypot(w.bx - w.ax, w.by - w.ay) >= 0.01
+    ]
+    if not walls:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "Draw at least one wall longer than 1 cm."
+        )
+    # Control characters (such as NUL) cannot go into an IFC file.
+    printable = re.sub(r"[\x00-\x1f\x7f]", " ", body.drawing_name)
+    name = " ".join(printable.split())[:120] or "floor plan"
+    safe = "-".join(re.sub(r"[^A-Za-z0-9._ -]+", " ", name).split()) or "floor-plan"
+    with tempfile.TemporaryDirectory(prefix="buildview-") as folder:
+        path = Path(folder) / "traced.ifc"
+        write_ifc(path, walls, body.height, body.thickness, f"Traced from {name}")
+        row = _add_version(
+            session, storage, project.id, system, path, f"traced-{safe}.ifc", user.email
+        )
     return version_out(row)
 
 
