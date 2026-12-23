@@ -6,11 +6,13 @@ the line. Plan coordinates have y going down the drawing; IFC has y going
 north, so y is turned round."""
 
 import math
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
 import ifcopenshell
 import ifcopenshell.api
+import ifcopenshell.guid
 import numpy as np
 
 
@@ -20,6 +22,15 @@ class TracedWall:
     ay: float
     bx: float
     by: float
+
+
+def wall_guid(wall: TracedWall, seen: dict[str, int]) -> str:
+    """The same GUID for the same line every time it is saved, so comparing two
+    saves finds walls that did not change. `seen` keeps repeats apart."""
+    key = f"{wall.ax:.3f},{wall.ay:.3f},{wall.bx:.3f},{wall.by:.3f}"
+    seen[key] = seen.get(key, 0) + 1
+    made = uuid.uuid5(uuid.NAMESPACE_URL, f"buildview:wall:{key}:{seen[key]}")
+    return ifcopenshell.guid.compress(made.hex)
 
 
 def write_ifc(
@@ -47,10 +58,12 @@ def write_ifc(
     run("aggregate.assign_object", model, relating_object=building, products=[storey])
 
     made = []
+    seen: dict[str, int] = {}
     for number, wall in enumerate(walls, start=1):
         ax, ay, bx, by = wall.ax, -wall.ay, wall.bx, -wall.by
         length = math.hypot(bx - ax, by - ay)
         product = run("root.create_entity", model, ifc_class="IfcWall", name=f"Wall {number}")
+        product.GlobalId = wall_guid(wall, seen)
         shape = run(
             "geometry.add_wall_representation",
             model,

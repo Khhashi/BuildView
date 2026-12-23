@@ -15,7 +15,8 @@ from tests.test_versions_router import as_user, storage, team  # noqa: F401
 def wall_extent(model, wall):
     settings = ifcopenshell.geom.settings()
     settings.set("use-world-coords", True)
-    verts = np.array(ifcopenshell.geom.create_shape(settings, wall).geometry.verts).reshape(-1, 3)
+    shape = ifcopenshell.geom.create_shape(settings, wall)
+    verts = np.array(shape.geometry.verts).reshape(-1, 3)
     return verts.min(axis=0).round(3), verts.max(axis=0).round(3)
 
 
@@ -59,3 +60,23 @@ def test_editors_save_traced_walls_as_a_version(team):  # noqa: F811
     tiny = {"walls": [{"ax": 0, "ay": 0, "bx": 0.001, "by": 0}]}
     assert owner.post("/projects/house/models/traced", json=tiny).status_code == 422
     assert owner.post("/projects/house/models/traced", json={"walls": []}).status_code == 422
+    # Control characters in the drawing name are dropped, not a server error.
+    odd = {**body, "drawing_name": "A\u0000B"}
+    saved = owner.post("/projects/house/models/traced", json=odd)
+    assert saved.status_code == 201, saved.text
+    assert saved.json()["file_name"] == "traced-A-B.ifc"
+
+
+def test_the_same_wall_keeps_its_guid_between_saves(tmp_path: Path):
+    a, b = TracedWall(0, 0, 10, 0), TracedWall(10, 0, 10, 5)
+
+    def guids(walls, name):
+        path = tmp_path / name
+        write_ifc(path, walls, height=3, thickness=0.2, name="plan")
+        return {w.Name: w.GlobalId for w in ifcopenshell.open(str(path)).by_type("IfcWall")}
+
+    both = guids([a, b], "one.ifc")
+    only_b = guids([b], "two.ifc")
+    assert only_b["Wall 1"] == both["Wall 2"]
+    twice = guids([a, a], "three.ifc")
+    assert len(set(twice.values())) == 2

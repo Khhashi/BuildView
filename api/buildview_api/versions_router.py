@@ -14,6 +14,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Response, UploadFile, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from buildview_api import uploads
@@ -26,7 +27,7 @@ from buildview_api.compare import model_objects
 from buildview_api.db import get_session
 from buildview_api.ifc_reader import IfcReadError, open_ifc, summarize_file
 from buildview_api.links import LINK_SECONDS
-from buildview_api.models import Drawing, ModelVersion
+from buildview_api.models import Drawing, ModelVersion, Project
 from buildview_api.models_router import VersionDiffOut, version_diff
 from buildview_api.projects import project_for
 from buildview_api.storage import ModelStorage, SignedLinks, app_storage
@@ -140,13 +141,9 @@ def _add_version(
     storage.put(key, path.read_bytes(), IFC_CONTENT_TYPE)
 
     try:
-        # Lock this system's versions while counting, so two uploads at the same
-        # time cannot get the same number.
-        session.execute(
-            select(ModelVersion.id)
-            .where(ModelVersion.project_id == project_id, ModelVersion.system == system)
-            .with_for_update()
-        ).all()
+        # Lock the project row while counting, so two saves at the same time
+        # wait for each other, even for a system's first version.
+        session.execute(select(Project.id).where(Project.id == project_id).with_for_update())
         last = session.scalar(
             select(func.max(ModelVersion.version)).where(
                 ModelVersion.project_id == project_id, ModelVersion.system == system
@@ -165,6 +162,12 @@ def _add_version(
         )
         session.add(row)
         session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        storage.delete(key)
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Another version was saved at the same time. Try again."
+        ) from error
     except Exception:
         session.rollback()
         storage.delete(key)
@@ -207,7 +210,9 @@ def save_traced_walls(
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, "Draw at least one wall longer than 1 cm."
         )
-    name = " ".join(body.drawing_name.split())[:120] or "floor plan"
+    # Control characters (such as NUL) cannot go into an IFC file.
+    printable = re.sub(r"[\x00-\x1f\x7f]", " ", body.drawing_name)
+    name = " ".join(printable.split())[:120] or "floor plan"
     safe = "-".join(re.sub(r"[^A-Za-z0-9._ -]+", " ", name).split()) or "floor-plan"
     with tempfile.TemporaryDirectory(prefix="buildview-") as folder:
         path = Path(folder) / "traced.ifc"
