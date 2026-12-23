@@ -48,14 +48,18 @@ export function DrawingView({
   // Kept apart from `problem`, so a later page that draws fine clears it.
   const [drawProblem, setDrawProblem] = useState(false);
   const [page, setPage] = useState(1);
+  // The PDF page now on the canvas: pins follow it, not the page asked for.
+  const [drawn, setDrawn] = useState<{ pdf: OpenPdf; page: number } | null>(
+    null,
+  );
   const [findings, setFindings] = useState<Finding[]>([]);
   // Editors can pin a new finding: switch on "Pin a finding", then click a spot.
   const [canEdit, setCanEdit] = useState(false);
   const [placing, setPlacing] = useState(false);
   // Tracing walls on a floor plan, for this page only.
   const [tracing, setTracing] = useState<Tracing | null>(null);
-  // Height / width of the drawing, so traced lengths are true both ways.
-  const [aspect, setAspect] = useState(1);
+  // A cursor for placing trace points by keyboard (fraction of the drawing).
+  const [cursor, setCursor] = useState({ x: 0.5, y: 0.5 });
   const [show3d, setShow3d] = useState(false);
   // Kept the same between renders, so the 3D view is only built again when
   // the walls change.
@@ -63,7 +67,15 @@ export function DrawingView({
     () => (tracing?.scale ? wallBoxes(tracing.walls, tracing.scale) : []),
     [tracing?.walls, tracing?.scale],
   );
-  const [draft, setDraft] = useState<{ x: number; y: number } | null>(null);
+  // Height / width of the drawing, so traced lengths are true both ways.
+  const [aspect, setAspect] = useState(1);
+  // Where the new pin goes, on the page that was shown when it was placed.
+  const [draft, setDraft] = useState<{
+    page: number;
+    x: number;
+    y: number;
+  } | null>(null);
+  const [saveProblem, setSaveProblem] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [saving, setSaving] = useState(false);
   const [newest, setNewest] = useState<number | null>(null);
@@ -129,7 +141,15 @@ export function DrawingView({
     let current = true;
     api
       .list(slug)
-      .then((list) => current && setFindings(list))
+      // Keeps findings made here before the list arrived.
+      .then(
+        (list) =>
+          current &&
+          setFindings((mine) => [
+            ...mine.filter((f) => !list.some((l) => l.number === f.number)),
+            ...list,
+          ]),
+      )
       .catch(() => {});
     api
       .project(slug)
@@ -140,6 +160,42 @@ export function DrawingView({
     };
   }, [api, slug]);
 
+  async function savePin() {
+    if (!draft || !title.trim()) return;
+    setSaving(true);
+    setSaveProblem(null);
+    try {
+      const made = await api.create(slug, {
+        title: title.trim(),
+        pin: { drawing_id: id, ...draft },
+      });
+      setFindings((list) => [made, ...list]);
+      setNewest(made.number);
+      setDraft(null);
+      setTitle("");
+      setPlacing(false);
+    } catch (e) {
+      setSaveProblem(
+        e instanceof ApiError ? e.message : "Could not save the finding.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+  const shownPage =
+    loaded?.kind === "image"
+      ? 1
+      : loaded && drawn?.pdf === loaded.pdf
+        ? drawn.page
+        : null;
+  /** Adds a trace point at a fraction of the drawing (0–1 both ways). */
+  function addTracePoint(x: number, y: number) {
+    const rect = sheet.current?.getBoundingClientRect();
+    if (!tracing || !rect || !rect.width) return;
+    const ratio = rect.height / rect.width;
+    setAspect(ratio);
+    setTracing(traceClick(tracing, toPage(x, y, ratio)));
+  }
   /** Saves the traced walls as the next Architecture version. */
   async function saveTraced(height: number, thickness: number) {
     if (!tracing?.scale) throw new Error("Set the scale first.");
@@ -154,30 +210,8 @@ export function DrawingView({
       label: `${version.system} version ${version.version}`,
     };
   }
-
-  async function savePin() {
-    if (!draft || !title.trim()) return;
-    setSaving(true);
-    try {
-      const made = await api.create(slug, {
-        title: title.trim(),
-        pin: { drawing_id: id, page, x: draft.x, y: draft.y },
-      });
-      setFindings((list) => [made, ...list]);
-      setNewest(made.number);
-      setDraft(null);
-      setTitle("");
-      setPlacing(false);
-    } catch (e) {
-      setProblem(
-        e instanceof ApiError ? e.message : "Could not save the finding.",
-      );
-    } finally {
-      setSaving(false);
-    }
-  }
   const pinned = findings.filter(
-    (f) => f.pin?.drawing_id === id && f.pin.page === page,
+    (f) => f.pin?.drawing_id === id && f.pin.page === shownPage,
   );
 
   // The width that fits the page: the frame's width without its padding.
@@ -194,8 +228,12 @@ export function DrawingView({
   // Draw the PDF page at the zoomed size, so it stays sharp.
   useEffect(() => {
     if (loaded?.kind !== "pdf" || !canvas.current || !fitWidth) return;
-    void loaded.pdf.draw(page, canvas.current, fitWidth * zoom).then(
-      () => setDrawProblem(false),
+    const pdf = loaded.pdf;
+    void pdf.draw(page, canvas.current, fitWidth * zoom).then(
+      () => {
+        setDrawProblem(false);
+        setDrawn({ pdf, page });
+      },
       () => setDrawProblem(true),
     );
   }, [loaded, page, fitWidth, zoom]);
@@ -257,6 +295,8 @@ export function DrawingView({
             type="button"
             className={button}
             aria-pressed={tracing !== null}
+            // Only once the page asked for is on screen, so points match it.
+            disabled={saving || (!tracing && shownPage !== page)}
             onClick={() => {
               setTracing(tracing ? null : emptyTracing);
               setPlacing(false);
@@ -270,6 +310,7 @@ export function DrawingView({
               type="button"
               className={button}
               aria-pressed={placing}
+              disabled={saving}
               onClick={() => {
                 setPlacing(!placing);
                 setDraft(null);
@@ -277,6 +318,16 @@ export function DrawingView({
               }}
             >
               {placing ? "Click the drawing…" : "Pin a finding"}
+            </button>
+          )}
+          {placing && !draft && shownPage !== null && (
+            // For the keyboard: start in the middle, then move with arrows.
+            <button
+              type="button"
+              className={button}
+              onClick={() => setDraft({ page: shownPage, x: 0.5, y: 0.5 })}
+            >
+              Place in the middle
             </button>
           )}
           <button
@@ -377,15 +428,13 @@ export function DrawingView({
           const clicked = drag.current && !drag.current.moved;
           drag.current = null;
           const rect = sheet.current?.getBoundingClientRect();
-          if (!(placing || tracing) || !clicked || !rect) return;
+          if (!(placing || tracing) || saving || !clicked || !rect) return;
           const x = (event.clientX - rect.left) / rect.width;
           const y = (event.clientY - rect.top) / rect.height;
           if (x < 0 || x > 1 || y < 0 || y > 1) return;
           if (tracing) {
-            const ratio = rect.height / rect.width;
-            setAspect(ratio);
-            setTracing(traceClick(tracing, toPage(x, y, ratio)));
-          } else setDraft({ x, y });
+            if (shownPage === page) addTracePoint(x, y);
+          } else if (shownPage !== null) setDraft({ page: shownPage, x, y });
         }}
         onPointerCancel={() => (drag.current = null)}
       >
@@ -416,7 +465,63 @@ export function DrawingView({
             )}
             <DrawingPins slug={slug} findings={pinned} initiallyOpen={newest} />
             {tracing && <WallLayer tracing={tracing} aspect={aspect} />}
-            {draft && (
+            {tracing && shownPage === page && (
+              <button
+                type="button"
+                aria-label="Trace cursor: move with the arrow keys, press Enter to add a point"
+                onPointerDown={(event) => event.stopPropagation()}
+                onPointerUp={(event) => event.stopPropagation()}
+                onClick={() => addTracePoint(cursor.x, cursor.y)}
+                onKeyDown={(event) => {
+                  const step = event.shiftKey ? 0.05 : 0.005;
+                  const move = {
+                    ArrowLeft: [-step, 0],
+                    ArrowRight: [step, 0],
+                    ArrowUp: [0, -step],
+                    ArrowDown: [0, step],
+                  }[event.key];
+                  if (!move) return;
+                  event.preventDefault();
+                  const clamp = (v: number) => Math.min(1, Math.max(0, v));
+                  setCursor({
+                    x: clamp(cursor.x + move[0]!),
+                    y: clamp(cursor.y + move[1]!),
+                  });
+                }}
+                style={{
+                  left: `${cursor.x * 100}%`,
+                  top: `${cursor.y * 100}%`,
+                }}
+                className="absolute z-10 size-5 -translate-1/2 rounded-full border-2 border-signal opacity-0 focus-visible:opacity-100"
+              />
+            )}
+            {draft && draft.page === shownPage && (
+              <button
+                type="button"
+                aria-label="Pin position: move it with the arrow keys"
+                onPointerDown={(event) => event.stopPropagation()}
+                onKeyDown={(event) => {
+                  const step = event.shiftKey ? 0.05 : 0.01;
+                  const move = {
+                    ArrowLeft: [-step, 0],
+                    ArrowRight: [step, 0],
+                    ArrowUp: [0, -step],
+                    ArrowDown: [0, step],
+                  }[event.key];
+                  if (!move || saving) return;
+                  event.preventDefault();
+                  const clamp = (v: number) => Math.min(1, Math.max(0, v));
+                  setDraft({
+                    ...draft,
+                    x: clamp(draft.x + move[0]!),
+                    y: clamp(draft.y + move[1]!),
+                  });
+                }}
+                style={{ left: `${draft.x * 100}%`, top: `${draft.y * 100}%` }}
+                className="absolute z-10 size-4 -translate-1/2 rounded-full border-2 border-white bg-signal shadow"
+              />
+            )}
+            {draft && draft.page === shownPage && (
               <form
                 aria-label="New finding"
                 onPointerDown={(event) => event.stopPropagation()}
@@ -426,7 +531,7 @@ export function DrawingView({
                   void savePin();
                 }}
                 style={{ left: `${draft.x * 100}%`, top: `${draft.y * 100}%` }}
-                className="absolute z-10 flex w-64 -translate-x-1/2 flex-col gap-2 rounded-md bg-white p-3 text-sm shadow-lg dark:bg-slate-900"
+                className={`absolute z-10 flex w-64 ${draft.x < 0.5 ? "" : "-translate-x-full"} flex-col gap-2 rounded-md bg-white p-3 text-sm shadow-lg dark:bg-slate-900`}
               >
                 <input
                   aria-label="What is wrong here?"
@@ -438,10 +543,12 @@ export function DrawingView({
                   onChange={(event) => setTitle(event.target.value)}
                   className="rounded-md border border-brand-500 bg-transparent px-2 py-1.5"
                 />
+                {saveProblem && <p role="alert">{saveProblem}</p>}
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
                     className={button}
+                    disabled={saving}
                     onClick={() => setDraft(null)}
                   >
                     Cancel

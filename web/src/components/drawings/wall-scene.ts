@@ -22,10 +22,13 @@ export function drawWalls(container: HTMLElement, boxes: WallBox[]) {
     4,
     ...boxes.map((b) => Math.hypot(b.x, b.z) + b.length / 2),
   );
+  // About a metre per square, but never more than 100 squares, so a huge
+  // plan cannot ask for millions of lines.
+  const size = reach * 2.5;
   scene.add(
     new THREE.GridHelper(
-      reach * 2.5,
-      Math.ceil(reach * 2.5),
+      size,
+      Math.min(100, Math.ceil(size)),
       "#9db6cf",
       "#d6e2ee",
     ),
