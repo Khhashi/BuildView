@@ -28,6 +28,8 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 - The model viewer keeps its floor, hidden systems and section cut for each project after a reload.
 - The findings report keeps its status filter, and the model viewer keeps the open panel, after a reload.
 - A comment or AI question that is not sent yet, and the report language, stay after a reload.
+- "Trace walls" on a drawing: set the scale from a known length, then click corner after corner to draw walls, with each length in metres and the total.
+- Editors can pin a new finding on a drawing: "Pin a finding", click the spot, write what is wrong, and save.
 - Findings pinned to a drawing show as numbered pins on their page, coloured by status; a pin opens a short card with the finding.
 - Findings can be pinned to a spot on a drawing (drawing, page and position). Deleting the drawing keeps the finding and drops the pin.
 - Zoom and pan on drawings: buttons, Ctrl + scroll or pinch around the pointer, and drag to move; PDF pages are drawn again at the zoomed size so they stay sharp.
