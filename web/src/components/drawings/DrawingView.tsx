@@ -34,6 +34,7 @@ const button =
 
 const isPage = (v: unknown): v is number =>
   typeof v === "number" && Number.isInteger(v) && v >= 1;
+const isText = (v: unknown): v is string => typeof v === "string";
 const isZoom = (v: unknown): v is number =>
   typeof v === "number" && v >= MIN_ZOOM && v <= MAX_ZOOM;
 
@@ -78,7 +79,8 @@ export function DrawingView({
     y: number;
   } | null>(null);
   const [saveProblem, setSaveProblem] = useState<string | null>(null);
-  const [title, setTitle] = useState("");
+  // A title not saved yet stays after a reload.
+  const [title, setTitle] = useKept(`drawing:${id}:title`, "", isText);
   const [saving, setSaving] = useState(false);
   const [newest, setNewest] = useState<number | null>(null);
   const sheet = useRef<HTMLDivElement>(null);
