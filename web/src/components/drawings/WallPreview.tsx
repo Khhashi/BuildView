@@ -42,9 +42,18 @@ export function WallPreview({
   const [thickness, setThickness] = useState(20);
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState<{ href: string; label: string } | null>(
-    null,
-  );
+  // The saved model, with the sizes it was saved at: it only counts while the
+  // preview still shows those sizes.
+  const [saved, setSaved] = useState<{
+    href: string;
+    label: string;
+    height: number;
+    thickness: number;
+  } | null>(null);
+  const savedHere =
+    saved && saved.height === height && saved.thickness === thickness
+      ? saved
+      : null;
   const [saveError, setSaveError] = useState<string | null>(null);
 
   async function save() {
@@ -52,7 +61,8 @@ export function WallPreview({
     setSaving(true);
     setSaveError(null);
     try {
-      setSaved(await onSave(height, thickness / 100));
+      const made = await onSave(height, thickness / 100);
+      setSaved({ ...made, height, thickness });
     } catch (e) {
       setSaveError(
         e instanceof Error ? e.message : "Could not save the model.",
@@ -135,6 +145,7 @@ export function WallPreview({
             aria-invalid={!valid(heightText, 1, 10)}
             onChange={(e) => {
               setHeightText(e.target.value);
+              setSaveError(null);
               if (valid(e.target.value, 1, 10))
                 setHeight(Number(e.target.value));
             }}
@@ -153,6 +164,7 @@ export function WallPreview({
             aria-invalid={!valid(thicknessText, 5, 100)}
             onChange={(e) => {
               setThicknessText(e.target.value);
+              setSaveError(null);
               if (valid(e.target.value, 5, 100))
                 setThickness(Number(e.target.value));
             }}
@@ -161,9 +173,12 @@ export function WallPreview({
           cm
         </label>
         <div className="ml-auto flex items-center gap-3">
-          {saved && (
-            <Link href={saved.href} className="underline underline-offset-4">
-              Saved as {saved.label}. Open the 3D model
+          {savedHere && (
+            <Link
+              href={savedHere.href}
+              className="underline underline-offset-4"
+            >
+              Saved as {savedHere.label}. Open the 3D model
             </Link>
           )}
           {saveError && (
@@ -171,7 +186,7 @@ export function WallPreview({
               {saveError}
             </span>
           )}
-          {onSave && !saved && (
+          {onSave && !savedHere && (
             <button
               type="button"
               disabled={

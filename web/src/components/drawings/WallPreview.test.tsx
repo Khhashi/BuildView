@@ -78,6 +78,12 @@ describe("WallPreview", () => {
       name: /Saved as Architecture version 1/,
     });
     expect(link.getAttribute("href")).toBe("/projects/house/model");
+    // New sizes are not saved yet, so saving is offered again.
+    fireEvent.change(screen.getByRole("spinbutton", { name: /Height/ }), {
+      target: { value: "3" },
+    });
+    expect(screen.queryByRole("link", { name: /Saved as/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Save as model" })).toBeTruthy();
   });
 
   it("offers no saving without permission", () => {
