@@ -3,6 +3,8 @@ import {
   formatLength,
   lengthInMetres,
   scaleFrom,
+  wallBoxes,
+  wallsInMetres,
   snap,
   straighten,
   toPage,
@@ -42,5 +44,29 @@ describe("walls", () => {
     expect(straighten(from, { x: 0.6, y: 0.21 })).toEqual({ x: 0.6, y: 0.2 });
     expect(straighten(from, { x: 0.205, y: 0.5 })).toEqual({ x: 0.2, y: 0.5 });
     expect(straighten(from, { x: 0.5, y: 0.5 })).toEqual({ x: 0.5, y: 0.5 });
+  });
+
+  it("turns walls into boxes in metres around the middle of the plan", () => {
+    const boxes = wallBoxes(
+      [
+        { a: { x: 0, y: 0 }, b: { x: 0.5, y: 0 } },
+        { a: { x: 0.5, y: 0 }, b: { x: 0.5, y: 0.25 } },
+      ],
+      { metresPerUnit: 20 },
+    );
+    expect(boxes[0]).toEqual({ x: 0, z: -2.5, length: 10, angle: 0 });
+    expect(boxes[1]?.x).toBeCloseTo(5);
+    expect(boxes[1]?.z).toBeCloseTo(0);
+    expect(boxes[1]?.length).toBeCloseTo(5);
+    expect(boxes[1]?.angle).toBeCloseTo(Math.PI / 2);
+    expect(wallBoxes([], { metresPerUnit: 1 })).toEqual([]);
+  });
+
+  it("gives walls in metres from the top-left of the page for saving", () => {
+    expect(
+      wallsInMetres([{ a: { x: 0.1, y: 0.2 }, b: { x: 0.5, y: 0.2 } }], {
+        metresPerUnit: 20,
+      }),
+    ).toEqual([{ ax: 2, ay: 4, bx: 10, by: 4 }]);
   });
 });

@@ -80,4 +80,20 @@ describe("useKept", () => {
     expect(button.textContent).toBe("1");
     expect(sessionStorage.length).toBe(0);
   });
+
+  it("shows a value that storage was too full to keep", () => {
+    sessionStorage.setItem("buildview:full", "1");
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("QuotaExceededError");
+    });
+    writeKept("full", 2);
+    expect(readKept("full", 0)).toBe(2);
+  });
+
+  it("keeps each key's value apart", () => {
+    writeKept("a", { n: 1 });
+    writeKept("b", { n: 1 });
+    expect(readKept("a", null)).not.toBe(readKept("b", null));
+    expect(readKept("a", null)).toBe(readKept("a", null));
+  });
 });

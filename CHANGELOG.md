@@ -25,6 +25,9 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 ### Added
 
 - The drawing view keeps its page and zoom after a reload.
+- Editors can save traced walls as a model from the 3D window ("Save as model"); they become the next Architecture version, with a link to the 3D model.
+- `POST /projects/{slug}/models/traced` builds an IFC model from walls traced on a floor plan (with height and thickness) and saves it as the next version of a system, Architecture by default.
+- "Show in 3D" stands the traced walls up in a 3D view you can turn, with height and thickness to choose.
 - "Trace walls" on a drawing: set the scale from a known length, then click corner after corner to draw walls, with each length in metres and the total.
 - Editors can pin a new finding on a drawing: "Pin a finding", click the spot, write what is wrong, and save.
 - Findings pinned to a drawing show as numbered pins on their page, coloured by status; a pin opens a short card with the finding.
