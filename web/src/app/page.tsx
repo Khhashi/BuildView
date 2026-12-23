@@ -44,8 +44,8 @@ export default function Home() {
             </Link>
           </div>
           <p className="mt-4 max-w-md text-sm text-brand-300">
-            IFC files are supported today. Automatic conversion of PDF and image
-            floor plans is planned, but not available yet.
+            IFC files work today. Have a PDF or image floor plan? Trace its
+            walls in a team project to get a simple 3D model.
           </p>
         </div>
         <HeroModel />

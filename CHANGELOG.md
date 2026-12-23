@@ -6,6 +6,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Changed
 
+- The home, projects and viewer pages say that a floor plan can be traced into a simple 3D model.
 - Project cards show what each project holds: the number of building systems, and for team projects the open findings and your role.
 - On phones the 3D view's panels sit in a sheet at the bottom and the floor, system and section filters fold away behind "Show", so the model stays visible. Object details open at the top.
 - The 3D view toolbar uses icons with a short tip on hover and keyboard focus, so it fits on one row, also on phones.

@@ -22,16 +22,18 @@ describe("Home page", () => {
     ).toBe("/viewer");
   });
 
-  it("explains the current IFC support and planned drawing conversion", () => {
+  it("explains IFC support and tracing floor plans", () => {
     render(<Home />);
 
-    expect(screen.getByText(/IFC files are supported today/i)).toBeDefined();
+    expect(screen.getByText(/IFC files work today/i)).toBeDefined();
     expect(
       screen.getByText(
         /Automatic conversion of PDF and image floor plans is planned/i,
       ),
     ).toBeDefined();
-    expect(screen.getByText(/but not available yet/i)).toBeDefined();
+    expect(
+      screen.getByText(/Trace its walls in a team project/i),
+    ).toBeDefined();
   });
 
   it("keeps sample projects available as examples", () => {

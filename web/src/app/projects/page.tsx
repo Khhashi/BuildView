@@ -33,9 +33,9 @@ export default function ProjectsPage() {
             Use your own model
           </h2>
           <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-            You can open IFC model files from your computer now. PDF and image
-            floor plans can’t yet be converted into a 3D model automatically.
-            That is the next capability we want to build.
+            You can open IFC model files from your computer now. For a PDF or
+            image floor plan, add it to a team project and trace its walls to
+            get a simple 3D model. Automatic conversion is not available yet.
           </p>
           <Link
             href="/viewer"
