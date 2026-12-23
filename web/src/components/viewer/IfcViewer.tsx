@@ -39,6 +39,7 @@ export default function IfcViewer({
   name,
   loadClashes,
   loadChanges,
+  keepAs,
 }: {
   models: ModelSource[];
   clashesUrl?: string;
@@ -52,6 +53,11 @@ export default function IfcViewer({
   project?: { slug: string; name: string };
   /** Used to name saved images, also when sign-in is not set up. */
   name?: string;
+  /**
+   * Keeps view choices after a reload under this name (the project), also
+   * without sign-in. Leave it out for files opened from the computer.
+   */
+  keepAs?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<Status>({
@@ -247,13 +253,13 @@ export default function IfcViewer({
       )}
       {viewer && (
         <PanelGroup
-          keepAs={project?.slug}
+          keepAs={keepAs ?? project?.slug}
           defaultOpen={changes ? "changes" : clashes ? "clashes" : "findings"}
         >
           {/* On phones the panels sit in a sheet at the bottom, so the model stays
               visible; each opens upward from its heading. */}
           <div className="absolute top-2 left-2 z-10 flex w-72 max-w-[calc(100%-1rem)] flex-col gap-2 max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:max-h-[65%] max-sm:w-auto max-sm:max-w-none max-sm:flex-col-reverse max-sm:overflow-y-auto max-sm:rounded-t-xl max-sm:bg-brand-50/95 max-sm:p-2 max-sm:shadow-lg dark:max-sm:bg-slate-950/95">
-            <ViewerFilters viewer={viewer} keepAs={project?.slug} />
+            <ViewerFilters viewer={viewer} keepAs={keepAs ?? project?.slug} />
             {api && project && (
               <FindingsPanel
                 api={api}

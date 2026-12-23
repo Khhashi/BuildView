@@ -40,6 +40,18 @@ describe("PanelGroup", () => {
     expect(expanded("clashes")).toBe("true");
   });
 
+  it("lets a linked finding open its panel after a restored choice", () => {
+    sessionStorage.setItem("buildview:panel:house", '"clashes"');
+    render(
+      <PanelGroup defaultOpen="clashes" keepAs="house">
+        <Panel id="findings" />
+        <Panel id="clashes" />
+      </PanelGroup>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "auto findings" }));
+    expect(expanded("findings")).toBe("true");
+  });
+
   it("keeps at most one panel open", () => {
     render(
       <PanelGroup defaultOpen="clashes">
