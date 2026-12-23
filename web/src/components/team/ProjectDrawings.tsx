@@ -101,7 +101,9 @@ export function ProjectDrawings({
       {drawings && drawings.length === 0 && (
         <p className="mt-2 text-sm opacity-75">
           No drawings yet.
-          {canUpload && " Add a floor plan or section as PDF or image."}
+          {canUpload
+            ? " Add a floor plan or section as PDF or image, then pin findings on it or trace its walls."
+            : " Ask an editor or owner of the project to add one."}
         </p>
       )}
       {drawings && drawings.length > 0 && (
