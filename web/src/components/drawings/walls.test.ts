@@ -4,6 +4,7 @@ import {
   lengthInMetres,
   scaleFrom,
   wallBoxes,
+  wallsInMetres,
   snap,
   straighten,
   toPage,
@@ -59,5 +60,13 @@ describe("walls", () => {
     expect(boxes[1]?.length).toBeCloseTo(5);
     expect(boxes[1]?.angle).toBeCloseTo(Math.PI / 2);
     expect(wallBoxes([], { metresPerUnit: 1 })).toEqual([]);
+  });
+
+  it("gives walls in metres from the top-left of the page for saving", () => {
+    expect(
+      wallsInMetres([{ a: { x: 0.1, y: 0.2 }, b: { x: 0.5, y: 0.2 } }], {
+        metresPerUnit: 20,
+      }),
+    ).toEqual([{ ax: 2, ay: 4, bx: 10, by: 4 }]);
   });
 });

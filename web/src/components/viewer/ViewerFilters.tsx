@@ -1,4 +1,5 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { useKept } from "@/lib/kept";
 import type { Viewer } from "./engine";
 import { usePanelOpen } from "./panel-group";
 import { sectionLabels, type SectionAxis } from "./section";
@@ -12,21 +13,57 @@ type Props = {
     | "setSystemVisible"
     | "setSection"
   >;
+  /** Keeps the filters after a reload under this name, such as a project. */
+  keepAs?: string;
 };
+
+const NONE: string[] = [];
+const isText = (v: unknown): v is string => typeof v === "string";
+const isList = (v: unknown): v is string[] =>
+  Array.isArray(v) && v.every(isText);
+const isSection = (v: unknown): v is { axis: SectionAxis; position: number } =>
+  typeof v === "object" &&
+  v !== null &&
+  Object.hasOwn(sectionLabels, (v as { axis?: string }).axis ?? "") &&
+  Number.isFinite((v as { position?: unknown }).position) &&
+  (v as { position: number }).position >= 0 &&
+  (v as { position: number }).position <= 100;
+const NO_SECTION = { axis: "off" as SectionAxis, position: 50 };
 
 const ALL = "";
 
 /** Filters for what the 3D view shows: one floor, which building systems, and a
  * section cut through the model. */
-export function ViewerFilters({ viewer }: Props) {
+export function ViewerFilters({ viewer, keepAs }: Props) {
+  const key = (name: string) => (keepAs ? `filters:${keepAs}:${name}` : null);
   const floorId = useId();
   const [floors, setFloors] = useState<string[]>([]);
-  const [floor, setFloor] = useState(ALL);
+  const [floor, setFloor] = useKept(key("floor"), ALL, isText);
   const [systems] = useState(() => viewer.listSystems());
-  const [hidden, setHidden] = useState<Set<string>>(new Set());
+  const [hiddenList, setHidden] = useKept(key("hidden"), NONE, isList);
+  const hidden = new Set(hiddenList);
   const sectionId = useId();
-  const [axis, setAxis] = useState<SectionAxis>("off");
-  const [position, setPosition] = useState(50);
+  const [section, setSectionKept] = useKept(
+    key("section"),
+    NO_SECTION,
+    isSection,
+  );
+  const { axis, position } = section;
+
+  // Show the kept filters in the model once, when the view opens.
+  const restored = useRef(false);
+  useEffect(() => {
+    if (restored.current) return;
+    restored.current = true;
+    for (const system of hiddenList)
+      if (systems.includes(system)) void viewer.setSystemVisible(system, false);
+    if (axis !== "off") viewer.setSection(axis, position / 100);
+  }, [viewer, systems, hiddenList, axis, position]);
+  useEffect(() => {
+    if (floor !== ALL && floors.includes(floor)) void viewer.showFloor(floor);
+    // Only when the floors arrive; changes go through changeFloor.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewer, floors]);
 
   useEffect(() => {
     let current = true;
@@ -43,8 +80,7 @@ export function ViewerFilters({ viewer }: Props) {
   const contentId = useId();
 
   function changeSection(nextAxis: SectionAxis, nextPosition: number) {
-    setAxis(nextAxis);
-    setPosition(nextPosition);
+    setSectionKept({ axis: nextAxis, position: nextPosition });
     viewer.setSection(nextAxis, nextPosition / 100);
   }
 
@@ -57,7 +93,7 @@ export function ViewerFilters({ viewer }: Props) {
     const next = new Set(hidden);
     if (visible) next.delete(system);
     else next.add(system);
-    setHidden(next);
+    setHidden([...next]);
     void viewer.setSystemVisible(system, visible);
   }
 
@@ -84,7 +120,7 @@ export function ViewerFilters({ viewer }: Props) {
             </label>
             <select
               id={floorId}
-              value={floor}
+              value={floors.includes(floor) ? floor : ALL}
               onChange={(event) => changeFloor(event.target.value)}
               className="max-w-48 rounded border border-brand-300 bg-transparent px-1.5 py-1 dark:border-brand-500"
             >

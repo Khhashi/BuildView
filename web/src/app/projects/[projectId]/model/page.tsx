@@ -48,6 +48,7 @@ export default async function ModelPage(
         clashesUrl={project.clashesUrl}
         changesUrl={project.changesUrl}
         name={project.name}
+        keepAs={project.id}
         project={
           signInProviders().length > 0
             ? { slug: project.id, name: project.name }
