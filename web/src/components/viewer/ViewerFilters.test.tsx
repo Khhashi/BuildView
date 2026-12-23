@@ -141,4 +141,14 @@ describe("ViewerFilters", () => {
     });
     expect(sessionStorage.length).toBe(0);
   });
+
+  it("ignores a kept section position out of range", async () => {
+    sessionStorage.setItem(
+      "buildview:filters:house:section",
+      JSON.stringify({ axis: "front", position: 500 }),
+    );
+    const viewer = setup(["00 Ground"], ["Architecture"], "house");
+    await screen.findByRole("combobox", { name: "Floor" });
+    expect(viewer.setSection).not.toHaveBeenCalled();
+  });
 });

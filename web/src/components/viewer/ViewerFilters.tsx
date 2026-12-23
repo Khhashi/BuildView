@@ -25,7 +25,9 @@ const isSection = (v: unknown): v is { axis: SectionAxis; position: number } =>
   typeof v === "object" &&
   v !== null &&
   Object.hasOwn(sectionLabels, (v as { axis?: string }).axis ?? "") &&
-  typeof (v as { position?: unknown }).position === "number";
+  Number.isFinite((v as { position?: unknown }).position) &&
+  (v as { position: number }).position >= 0 &&
+  (v as { position: number }).position <= 100;
 const NO_SECTION = { axis: "off" as SectionAxis, position: 50 };
 
 const ALL = "";
