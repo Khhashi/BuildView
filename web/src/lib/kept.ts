@@ -57,6 +57,30 @@ export function writeKept(key: string, value: unknown) {
   listeners.forEach((listener) => listener());
 }
 
+/** Forgets every kept choice in this tab. */
+export function forgetAllKept() {
+  try {
+    for (const key of Object.keys(window.sessionStorage))
+      if (key.startsWith(PREFIX)) window.sessionStorage.removeItem(key);
+  } catch {
+    // Nothing kept in storage.
+  }
+  memory.clear();
+  parsed.clear();
+  listeners.forEach((listener) => listener());
+}
+
+/**
+ * Kept choices, such as unsent comments, belong to the person signed in.
+ * When someone else (or no one) is signed in in this tab, they are forgotten.
+ */
+export function keepFor(person: string | null) {
+  const owner = readKept<string | null>("owner", null);
+  if (owner === person) return;
+  forgetAllKept();
+  if (person !== null) writeKept("owner", person);
+}
+
 /**
  * Like useState, but the value is kept in the tab under `key`. The server and
  * the first render use `initial`, so hydration matches; the kept value follows.

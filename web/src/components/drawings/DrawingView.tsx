@@ -559,7 +559,10 @@ export function DrawingView({
                     type="button"
                     className={button}
                     disabled={saving}
-                    onClick={() => setDraft(null)}
+                    onClick={() => {
+                      setDraft(null);
+                      setTitle("");
+                    }}
                   >
                     Cancel
                   </button>

@@ -15,7 +15,7 @@ import {
   type FindingStatus,
   type Priority,
 } from "@/lib/findings-api";
-import { useKept } from "@/lib/kept";
+import { readKept, useKept } from "@/lib/kept";
 import { usePanelOpen } from "./panel-group";
 
 type Props = {
@@ -537,8 +537,13 @@ function FindingDetails({
             e.preventDefault();
             const body = comment.trim();
             if (!body) return;
+            const sent = comment;
             void save(() => api.comment(slug, number, body)).then(
-              (ok) => ok && setComment(""),
+              // Newer text typed while saving stays.
+              (ok) =>
+                ok &&
+                readKept(`comment:${slug}:${number}`, "") === sent &&
+                setComment(""),
             );
           }}
         >
