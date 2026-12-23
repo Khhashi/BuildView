@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import {
   ApiError,
   type Drawing,
@@ -17,7 +17,8 @@ import {
   WallLayer,
   type Tracing,
 } from "./WallTracer";
-import { toPage } from "./walls";
+import { WallPreview } from "./WallPreview";
+import { toPage, wallBoxes } from "./walls";
 import { openPdf, type OpenPdf } from "./pdf";
 import { anchoredScroll, stepZoom } from "./zoom";
 
@@ -59,6 +60,13 @@ export function DrawingView({
   const [tracing, setTracing] = useState<Tracing | null>(null);
   // A cursor for placing trace points by keyboard (fraction of the drawing).
   const [cursor, setCursor] = useState({ x: 0.5, y: 0.5 });
+  const [show3d, setShow3d] = useState(false);
+  // Kept the same between renders, so the 3D view is only built again when
+  // the walls change.
+  const boxes = useMemo(
+    () => (tracing?.scale ? wallBoxes(tracing.walls, tracing.scale) : []),
+    [tracing?.walls, tracing?.scale],
+  );
   // Height / width of the drawing, so traced lengths are true both ways.
   const [aspect, setAspect] = useState(1);
   // Where the new pin goes, on the page that was shown when it was placed.
@@ -361,7 +369,16 @@ export function DrawingView({
           </div>
         )}
       </div>
-      {tracing && <TracePanel tracing={tracing} onChange={setTracing} />}
+      {tracing && (
+        <TracePanel
+          tracing={tracing}
+          onChange={setTracing}
+          onShow3d={() => setShow3d(true)}
+        />
+      )}
+      {show3d && tracing?.scale && (
+        <WallPreview boxes={boxes} onClose={() => setShow3d(false)} />
+      )}
       <div
         ref={frame}
         className={`min-h-0 flex-1 overflow-auto bg-brand-50 p-4 dark:bg-slate-950 ${placing || tracing ? "cursor-crosshair" : zoom > 1 ? "cursor-grab active:cursor-grabbing" : ""}`}
