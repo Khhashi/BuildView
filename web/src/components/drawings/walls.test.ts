@@ -3,10 +3,10 @@ import {
   formatLength,
   lengthInMetres,
   scaleFrom,
+  wallBoxes,
   snap,
   straighten,
   toPage,
-  wallBoxes,
 } from "./walls";
 
 describe("walls", () => {
@@ -22,6 +22,9 @@ describe("walls", () => {
     expect(lengthInMetres(wall, scale!)).toBeCloseTo(3);
     expect(scaleFrom({ x: 0, y: 0 }, { x: 0.5, y: 0 }, 0)).toBeNull();
     expect(scaleFrom({ x: 0, y: 0 }, { x: 0.001, y: 0 }, 5)).toBeNull();
+    expect(scaleFrom({ x: 0, y: 0 }, { x: 0.5, y: 0 }, Infinity)).toBeNull();
+    expect(scaleFrom({ x: NaN, y: 0 }, { x: 0.5, y: 0 }, 5)).toBeNull();
+    expect(scaleFrom({ x: 0, y: 0 }, { x: Infinity, y: 0 }, 5)).toBeNull();
   });
 
   it("writes lengths in metres, or centimetres below a metre", () => {
