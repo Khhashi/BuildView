@@ -70,6 +70,18 @@ describe("FindingsReport", () => {
     expect(await screen.findByText("#1 Finding 1")).toBeTruthy();
     expect(screen.getByText(/2 of 2 findings/)).toBeTruthy();
   });
+
+  it("keeps the chosen statuses after a reload", async () => {
+    render(<FindingsReport slug="house" api={api} />);
+    fireEvent.click(await screen.findByLabelText("Closed"));
+    cleanup();
+
+    render(<FindingsReport slug="house" api={api} />);
+    expect(await screen.findByText("#1 Finding 1")).toBeTruthy();
+    expect((screen.getByLabelText("Closed") as HTMLInputElement).checked).toBe(
+      true,
+    );
+  });
 });
 
 describe("FindingsReport signed out", () => {
@@ -105,5 +117,14 @@ describe("FindingsReport BCF", () => {
     await vi.waitFor(() =>
       expect(bcf).toHaveBeenCalledWith("house", ["open", "in_progress"]),
     );
+  });
+
+  it("says how to add a finding when the project has none", async () => {
+    const empty = { ...api, list: vi.fn(async () => []) } as typeof api;
+    render(<FindingsReport slug="house" api={empty} />);
+    expect(
+      await screen.findByText(/This project has no findings yet/),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Tick more statuses/)).toBeNull();
   });
 });

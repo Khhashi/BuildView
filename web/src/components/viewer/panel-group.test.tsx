@@ -20,6 +20,38 @@ const expanded = (name: string) =>
   screen.getByRole("button", { name }).getAttribute("aria-expanded");
 
 describe("PanelGroup", () => {
+  it("keeps the panel the person chose after a reload, for each project", () => {
+    const panels = (keepAs?: string) => (
+      <PanelGroup defaultOpen="clashes" keepAs={keepAs}>
+        <Panel id="findings" />
+        <Panel id="clashes" />
+      </PanelGroup>
+    );
+    render(panels("house"));
+    fireEvent.click(screen.getByRole("button", { name: "findings" }));
+    cleanup();
+
+    render(panels("house"));
+    expect(expanded("findings")).toBe("true");
+    expect(expanded("clashes")).toBe("false");
+    cleanup();
+
+    render(panels("barn"));
+    expect(expanded("clashes")).toBe("true");
+  });
+
+  it("lets a linked finding open its panel after a restored choice", () => {
+    sessionStorage.setItem("buildview:panel:house", '"clashes"');
+    render(
+      <PanelGroup defaultOpen="clashes" keepAs="house">
+        <Panel id="findings" />
+        <Panel id="clashes" />
+      </PanelGroup>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "auto findings" }));
+    expect(expanded("findings")).toBe("true");
+  });
+
   it("keeps at most one panel open", () => {
     render(
       <PanelGroup defaultOpen="clashes">
