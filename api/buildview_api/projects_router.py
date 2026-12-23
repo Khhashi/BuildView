@@ -80,6 +80,7 @@ class ProjectSummaryOut(ProjectOut):
     """A project in the list, with what the project cards show at a glance."""
 
     systems: int
+    versions: int
     open_findings: int
 
 
@@ -243,17 +244,22 @@ def _finding(session: Session, project_id, number: int) -> Finding:
 
 @router.get("", response_model=list[ProjectSummaryOut])
 def projects(user: CurrentUser, session: DbSession) -> list[ProjectSummaryOut]:
-    """Projects you are a member of, with how many building systems each has
-    and how many findings are still open or in progress."""
+    """Projects you are a member of, with how many building systems and model
+    versions each has, and how many findings are still open or in progress."""
     mine = my_projects(session, user.email)
     ids = [p.id for p, _ in mine]
-    systems = dict(
-        session.execute(
-            select(ModelVersion.project_id, func.count(distinct(ModelVersion.system)))
+    models = {
+        project_id: (systems, versions)
+        for project_id, systems, versions in session.execute(
+            select(
+                ModelVersion.project_id,
+                func.count(distinct(ModelVersion.system)),
+                func.count(),
+            )
             .where(ModelVersion.project_id.in_(ids))
             .group_by(ModelVersion.project_id)
         ).all()
-    )
+    }
     open_findings = dict(
         session.execute(
             select(Finding.project_id, func.count())
@@ -270,7 +276,8 @@ def projects(user: CurrentUser, session: DbSession) -> list[ProjectSummaryOut]:
             name=p.name,
             description=p.description,
             role=role,
-            systems=systems.get(p.id, 0),
+            systems=models.get(p.id, (0, 0))[0],
+            versions=models.get(p.id, (0, 0))[1],
             open_findings=open_findings.get(p.id, 0),
         )
         for p, role in mine
