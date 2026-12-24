@@ -1,0 +1,73 @@
+# Looks for secrets (Gitleaks) and unsafe code (Semgrep).
+# Versions are pinned and must be updated by hand. Dependabot does not see them.
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gitleaks:
+    name: Secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the whole history, not just the last commit
+          persist-credentials: false
+
+      - name: Install Gitleaks
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v$VERSION/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "$SHA256  gitleaks.tar.gz" | sha256sum -c
+          tar xzf gitleaks.tar.gz gitleaks
+
+      - name: Look for secrets
+        run: '"$RUNNER_TEMP/gitleaks" git . --log-opts=HEAD --redact --verbose --no-banner'
+
+  semgrep:
+    name: Unsafe code
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Semgrep and the rules
+        env:
+          VERSION: 1.190.0
+          RULES: bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3
+        run: |
+          python3 -m venv "$RUNNER_TEMP/semgrep"
+          "$RUNNER_TEMP/semgrep/bin/pip" install --quiet "semgrep==$VERSION"
+          git init --quiet "$RUNNER_TEMP/rules"
+          cd "$RUNNER_TEMP/rules"
+          git fetch --quiet --depth 1 https://github.com/semgrep/semgrep-rules "$RULES"
+          git checkout --quiet FETCH_HEAD
+
+      # HEAD^1 is main before the change. Only findings the pull request adds will stop it.
+      - name: Look for new findings
+        run: |
+          "$RUNNER_TEMP/semgrep/bin/semgrep" scan --error --metrics=off --disable-version-check \
+            --severity WARNING --severity ERROR \
+            --baseline-commit "$(git rev-parse HEAD^1)" \
+            --config "$RUNNER_TEMP/rules/javascript" \
+            --config "$RUNNER_TEMP/rules/typescript" \
+            --config "$RUNNER_TEMP/rules/python" \
+            --config "$RUNNER_TEMP/rules/dockerfile"
