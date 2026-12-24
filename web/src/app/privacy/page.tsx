@@ -28,7 +28,8 @@ export default function PrivacyPage() {
       <ul>
         <li>
           Your name, email address and profile picture from GitHub, Google or
-          Microsoft, or just your email address if you sign in with a link.
+          Microsoft. If you sign up with email instead, your name, email address
+          and a password, which is stored only as a secure hash.
         </li>
         <li>The projects you are a member of, and your role in each.</li>
         <li>
@@ -47,10 +48,12 @@ export default function PrivacyPage() {
       <ul>
         <li>Vercel runs the website, and Render runs the server.</li>
         <li>Neon keeps the database, and Cloudflare R2 (EU) keeps files.</li>
-        <li>Resend sends sign-in links by email.</li>
+        <li>Resend sends the email that confirms your address.</li>
         <li>
-          The AI assistant sends your question and facts about the model to
-          Anthropic or Google to get an answer.
+          When you ask the AI assistant or let it draft a report, your question,
+          facts about the model and the project&apos;s findings (titles,
+          descriptions and comments) are sent to Anthropic or Google to get an
+          answer.
         </li>
       </ul>
 
