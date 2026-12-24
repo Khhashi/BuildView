@@ -26,6 +26,7 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ### Added
 
+- A privacy page says what BuildView stores, which services get it and how to have it removed. The sign-in page links to it.
 - The web app sends security headers: no other site can show it in a frame, and unused browser features are off.
 - Project cards show how many model versions each project has.
 - The project list in the API also counts model versions.
