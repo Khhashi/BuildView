@@ -50,6 +50,8 @@ Settings come from environment variables (see [`.env.example`](../.env.example))
 | `POST /projects/{slug}/ai/report` | A report summary draft for `findings` (up to 20 numbers) in `language`. Same checks; counts as one question. |
 | `GET /projects/{slug}/findings.bcf` | The findings as a BCF 2.1 file (`status` can be repeated to keep only some). Each finding is a topic with comments and a viewpoint that selects its objects; ids stay the same between exports. |
 
+Requests that are too big get 413: the file limits above plus 1 MB for the form, and 1 MB for everything else. `/clashes/boxes`, `/models/compare` and `/models/summary` need no sign-in, so at most two run at a time; others get 503 with `Retry-After`.
+
 All `/projects` endpoints need `Authorization: Bearer <token>` from the web app's `/api/auth/token`, and answer 401 without it. Viewers may read; editors and owners may change findings.
 
 Try it with a sample model:

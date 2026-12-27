@@ -4,6 +4,12 @@ This file lists important changes to BuildView. It follows [Keep a Changelog](ht
 
 ## [Unreleased]
 
+### Security
+
+- The API stops requests that are too big while they arrive, before they fill the disk.
+- At most two checks without sign-in run at a time, and they no longer block other requests.
+- Gitleaks looks for leaked keys in the git history. See the [security review](docs/SECURITY-REVIEW.md).
+
 ### Changed
 
 - The home, projects and viewer pages say that a floor plan can be traced into a simple 3D model.
