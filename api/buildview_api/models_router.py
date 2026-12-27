@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from buildview_api import uploads
 from buildview_api.compare import ModelObject, diff_versions, model_objects
 from buildview_api.ifc_reader import IfcReadError, open_ifc, summarize_file
+from buildview_api.open_checks import run_open_check
 
 router = APIRouter(prefix="/models", tags=["models"])
 
@@ -42,7 +43,7 @@ async def model_summary(file: UploadFile) -> ModelSummaryOut:
         path = Path(folder) / "model.ifc"
         await uploads.save_with_limit(file, path)
         try:
-            summary = summarize_file(path)
+            summary = await run_open_check(lambda: summarize_file(path))
         except IfcReadError as error:
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_CONTENT, f"{file_name} is not a valid IFC file."
@@ -86,20 +87,27 @@ class VersionDiffOut(BaseModel):
 async def compare_versions(old: UploadFile, new: UploadFile) -> VersionDiffOut:
     """Compares two versions of one model: which objects were added, removed or
     changed (moved, resized, renamed or given another type)."""
-    versions = []
+    paths = []
     with tempfile.TemporaryDirectory(prefix="buildview-") as folder:
         for label, file in (("old", old), ("new", new)):
             file_name = uploads.ifc_file_name(file)
             path = Path(folder) / f"{label}.ifc"
             await uploads.save_with_limit(file, path)
-            try:
-                versions.append(model_objects(open_ifc(path)))
-            except IfcReadError as error:
-                raise HTTPException(
-                    status.HTTP_422_UNPROCESSABLE_CONTENT, f"{file_name} is not a valid IFC file."
-                ) from error
+            paths.append((file_name, path))
 
-    return version_diff(*versions)
+        def compare() -> VersionDiffOut:
+            versions = []
+            for file_name, path in paths:
+                try:
+                    versions.append(model_objects(open_ifc(path)))
+                except IfcReadError as error:
+                    raise HTTPException(
+                        status.HTTP_422_UNPROCESSABLE_CONTENT,
+                        f"{file_name} is not a valid IFC file.",
+                    ) from error
+            return version_diff(*versions)
+
+        return await run_open_check(compare)
 
 
 def _object_out(item: ModelObject) -> ObjectOut:

@@ -33,6 +33,7 @@ On building projects, clashes between architecture, structure and HVAC are often
 - Clash check between building systems and comparison of model versions.
 - Team projects with roles, uploads per building system and findings with comments shown in 3D.
 - Open IFC files from your own computer without uploading them.
+- [Security review](docs/SECURITY-REVIEW.md): found and fixed two ways to overload the API, with tests.
 
 **Technology:** Next.js 16, React 19, TypeScript · Three.js, That Open Engine · Python 3.12, FastAPI, IfcOpenShell · PostgreSQL · Vercel, Render
 
@@ -41,6 +42,6 @@ On building projects, clashes between architecture, structure and HVAC are often
 - [Features and known limits](docs/FEATURES.md)
 - [Run BuildView locally](docs/DEVELOPMENT.md) · [API README](api/README.md)
 - [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Testing](docs/TESTING.md) · [Deployment](docs/DEPLOYMENT.md)
-- [Wiki](https://github.com/Khhashi/BuildView/wiki) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [Image sources](docs/IMAGE-SOURCES.md)
+- [Wiki](https://github.com/Khhashi/BuildView/wiki) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Security review](docs/SECURITY-REVIEW.md) · [Changelog](CHANGELOG.md) · [Image sources](docs/IMAGE-SOURCES.md)
 
 [MIT License](LICENSE)

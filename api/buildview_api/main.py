@@ -8,6 +8,7 @@ from sqlalchemy.exc import DataError
 
 from buildview_api import __version__
 from buildview_api.ai_router import router as ai_router
+from buildview_api.body_limit import BodyLimitMiddleware
 from buildview_api.clashes_router import router as clashes_router
 from buildview_api.demo_router import router as demo_router
 from buildview_api.drawings_router import router as drawings_router
@@ -26,6 +27,8 @@ app = FastAPI(
     description="Reads IFC models and runs model checks for BuildView.",
 )
 
+# Added before CORS, so the web app can also read the answer when a file is too large.
+app.add_middleware(BodyLimitMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,

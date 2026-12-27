@@ -13,6 +13,7 @@ from buildview_api.alignment import alignment_warnings
 from buildview_api.clashes import DEFAULT_TOLERANCE_M, clashes_between_systems, element_boxes
 from buildview_api.exact import solids_clash, triangles
 from buildview_api.ifc_reader import IfcReadError, open_ifc
+from buildview_api.open_checks import run_open_check
 
 router = APIRouter(prefix="/clashes", tags=["clashes"])
 
@@ -63,26 +64,33 @@ async def box_clashes(
             f"Upload between 2 and {MAX_FILES} IFC files, one per building system.",
         )
 
-    boxes, models = {}, {}
+    paths: dict[str, tuple[str, Path]] = {}
     with tempfile.TemporaryDirectory(prefix="buildview-") as folder:
         for index, file in enumerate(files):
             file_name = uploads.ifc_file_name(file)
             system = file_name[: -len(".ifc")]
-            if system in boxes:
+            if system in paths:
                 raise HTTPException(
                     status.HTTP_422_UNPROCESSABLE_CONTENT, f"Two files are named {file_name}."
                 )
             path = Path(folder) / f"{index}.ifc"
             await uploads.save_with_limit(file, path)
-            try:
-                models[system] = open_ifc(path)
-                boxes[system] = element_boxes(models[system], system)
-            except IfcReadError as error:
-                raise HTTPException(
-                    status.HTTP_422_UNPROCESSABLE_CONTENT, f"{file_name} is not a valid IFC file."
-                ) from error
+            paths[system] = (file_name, path)
 
-    return clash_report(models, boxes, tolerance_mm, exact)
+        def check() -> BoxClashReport:
+            boxes, models = {}, {}
+            for system, (file_name, path) in paths.items():
+                try:
+                    models[system] = open_ifc(path)
+                    boxes[system] = element_boxes(models[system], system)
+                except IfcReadError as error:
+                    raise HTTPException(
+                        status.HTTP_422_UNPROCESSABLE_CONTENT,
+                        f"{file_name} is not a valid IFC file.",
+                    ) from error
+            return clash_report(models, boxes, tolerance_mm, exact)
+
+        return await run_open_check(check)
 
 
 def clash_report(
